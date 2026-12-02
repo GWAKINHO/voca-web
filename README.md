@@ -17,7 +17,7 @@ AI기반 프로그래밍 기말 과제(2026-2)로 제작되었으며, 학교 서
 | 단어 관리 | `VOCA-FR-002` | 단어 목록 조회, 수정, 삭제 (배정·암기 이력 연쇄 삭제, 시험 문항 스냅샷 보존) |
 | 단어 관리 | `VOCA-FR-003` | UTF-8 BOM CSV 일괄 가져오기 (중복 건너뛰기, 형식 오류 행 번호 안내) |
 | 단어 관리 | `VOCA-FR-004` | 영단어·뜻 부분 일치 검색 (대소문자 무시) |
-| 암기 | `VOCA-FR-011` | 하루 학습량 기준 일차별 진도 자동 배정 |
+| 암기 | `VOCA-FR-011` | 하루 학습량 기준 일차별 진도 자동 배정. 같은 날에도 '다음 일차 시작'으로 다음 일차를 배정 (DB v4) |
 | 암기 | `VOCA-FR-012` | 오늘 일차 플래시카드 한 장씩 보기 (영단어 → 뜻 보기) |
 | 암기 | `VOCA-FR-013` | 2일차부터 직전 일차 복습 + 자주 틀린 단어 복습 섞기 |
 | 암기 | `VOCA-FR-014` | 카드 넘김 시 암기 이력(`study_log`) DB 저장 |
@@ -97,7 +97,7 @@ voca-web/
 ├── services/                      # 비즈니스 로직 (auth, word, word_import, study, exam, stats, ranking, settings)
 ├── templates/                     # Jinja2 서버 렌더링 템플릿 (Material Design 3)
 ├── static/style.css               # 순수 CSS Material Design 3 디자인 시스템 (외부 CDN 없음, 다크 모드 대응)
-├── tests/                         # unittest 단위 테스트 (52개)
+├── tests/                         # unittest 단위 테스트 (61개)
 ├── docs/                          # 개발방법론, 기획서, 요구사항명세서, 아키텍처설계서, 데이터설계서, 테스트정의서
 ├── ai-agent/claude/               # 요구사항분석서, 작업일지, 구현완료보고서
 ├── Dockerfile                     # 배포용 이미지 (python:3.13-slim, UID 10001, gunicorn)
