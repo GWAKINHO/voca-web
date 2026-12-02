@@ -3,12 +3,11 @@
 # 2026-11-25 - voca-web - 시험 설정·출제·풀이·채점·결과 라우트 (VOCA-FR-021~026, 043)
 # 파일 위치: routes/exam.py
 
-from flask import Blueprint, Response, abort, redirect, render_template, request, url_for
+from flask import Blueprint, abort, redirect, render_template, request, url_for
 
 from db import request_db
 from routes.auth import current_user_id
 from services import exam_service as es
-from services import qr_service
 from services import settings_service as ssvc
 from services.exam_service import ExamError, NotFoundError
 
@@ -112,37 +111,10 @@ def result(attempt_id):
     correct = attempt["correct"] or 0
     percent = round(correct * 100 / total) if total else 0
 
-    # QR 은 로그인한 본인에게만 보인다 (VOCA-FR-063). 게스트(0)는 QR 을 만들지 않는다.
-    show_qr = uid != 0
     return render_template(
         "exam/result.html",
         attempt=attempt,
         items=items,
         wrong_items=wrong_items,
         percent=percent,
-        show_qr=show_qr,
-        qr_src=url_for("exam.result_qr", attempt_id=attempt_id) if show_qr else "",
-        qr_target=_result_address(attempt_id) if show_qr else "",
     )
-
-
-@bp.get("/<int:attempt_id>/qr")
-def result_qr(attempt_id):
-    """결과 페이지 주소를 담은 QR 코드를 SVG 로 돌려준다 (VOCA-FR-063).
-
-    로그인한 본인의 시험만 QR 을 만든다. 주소는 지금 접속한 호스트 기준으로 만든다.
-    """
-    uid = current_user_id()
-    if uid == 0:
-        return redirect(url_for("auth.login_form", msg="로그인이 필요합니다."))
-    conn = request_db()
-    try:
-        es.get_attempt(conn, attempt_id, user_id=uid)
-    except NotFoundError:
-        abort(404)
-    return Response(qr_service.make_svg(_result_address(attempt_id)), mimetype="image/svg+xml")
-
-
-def _result_address(attempt_id: int) -> str:
-    # 주소는 요청이 들어온 호스트에서 만든다 (코드에 호스트를 박지 않는다, R-04)
-    return request.url_root.rstrip("/") + url_for("exam.result", attempt_id=attempt_id)
