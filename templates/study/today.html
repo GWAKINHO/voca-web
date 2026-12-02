@@ -34,18 +34,18 @@
 
   <section class="card flashcard">
     <p class="flashcard-word">{{ card['en'] }}</p>
-    {% if show %}
-      <p class="flashcard-meaning">{{ card['ko'] }}</p>
-    {% else %}
-      <div style="margin:20px 0 8px;">
+    <div class="flashcard-slot">
+      {% if show %}
+        <p class="flashcard-meaning">{{ card['ko'] }}</p>
+      {% else %}
         <a class="btn btn-tonal" href="{{ url_for('study.today', i=i, show=1) }}">뜻 보기</a>
-      </div>
-    {% endif %}
+      {% endif %}
+    </div>
 
-    <form method="post" action="{{ url_for('study.next_card') }}" style="margin-top:22px;">
+    <form method="post" action="{{ url_for('study.next_card') }}" class="flashcard-next">
       <input type="hidden" name="word_id" value="{{ card['id'] }}">
       <input type="hidden" name="i" value="{{ i }}">
-      <button type="submit">다음 카드</button>
+      <button type="submit" class="btn">다음 카드</button>
     </form>
   </section>
 
