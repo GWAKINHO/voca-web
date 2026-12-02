@@ -35,6 +35,7 @@ class HomeQrTest(unittest.TestCase):
         self.assertIn("https://www.ict.ac.kr/board/detail/notice/1763", page)
         self.assertIn("/home-qr/ict", page)
         self.assertIn("/home-qr/scholarship", page)
+        self.assertIn("보이스 쉴드", page)  # QR 접속 안내 문구
 
     def test_known_keys_return_svg(self):
         for key in ("ict", "scholarship"):

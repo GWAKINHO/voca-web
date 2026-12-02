@@ -104,6 +104,7 @@ h2 { margin: 0 0 14px; font-size: 1.12rem; font-weight: 700; color: var(--md-on-
 .home-footer { margin-top: 24px; display: flex; justify-content: flex-end; gap: 24px; flex-wrap: wrap; }
 .home-footer-item { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: .85rem; }
 .home-footer-item img { background: #fff; border-radius: 8px; padding: 4px; }
+.home-qr-note { margin: 12px 0 0; text-align: right; font-size: .8rem; color: var(--md-on-surface-variant); }
 .feature-card {
   display: flex; flex-direction: column; gap: 8px;
   background: var(--md-surface-card); border: 1px solid var(--md-outline-variant);
