@@ -113,7 +113,13 @@ h2 { margin: 0 0 14px; font-size: 1.12rem; font-weight: 700; color: var(--md-on-
 }
 .feature-card:hover { transform: translateY(-2px); box-shadow: var(--md-shadow-2); border-color: var(--md-primary); text-decoration: none; }
 .feature-card .fc-title { font-size: 1.08rem; font-weight: 700; color: var(--md-primary); }
-.feature-card .fc-desc { font-size: .9rem; color: var(--md-on-surface-variant); }
+.feature-card .fc-desc { font-size: .9rem; color: var(--md-on-surface-variant); padding-right: 34px; }
+/* 메뉴 카드 우측 아래의 작은 아이콘 (이름에 맞는 그림) */
+.feature-card { position: relative; }
+.feature-card .fc-icon {
+  position: absolute; right: 18px; bottom: 16px; width: 26px; height: 26px;
+  fill: none; stroke: var(--md-primary); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; opacity: .75;
+}
 
 /* Banners */
 .banner { padding: 12px 16px; border-radius: 14px; margin-bottom: 16px; font-weight: 500; font-size: .94rem; }
