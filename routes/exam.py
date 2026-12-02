@@ -3,6 +3,8 @@
 # 2026-11-25 - voca-web - 시험 설정·출제·풀이·채점·결과 라우트 (VOCA-FR-021~026, 043)
 # 파일 위치: routes/exam.py
 
+from datetime import datetime
+
 from flask import Blueprint, Response, abort, redirect, render_template, request, url_for
 
 from db import request_db
@@ -122,27 +124,35 @@ def result(attempt_id):
         percent=percent,
         show_qr=show_qr,
         qr_src=url_for("exam.result_qr", attempt_id=attempt_id) if show_qr else "",
-        qr_target=_result_address(attempt_id) if show_qr else "",
+        qr_target=_result_summary(attempt) if show_qr else "",
     )
 
 
 @bp.get("/<int:attempt_id>/qr")
 def result_qr(attempt_id):
-    """결과 페이지 주소를 담은 QR 코드를 SVG 로 돌려준다 (VOCA-FR-063).
+    """시험 점수 글자를 담은 QR 코드를 SVG 로 돌려준다 (VOCA-FR-063).
 
-    로그인한 본인의 시험만 QR 을 만든다. 주소는 지금 접속한 호스트 기준으로 만든다.
+    로그인한 본인의 시험만 QR 을 만든다. 주소 없이 글자만 담으므로 어떤 호스트에서도 찍을 수 있다.
     """
     uid = current_user_id()
     if uid == 0:
         return redirect(url_for("auth.login_form", msg="로그인이 필요합니다."))
     conn = request_db()
     try:
-        es.get_attempt(conn, attempt_id, user_id=uid)
+        attempt = es.get_attempt(conn, attempt_id, user_id=uid)
     except NotFoundError:
         abort(404)
-    return Response(qr_service.make_svg(_result_address(attempt_id)), mimetype="image/svg+xml")
+    return Response(qr_service.make_svg(_result_summary(attempt)), mimetype="image/svg+xml")
 
 
-def _result_address(attempt_id: int) -> str:
-    # 주소는 요청이 들어온 호스트에서 만든다 (코드에 호스트를 박지 않는다, R-04)
-    return request.url_root.rstrip("/") + url_for("exam.result", attempt_id=attempt_id)
+def _result_summary(attempt) -> str:
+    """QR 에 담을 점수 글자. 이름·학번·계정 정보는 넣지 않는다."""
+    stamp = attempt["submitted_at"] or ""
+    try:
+        when = datetime.fromisoformat(stamp).strftime("%Y-%m-%d %H:%M")
+    except ValueError:
+        when = stamp[:16].replace("T", " ")
+    total = attempt["total"] or 0
+    correct = attempt["correct"] or 0
+    percent = round(correct * 100 / total) if total else 0
+    return f"SmartVoca 시험 결과\n{when}\n맞은 문항 {correct} / {total} ({percent}%)"

@@ -10,6 +10,7 @@ from unittest import mock
 
 import app as app_module
 import db as db_module
+from routes.exam import _result_summary as exam_qr_summary
 from services import exam_service as es
 from services import qr_service
 from services import word_service as ws
@@ -92,6 +93,19 @@ class ExamQrRouteTest(unittest.TestCase):
         page = self.client.get(f"/exam/{self.attempt_id}/result").get_data(as_text=True)
         self.assertIn(f"/exam/{self.attempt_id}/qr", page)
         self.assertIn("휴대폰으로 결과 보기", page)
+        self.assertIn("맞은 문항", page)  # QR 아래 점수 글자
+
+    def test_summary_text_has_score_without_address(self):
+        conn = db_module.get_db(self.path)
+        try:
+            attempt = es.get_attempt(conn, self.attempt_id, user_id=self.uid)
+        finally:
+            conn.close()
+        text = exam_qr_summary(attempt)
+        self.assertIn("SmartVoca 시험 결과", text)
+        self.assertIn("2026-12-02 10:00", text)
+        self.assertRegex(text, r"맞은 문항 \d+ / 5 \(\d+%\)")
+        self.assertNotIn("http", text)
 
     def test_result_page_hides_qr_for_guest(self):
         guest = self.app.test_client()
