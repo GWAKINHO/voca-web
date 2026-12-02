@@ -47,6 +47,14 @@
 - 문서와 코드를 **함께, 작게** 커밋한다. 한꺼번에 올린 리포는 평가에서 불리하다 (VOCA-SUB-023).
 - 커밋·push 는 사용자가 요청할 때 한다.
 
+## 브랜치 규칙 (2026-12-02)
+
+- `main`: 제출과 배포 기준. 제출 SHA 는 항상 `main` 의 커밋에서 가져온다.
+- `develop`: 평소 작업 브랜치. 기능·문서 커밋은 여기에 쌓는다.
+- 마무리: `develop` 의 작업이 점검 통과(Actions `docker-check` success)하면 `main` 에 fast-forward 로 합치고 push 한다.
+- `develop` 에 push 해도 점검 워크플로가 실행된다 (`on: [push, workflow_dispatch]`).
+- 이미 push 된 커밋은 force-push 로 덮어쓰지 않는다 (공지 §6).
+
 ## 배포 규칙 (Dockerfile)
 
 - 필수 규칙 R-01~R-10 을 지킨다 (「Dockerfile 구성」 참고).
