@@ -45,7 +45,7 @@ def today():
         i=i,
         total=len(cards),
         show=request.args.get("show") == "1",
-        msg=msg,
+        new_day=request.args.get("new") == "1",
     )
 
 
@@ -80,4 +80,4 @@ def next_day():
     day_no = ss.assign_next_day(conn, today_kst(), user_id=uid)
     if day_no is None:
         return redirect(url_for("study.today", msg="배정할 새 단어가 없습니다. 단어를 더 등록해 주세요."))
-    return redirect(url_for("study.today", msg=f"{day_no}일차를 시작했습니다."))
+    return redirect(url_for("study.today", new=1))

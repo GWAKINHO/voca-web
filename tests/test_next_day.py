@@ -158,9 +158,15 @@ class NextDayRouteTest(unittest.TestCase):
         r = self.client.post("/study/next-day")
         self.assertEqual(r.status_code, 302)
         self.assertIn("/study", r.headers["Location"])
-        self.assertIn("2%EC%9D%BC%EC%B0%A8", r.headers["Location"])  # '2일차' (URL 인코딩)
-        page = self.client.get("/study").get_data(as_text=True)
+        self.assertIn("new=1", r.headers["Location"])
+        page = self.client.get(r.headers["Location"]).get_data(as_text=True)
         self.assertIn("2일차", page)
+        self.assertIn("새 일차 시작", page)
+        self.assertNotIn("visibility:hidden", page)  # new=1 이면 표시 칩이 보인다
+        # new 가 없으면 같은 자리에 칩을 숨김 상태(visibility:hidden)로 둬서 레이아웃이 밀리지 않는다
+        plain = self.client.get("/study").get_data(as_text=True)
+        self.assertIn("visibility:hidden", plain)
+        self.assertIn("새 일차 시작", plain)
 
     def test_next_day_with_no_words_shows_message(self):
         r = self.client.post("/study/next-day")

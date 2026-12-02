@@ -2,7 +2,7 @@
 {% block title %}오늘 암기 · SmartVoca{% endblock %}
 {% block content %}
 <h1>오늘 암기</h1>
-{% if msg %}<div class="banner msg">{{ msg }}</div>{% endif %}
+{% if msg and state != "card" %}<div class="banner msg">{{ msg }}</div>{% endif %}
 
 {% if state == "empty" %}
   <div class="card">
@@ -26,6 +26,7 @@
 {% else %}
   <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
     <span class="chip chip-primary">{{ day_no }}일차</span>
+    <span class="chip chip-success" style="{% if not new_day %}visibility:hidden;{% endif %}">새 일차 시작</span>
     <span class="chip">{{ i + 1 }} / {{ total }}</span>
   </div>
   <div class="progress-track" style="margin-bottom:18px;">
