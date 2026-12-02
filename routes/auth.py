@@ -3,6 +3,8 @@
 # 2026-11-25 - voca-web - 회원 가입·로그인·로그아웃 라우트 및 세션 헬퍼 (VOCA-FR-041~043)
 # 파일 위치: routes/auth.py
 
+from functools import wraps
+
 from flask import Blueprint, g, redirect, render_template, request, session, url_for
 
 from db import request_db
@@ -31,6 +33,21 @@ def current_user_id() -> int:
     """현재 로그인한 사용자의 id 를 돌려준다. 비로그인이면 0 (게스트)."""
     user = current_user()
     return user["id"] if user else 0
+
+
+def login_required(view):
+    """로그인하지 않았으면 로그인 화면으로 보낸다 (단어장 관리 라우트에 쓴다).
+
+    암기·시험·통계처럼 게스트(0)도 쓸 수 있는 기능에는 쓰지 않는다.
+    """
+
+    @wraps(view)
+    def wrapper(*args, **kwargs):
+        if current_user() is None:
+            return redirect(url_for("auth.login_form", msg="로그인이 필요합니다."))
+        return view(*args, **kwargs)
+
+    return wrapper
 
 
 @bp.get("/register")

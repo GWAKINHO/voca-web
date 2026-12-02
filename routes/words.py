@@ -7,6 +7,7 @@ from flask import Blueprint, redirect, render_template, request, url_for
 
 from config import WORDS_PER_PAGE
 from db import request_db
+from routes.auth import login_required
 from services import word_import as wi
 from services import word_service as ws
 from services.word_service import WordError
@@ -41,11 +42,13 @@ def _render_list(**extra):
 
 
 @bp.get("")
+@login_required
 def list_words():
     return _render_list()
 
 
 @bp.post("/import")
+@login_required
 def import_csv():
     """CSV 파일을 메모리에서 읽어 일괄 등록한다 (FR-003). 디스크에 저장하지 않는다 (A-7)."""
     upload = request.files.get("file")
@@ -64,6 +67,7 @@ def import_csv():
 
 
 @bp.post("")
+@login_required
 def create_word():
     try:
         ws.add_word(request_db(), request.form.get("en"), request.form.get("ko"))
@@ -73,6 +77,7 @@ def create_word():
 
 
 @bp.post("/<int:word_id>/edit")
+@login_required
 def edit_word(word_id):
     try:
         ws.update_word(
@@ -84,6 +89,7 @@ def edit_word(word_id):
 
 
 @bp.post("/<int:word_id>/delete")
+@login_required
 def delete_word(word_id):
     try:
         ws.delete_word(request_db(), word_id)
@@ -93,6 +99,7 @@ def delete_word(word_id):
 
 
 @bp.post("/reset")
+@login_required
 def reset_all():
     """단어장과 모든 학습·시험 이력을 초기화한다 (데이터 설계서 §6.1)."""
     try:
