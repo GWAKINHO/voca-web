@@ -35,8 +35,10 @@ class LoginGateTest(unittest.TestCase):
         self.assertEqual(response.status_code, 302)
         self.assertIn("/auth/login", response.headers["Location"])
 
-    def test_anonymous_is_redirected_on_every_words_route(self):
-        self._assert_login_redirect(self.client.get("/words"))
+    def test_guest_can_view_shared_word_list(self):
+        self.assertEqual(self.client.get("/words").status_code, 200)
+
+    def test_anonymous_is_redirected_on_every_write_route(self):
         self._assert_login_redirect(self.client.post("/words", data={"en": "a", "ko": "b"}))
         self._assert_login_redirect(self.client.post("/words/1/edit", data={"en": "a", "ko": "b"}))
         self._assert_login_redirect(self.client.post("/words/1/delete"))

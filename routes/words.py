@@ -42,8 +42,8 @@ def _render_list(**extra):
 
 
 @bp.get("")
-@login_required
 def list_words():
+    # 공용 단어 목록은 게스트도 본다. 추가·수정·삭제·가져오기·초기화는 로그인이 필요하다.
     return _render_list()
 
 
