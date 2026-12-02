@@ -8,7 +8,7 @@ import sqlite3
 
 from config import DB_PATH
 
-SCHEMA_VERSION = 3  # PRAGMA user_version 에 기록한다 (데이터 설계서 §1)
+SCHEMA_VERSION = 4  # PRAGMA user_version 에 기록한다 (데이터 설계서 §1). v4: 하루 여러 일차 허용
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS users (
@@ -31,9 +31,9 @@ CREATE TABLE IF NOT EXISTS study_day (
   day_no INTEGER NOT NULL,
   study_date TEXT NOT NULL,
   created_at TEXT NOT NULL,
-  PRIMARY KEY (user_id, day_no),
-  UNIQUE (user_id, study_date)
+  PRIMARY KEY (user_id, day_no)
 );
+CREATE INDEX IF NOT EXISTS idx_study_day_date ON study_day(user_id, study_date);
 CREATE TABLE IF NOT EXISTS plan (
   user_id INTEGER NOT NULL DEFAULT 0,
   word_id INTEGER NOT NULL REFERENCES words(id) ON DELETE CASCADE,
@@ -137,6 +137,48 @@ def _migrate_to_v3(conn) -> None:
         conn.execute("PRAGMA foreign_keys = ON")
 
 
+def _has_same_day_unique(conn) -> bool:
+    """study_day 에 (user_id, study_date) UNIQUE 가 남아 있는지 본다 (v3 이하)."""
+    for idx in conn.execute("PRAGMA index_list(study_day)").fetchall():
+        if not idx[2]:  # 두 번째 열: unique 여부
+            continue
+        cols = [r[2] for r in conn.execute(f"PRAGMA index_info({idx[1]})").fetchall()]
+        if cols == ["user_id", "study_date"]:
+            return True
+    return False
+
+
+def _migrate_to_v4(conn) -> None:
+    """같은 날짜에 여러 일차를 허용하도록 study_day 의 날짜 UNIQUE 를 없앤다 (v4).
+
+    SQLite 는 제약만 따로 지울 수 없으므로 새 테이블로 옮긴다. 데이터는 그대로 보존한다.
+    """
+    if not _table_columns(conn, "study_day") or not _has_same_day_unique(conn):
+        return
+
+    conn.execute("PRAGMA foreign_keys = OFF")
+    try:
+        conn.executescript(
+            """
+            BEGIN;
+            CREATE TABLE study_day_v4 (
+              user_id INTEGER NOT NULL DEFAULT 0,
+              day_no INTEGER NOT NULL,
+              study_date TEXT NOT NULL,
+              created_at TEXT NOT NULL,
+              PRIMARY KEY (user_id, day_no)
+            );
+            INSERT INTO study_day_v4 (user_id, day_no, study_date, created_at)
+              SELECT user_id, day_no, study_date, created_at FROM study_day;
+            DROP TABLE study_day;
+            ALTER TABLE study_day_v4 RENAME TO study_day;
+            COMMIT;
+            """
+        )
+    finally:
+        conn.execute("PRAGMA foreign_keys = ON")
+
+
 def get_db(path=None):
     """SQLite 연결을 연다. 외래키 제약을 켜고, 잠금 대기 5초를 설정한다 (아키텍처 §8)."""
     path = path or DB_PATH
@@ -154,6 +196,7 @@ def init_db(path=None):
     conn = get_db(path)
     try:
         _migrate_to_v3(conn)
+        _migrate_to_v4(conn)
         conn.executescript(SCHEMA)
         conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
         conn.commit()

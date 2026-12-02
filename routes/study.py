@@ -23,12 +23,19 @@ def today():
     day_no = ss.assign_today(conn, today_kst(), user_id=uid)
     cards = ss.build_cards(conn, day_no, user_id=uid) if day_no else []
 
+    msg = request.args.get("msg", "")
     if not cards:
-        return render_template("study/today.html", state="empty")
+        return render_template("study/today.html", state="empty", msg=msg)
 
     i = max(0, request.args.get("i", default=0, type=int))
     if i >= len(cards):
-        return render_template("study/today.html", state="done", total=len(cards))
+        return render_template(
+            "study/today.html",
+            state="done",
+            day_no=day_no,
+            total=len(cards),
+            msg=msg,
+        )
 
     return render_template(
         "study/today.html",
@@ -38,6 +45,7 @@ def today():
         i=i,
         total=len(cards),
         show=request.args.get("show") == "1",
+        msg=msg,
     )
 
 
@@ -59,3 +67,17 @@ def next_card():
             # 기록 사이에 단어가 삭제됐다면 기록 없이 넘어간다
             conn.rollback()
     return redirect(url_for("study.today", i=i + 1))
+
+
+@bp.post("/next-day")
+def next_day():
+    """'다음 일차 시작': 오늘 날짜 안에서도 다음 일차를 새로 배정하고 그 일차의 첫 카드로 간다 (v4).
+
+    배정할 단어가 없으면 안내 문구만 보여 준다.
+    """
+    conn = request_db()
+    uid = current_user_id()
+    day_no = ss.assign_next_day(conn, today_kst(), user_id=uid)
+    if day_no is None:
+        return redirect(url_for("study.today", msg="배정할 새 단어가 없습니다. 단어를 더 등록해 주세요."))
+    return redirect(url_for("study.today", msg=f"{day_no}일차를 시작했습니다."))
