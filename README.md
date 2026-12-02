@@ -97,7 +97,7 @@ voca-web/
 ├── services/                      # 비즈니스 로직 (auth, word, word_import, study, exam, stats, ranking, settings)
 ├── templates/                     # Jinja2 서버 렌더링 템플릿 (Material Design 3)
 ├── static/style.css               # 순수 CSS Material Design 3 디자인 시스템 (외부 CDN 없음, 다크 모드 대응)
-├── tests/                         # unittest 단위 테스트 (61개)
+├── tests/                         # unittest 단위 테스트 (62개)
 ├── docs/                          # 개발방법론, 기획서, 요구사항명세서, 아키텍처설계서, 데이터설계서, 테스트정의서
 ├── ai-agent/claude/               # 요구사항분석서, 작업일지, 구현완료보고서
 ├── Dockerfile                     # 배포용 이미지 (python:3.13-slim, UID 10001, gunicorn)
