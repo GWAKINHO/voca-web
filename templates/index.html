@@ -37,8 +37,12 @@
   </a>
 </div>
 
-<div class="home-footer-link">
-  <a href="https://www.ict.ac.kr/home/main" target="_blank" rel="noopener noreferrer">ICT폴리텍대학 바로가기 ↗</a>
-  <a href="https://www.ict.ac.kr/board/detail/notice/1763" target="_blank" rel="noopener noreferrer">국가장학금 신청 ↗</a>
+<div class="home-footer">
+  {% for key, label, url in home_links %}
+  <div class="home-footer-item">
+    <a href="{{ url }}" target="_blank" rel="noopener noreferrer">{{ label }} ↗</a>
+    <img src="{{ url_for('home_qr', key=key) }}" alt="{{ label }} QR 코드" width="110" height="110">
+  </div>
+  {% endfor %}
 </div>
 {% endblock %}

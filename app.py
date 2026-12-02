@@ -3,7 +3,7 @@
 # 2026-11-25 - voca-web - Flask 앱 생성(create_app), DB 초기화, Blueprint 등록, 첫 화면
 # 파일 위치: app.py
 
-from flask import Flask, render_template
+from flask import Flask, Response, abort, render_template
 
 from config import DB_PATH, MAX_CONTENT_LENGTH, SECRET_KEY
 from db import close_request_db, init_db
@@ -15,6 +15,14 @@ from routes.settings import bp as settings_bp
 from routes.stats import bp as stats_bp
 from routes.study import bp as study_bp
 from routes.words import bp as words_bp
+from services import qr_service
+
+# 첫 화면 아래 외부 링크와 QR 코드. key 는 /home-qr/<key> 주소에 쓰인다 (허용된 키만 QR 을 만든다)
+HOME_LINKS = [
+    ("ict", "ICT폴리텍대학 바로가기", "https://www.ict.ac.kr/home/main"),
+    ("scholarship", "국가장학금 신청", "https://www.ict.ac.kr/board/detail/notice/1763"),
+]
+HOME_LINK_MAP = {key: (label, url) for key, label, url in HOME_LINKS}
 
 
 def create_app() -> Flask:
@@ -40,7 +48,15 @@ def create_app() -> Flask:
     @app.get("/")
     def index():
         # 첫 화면. 링크·주소는 "/" 기준 상대 경로로 쓴다 (VOCA-SUB-033)
-        return render_template("index.html")
+        return render_template("index.html", home_links=HOME_LINKS)
+
+    @app.get("/home-qr/<key>")
+    def home_qr(key):
+        # 첫 화면 외부 링크의 QR 코드 (SVG). 목록에 없는 키는 404
+        if key not in HOME_LINK_MAP:
+            abort(404)
+        _, url = HOME_LINK_MAP[key]
+        return Response(qr_service.make_svg(url), mimetype="image/svg+xml")
 
     return app
 
