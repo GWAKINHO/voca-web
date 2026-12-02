@@ -44,6 +44,7 @@ AI기반 프로그래밍 기말 과제(2026-2)로 제작되었으며, 학교 서
 | 타 계정 조회 | `VOCA-FR-053` | 다른 사용자의 통계는 `GET` 읽기 전용으로만 제공 (수정·삭제 불가) |
 | 설정 | `VOCA-FR-061` | 설정 화면(`/settings`)에서 하루 학습량, 복습 비율, 오답 복습 수, 시험 기본값(문제 수·방향·형식) 변경 |
 | 설정 | `VOCA-FR-062` | 설정값을 SQLite `user_settings` 테이블에 계정별 영속 저장 및 재접속 시 유지 |
+| 시험 | `VOCA-FR-063` | 시험 결과 화면에 결과 페이지 주소 QR 코드 표시, 로그인한 본인만 열람 (`/exam/<id>/qr`) |
 
 ### 비기능·제출 요구사항
 - `VOCA-NFR-001 ~ 005`: 서버 렌더링 웹(Flask + Jinja2 + 순수 CSS Material Design 3 · 다크 모드 자동 대응), SQLite(`DB_PATH`), 시작 시 테이블 자동 생성 및 v1/v2 → v3 자동 마이그레이션, 환경변수 `SECRET_KEY`, Dockerfile 배포 규칙 준수
@@ -97,7 +98,7 @@ voca-web/
 ├── services/                      # 비즈니스 로직 (auth, word, word_import, study, exam, stats, ranking, settings)
 ├── templates/                     # Jinja2 서버 렌더링 템플릿 (Material Design 3)
 ├── static/style.css               # 순수 CSS Material Design 3 디자인 시스템 (외부 CDN 없음, 다크 모드 대응)
-├── tests/                         # unittest 단위 테스트 (62개)
+├── tests/                         # unittest 단위 테스트 (68개)
 ├── docs/                          # 개발방법론, 기획서, 요구사항명세서, 아키텍처설계서, 데이터설계서, 테스트정의서
 ├── ai-agent/claude/               # 요구사항분석서, 작업일지, 구현완료보고서
 ├── Dockerfile                     # 배포용 이미지 (python:3.13-slim, UID 10001, gunicorn)
