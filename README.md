@@ -8,6 +8,9 @@ AI기반 프로그래밍 기말 과제(2026-2)로 제작되었으며, 학교 서
 ## 구현한 요구사항 목록
 
 ### 기능 요구사항 — 기본 (전체 완료)
+
+> 단어 관리(`VOCA-FR-001~004`, 전체 초기화)는 **로그인한 사용자만** 쓸 수 있습니다. 비로그인 접근은 로그인 화면으로 이동합니다. 암기·시험·통계·설정은 게스트(비로그인)도 쓸 수 있습니다.
+
 | 영역 | ID | 내용 |
 |---|---|---|
 | 단어 관리 | `VOCA-FR-001` | 영단어와 뜻을 직접 입력 등록 |
@@ -94,7 +97,7 @@ voca-web/
 ├── services/                      # 비즈니스 로직 (auth, word, word_import, study, exam, stats, ranking, settings)
 ├── templates/                     # Jinja2 서버 렌더링 템플릿 (Material Design 3)
 ├── static/style.css               # 순수 CSS Material Design 3 디자인 시스템 (외부 CDN 없음, 다크 모드 대응)
-├── tests/                         # unittest 단위 테스트 (48개)
+├── tests/                         # unittest 단위 테스트 (52개)
 ├── docs/                          # 개발방법론, 기획서, 요구사항명세서, 아키텍처설계서, 데이터설계서, 테스트정의서
 ├── ai-agent/claude/               # 요구사항분석서, 작업일지, 구현완료보고서
 ├── Dockerfile                     # 배포용 이미지 (python:3.13-slim, UID 10001, gunicorn)
