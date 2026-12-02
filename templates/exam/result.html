@@ -23,6 +23,15 @@
   </div>
 </section>
 
+{% if show_qr %}
+<section class="card" style="text-align:center;">
+  <h2>휴대폰으로 결과 보기</h2>
+  <img src="{{ qr_src }}" alt="시험 결과 QR 코드" width="200" height="200" style="max-width:100%; height:auto;">
+  <p class="subtitle" style="margin:10px 0 4px;">휴대폰 카메라로 찍으면 이 결과 페이지가 열립니다. 휴대폰에서도 같은 계정으로 로그인해야 합니다.</p>
+  <p style="margin:0; font-size:.82rem; color:var(--md-on-surface-variant); word-break:break-all;">{{ qr_target }}</p>
+</section>
+{% endif %}
+
 {% if wrong_items %}
   <section class="card card-danger">
     <h2>틀린 문항 ({{ wrong_items|length }}개)</h2>
