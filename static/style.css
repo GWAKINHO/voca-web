@@ -96,7 +96,10 @@ h2 { margin: 0 0 14px; font-size: 1.12rem; font-weight: 700; color: var(--md-on-
   box-shadow: var(--md-shadow-1);
 }
 .card-danger { border-color: var(--md-error-container); }
-.card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-top: 20px; }
+/* 홈 메뉴 카드(6개)는 넓은 화면에서 3열 x 2행으로 꽉 차게 배치한다. 좁아지면 2열, 1열 순으로 줄인다 */
+.card-grid { display: grid; grid-template-columns: 1fr; gap: 16px; margin-top: 20px; }
+@media (min-width: 480px) { .card-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 720px) { .card-grid { grid-template-columns: repeat(3, 1fr); } }
 .feature-card {
   display: flex; flex-direction: column; gap: 8px;
   background: var(--md-surface-card); border: 1px solid var(--md-outline-variant);
