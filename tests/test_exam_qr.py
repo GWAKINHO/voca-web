@@ -94,6 +94,7 @@ class ExamQrRouteTest(unittest.TestCase):
         self.assertIn(f"/exam/{self.attempt_id}/qr", page)
         self.assertIn("휴대폰으로 결과 보기", page)
         self.assertIn("맞은 문항", page)  # QR 아래 점수 글자
+        self.assertIn("보이스 쉴드", page)  # QR 안내 문구
 
     def test_summary_text_has_score_without_address(self):
         conn = db_module.get_db(self.path)
