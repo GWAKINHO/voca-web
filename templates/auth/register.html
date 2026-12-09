@@ -10,15 +10,38 @@
   <form class="card" method="post" action="{{ url_for('auth.register') }}">
     <div class="field" style="margin-bottom:14px;">
       <label for="reg-username">아이디 (2~24자, 영문·숫자·한글·_·-)</label>
-      <input id="reg-username" type="text" name="username" required minlength="2" maxlength="24" autocomplete="username" placeholder="예: study_kim">
+      <div style="display:flex; gap:8px;">
+        <input id="reg-username" type="text" name="username" required minlength="2" maxlength="24" autocomplete="username" placeholder="예: study_kim" style="flex:1;">
+        <button type="button" id="check-username-btn" class="btn-tonal btn-sm" data-url="{{ url_for('auth.check_username') }}">중복확인</button>
+      </div>
+      <span id="username-check-msg" style="font-size:.82rem;"></span>
     </div>
     <div class="field" style="margin-bottom:14px;">
       <label for="reg-password">비밀번호 (4자 이상)</label>
-      <input id="reg-password" type="password" name="password" required minlength="4" maxlength="100" autocomplete="new-password" placeholder="비밀번호 입력">
+      <div style="display:flex; gap:8px;">
+        <input id="reg-password" type="password" name="password" required minlength="4" maxlength="100" autocomplete="new-password" placeholder="비밀번호 입력" style="flex:1;">
+        <button type="button" class="btn-outlined btn-sm toggle-pw-btn" data-target="reg-password">보기</button>
+      </div>
+    </div>
+    <div class="field" style="margin-bottom:14px;">
+      <label for="reg-password2">비밀번호 확인</label>
+      <div style="display:flex; gap:8px;">
+        <input id="reg-password2" type="password" name="password_confirm" required minlength="4" maxlength="100" autocomplete="new-password" placeholder="비밀번호 다시 입력" style="flex:1;">
+        <button type="button" class="btn-outlined btn-sm toggle-pw-btn" data-target="reg-password2">보기</button>
+      </div>
+    </div>
+    <div class="field" style="margin-bottom:14px;">
+      <label for="reg-sec-q">비밀번호 찾기용 보안 질문 (선택)</label>
+      <select id="reg-sec-q" name="security_question" style="width:100%; padding:10px 14px; border-radius:12px; border:1px solid var(--md-outline); background:var(--md-surface-card); color:var(--md-on-surface); font:inherit;">
+        <option value="">선택 안 함</option>
+        {% for q in security_questions %}
+          <option value="{{ q }}">{{ q }}</option>
+        {% endfor %}
+      </select>
     </div>
     <div class="field" style="margin-bottom:18px;">
-      <label for="reg-password2">비밀번호 확인</label>
-      <input id="reg-password2" type="password" name="password_confirm" required minlength="4" maxlength="100" autocomplete="new-password" placeholder="비밀번호 다시 입력">
+      <label for="reg-sec-a">보안 질문 답변</label>
+      <input id="reg-sec-a" type="text" name="security_answer" maxlength="100" placeholder="비밀번호 분실 시 본인 확인에 사용됩니다">
     </div>
     <div style="margin-bottom:20px;">
       <label class="choice-pill" style="width:100%;">
@@ -32,4 +55,36 @@
     </div>
   </form>
 </div>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  var chkBtn = document.getElementById('check-username-btn');
+  var nameInput = document.getElementById('reg-username');
+  var msgEl = document.getElementById('username-check-msg');
+  if (chkBtn && nameInput && msgEl) {
+    chkBtn.addEventListener('click', function () {
+      var val = (nameInput.value || '').trim();
+      var url = chkBtn.dataset.url + '?username=' + encodeURIComponent(val);
+      fetch(url)
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+          msgEl.textContent = data.message || '';
+          msgEl.className = data.available ? 'ok' : 'err';
+        })
+        .catch(function () {
+          msgEl.textContent = '중복 확인 요청에 실패했습니다.';
+          msgEl.className = 'err';
+        });
+    });
+  }
+  document.querySelectorAll('.toggle-pw-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var inp = document.getElementById(btn.dataset.target);
+      if (!inp) return;
+      var show = inp.type === 'password';
+      inp.type = show ? 'text' : 'password';
+      btn.textContent = show ? '숨김' : '보기';
+    });
+  });
+});
+</script>
 {% endblock %}

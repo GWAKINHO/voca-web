@@ -142,6 +142,14 @@ class WordServiceTest(unittest.TestCase):
         self.assertEqual(total, 5)
         self.assertEqual([r["en"] for r in rows], ["word2", "word3"])
 
+    def test_toggle_star_per_user(self):
+        wid = ws.add_word(self.conn, "apple", "사과")
+        self.assertTrue(ws.toggle_star(self.conn, wid, user_id=1))
+        self.assertEqual(ws.get_starred_ids(self.conn, user_id=1), {wid})
+        self.assertEqual(ws.get_starred_ids(self.conn, user_id=2), set())
+        self.assertFalse(ws.toggle_star(self.conn, wid, user_id=1))
+        self.assertEqual(ws.get_starred_ids(self.conn, user_id=1), set())
+
 
 if __name__ == "__main__":
     unittest.main()

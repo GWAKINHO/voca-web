@@ -31,13 +31,23 @@
       </div>
     </div>
 
-    <div style="margin-bottom:24px;">
+    <div style="margin-bottom:20px;">
       <h2>출제 형식</h2>
       <div class="choice-group">
         <label class="choice-pill"><input type="checkbox" name="qtype" value="short" {{ 'checked' if 'short' in settings['exam_qtypes_list'] }}> 단답형</label>
         <label class="choice-pill"><input type="checkbox" name="qtype" value="choice" {{ 'checked' if 'choice' in settings['exam_qtypes_list'] }}> 4지선다</label>
+        <label class="choice-pill"><input type="checkbox" name="qtype" value="ox"> OX 퀴즈</label>
       </div>
       <p class="subtitle" style="margin:10px 0 0; font-size:.86rem;">보기가 4개 미만이면 해당 문항은 단답형으로 자동 출제됩니다. 기본값은 <a href="{{ url_for('settings.index') }}">설정</a>에서 바꿀 수 있습니다.</p>
+    </div>
+
+    <div style="margin-bottom:24px;">
+      <h2>출제 범위</h2>
+      <div class="choice-group">
+        <label class="choice-pill"><input type="radio" name="scope" value="all" checked> 전체 단어</label>
+        <label class="choice-pill"><input type="radio" name="scope" value="starred"> 별표(★) 단어만</label>
+        <label class="choice-pill"><input type="radio" name="scope" value="wrong"> 틀렸던 단어만</label>
+      </div>
     </div>
 
     <button type="submit">시험 시작</button>

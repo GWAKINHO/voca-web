@@ -15,12 +15,29 @@
     </div>
     <div class="field" style="margin-bottom:20px;">
       <label for="login-password">비밀번호</label>
-      <input id="login-password" type="password" name="password" required autocomplete="current-password" placeholder="비밀번호 입력">
+      <div style="display:flex; gap:8px;">
+        <input id="login-password" type="password" name="password" required autocomplete="current-password" placeholder="비밀번호 입력" style="flex:1;">
+        <button type="button" id="login-toggle-pw" class="btn-outlined btn-sm">보기</button>
+      </div>
     </div>
     <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
       <button type="submit">로그인</button>
       <a class="btn btn-tonal" href="{{ url_for('auth.register_form') }}">회원가입</a>
+      <a class="btn btn-outlined" href="{{ url_for('auth.reset_password_form') }}">비밀번호 찾기</a>
     </div>
   </form>
 </div>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  var btn = document.getElementById('login-toggle-pw');
+  var inp = document.getElementById('login-password');
+  if (btn && inp) {
+    btn.addEventListener('click', function () {
+      var show = inp.type === 'password';
+      inp.type = show ? 'text' : 'password';
+      btn.textContent = show ? '숨김' : '보기';
+    });
+  }
+});
+</script>
 {% endblock %}

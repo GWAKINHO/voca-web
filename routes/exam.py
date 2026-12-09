@@ -44,9 +44,12 @@ def create():
 
     direction = request.form.get("direction", "en_ko")
     qtypes = request.form.getlist("qtype")
+    scope = request.form.get("scope", "all")
 
     try:
-        attempt_id = es.create_attempt(conn, count, direction, qtypes, user_id=uid)
+        attempt_id = es.create_attempt(
+            conn, count, direction, qtypes, user_id=uid, scope=scope
+        )
     except ExamError as e:
         return redirect(url_for("exam.new_form", err=str(e)))
 

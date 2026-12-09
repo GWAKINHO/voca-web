@@ -7,8 +7,12 @@
 {% if msg %}<div class="banner msg">{{ msg }}</div>{% endif %}
 {% if err %}<div class="banner err-banner">{{ err }}</div>{% endif %}
 
-<form class="card" method="post" action="{{ url_for('settings.save') }}">
-  <h2>암기 설정</h2>
+<div class="settings-grid">
+<form class="card settings-span-2" method="post" action="{{ url_for('settings.save') }}">
+  <div class="settings-card-head">
+    <h2>암기 · 시험 기본 설정</h2>
+    <span class="chip chip-primary">DB 저장</span>
+  </div>
   <div class="form-row" style="margin-bottom:18px;">
     <div class="field">
       <label for="daily-count">하루 학습량 (1~100개)</label>
@@ -56,7 +60,10 @@
 </form>
 
 <section class="card">
-  <h2>학습 통계 공개 설정</h2>
+  <div class="settings-card-head">
+    <h2>학습 통계 공개 설정</h2>
+    <span class="chip">프라이버시</span>
+  </div>
   {% if current_user %}
     <p class="subtitle" style="margin-bottom:14px;">
       현재 상태:
@@ -80,10 +87,103 @@
 </section>
 
 <section class="card">
-  <h2>기본값 복원</h2>
+  <div class="settings-card-head">
+    <h2>기본값 복원</h2>
+    <span class="chip">초기화</span>
+  </div>
   <p class="subtitle" style="margin-bottom:14px;">하루 10개 · 복습 50%(5개) · 오답 복습 3개 · 시험 10문제(영→한, 단답+4지선다)로 되돌립니다.</p>
   <form method="post" action="{{ url_for('settings.reset') }}">
     <button type="submit" class="btn-outlined">기본값으로 복원</button>
   </form>
 </section>
+
+{% if current_user %}
+<section class="card card-danger settings-span-2">
+  <h2 class="err">회원 탈퇴</h2>
+  <p class="subtitle" style="margin-bottom:14px;">탈퇴 시 계정 정보와 내 암기·시험·설정·별표 이력이 즉시 영구 삭제됩니다.</p>
+  <form class="form-row" method="post" action="{{ url_for('auth.delete_account') }}">
+    <div class="field" style="max-width:260px;">
+      <label for="del-pw">비밀번호 확인</label>
+      <input id="del-pw" type="password" name="password" required placeholder="현재 비밀번호 입력">
+    </div>
+    <button type="submit" class="btn-danger">즉시 탈퇴</button>
+  </form>
+</section>
+{% endif %}
+
+<section class="card settings-span-2" id="ui-prefs-card">
+  <div class="settings-card-head">
+    <h2>화면 · 테마 · 소리 설정</h2>
+    <span class="chip chip-success">즉시 반영</span>
+  </div>
+  <p class="subtitle" style="margin-bottom:16px;">이 기기 브라우저에 즉시 저장되며 새로고침 후에도 유지됩니다.</p>
+
+  <div class="settings-grid" style="gap:16px;">
+    <div>
+      <label class="field-label">화면 테마</label>
+      <div class="choice-group">
+        <label class="choice-pill"><input type="radio" name="ui_theme" value="system"> 시스템</label>
+        <label class="choice-pill"><input type="radio" name="ui_theme" value="light"> 라이트</label>
+        <label class="choice-pill"><input type="radio" name="ui_theme" value="dark"> 다크</label>
+      </div>
+    </div>
+
+    <div>
+      <label class="field-label">포인트 컬러</label>
+      <div class="choice-group">
+        <label class="choice-pill"><input type="radio" name="ui_accent" value="blue"><span class="swatch-dot" style="background:#3b5bdb;"></span> 블루</label>
+        <label class="choice-pill"><input type="radio" name="ui_accent" value="green"><span class="swatch-dot" style="background:#1b7f4b;"></span> 그린</label>
+        <label class="choice-pill"><input type="radio" name="ui_accent" value="purple"><span class="swatch-dot" style="background:#6d28d9;"></span> 퍼플</label>
+        <label class="choice-pill"><input type="radio" name="ui_accent" value="rose"><span class="swatch-dot" style="background:#be123c;"></span> 로즈</label>
+      </div>
+    </div>
+
+    <div>
+      <label class="field-label">퀴즈 · 카드 효과음</label>
+      <div class="choice-group" style="align-items:center;">
+        <label class="choice-pill"><input type="radio" name="ui_sound" value="on"> 켜기</label>
+        <label class="choice-pill"><input type="radio" name="ui_sound" value="off"> 끄기</label>
+        <button type="button" id="test-sound-btn" class="btn-tonal btn-sm">효과음 테스트</button>
+      </div>
+    </div>
+
+    <div>
+      <label class="field-label">오늘 암기 자동 발음 (TTS)</label>
+      <div class="choice-group">
+        <label class="choice-pill"><input type="radio" name="ui_auto_tts" value="on"> 자동 재생</label>
+        <label class="choice-pill"><input type="radio" name="ui_auto_tts" value="off"> 수동 클릭</label>
+      </div>
+    </div>
+  </div>
+</section>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  var ui = window.SmartVocaUI;
+  if (!ui) return;
+
+  function bindRadio(name, current, onChange) {
+    var radios = document.querySelectorAll('input[name="' + name + '"]');
+    radios.forEach(function (r) {
+      r.checked = (r.value === current);
+      r.addEventListener('change', function () {
+        if (r.checked) onChange(r.value);
+      });
+    });
+  }
+
+  bindRadio('ui_theme', ui.getTheme(), function (v) { ui.setTheme(v); });
+  bindRadio('ui_accent', ui.getAccent(), function (v) { ui.setAccent(v); });
+  bindRadio('ui_sound', ui.isSoundOn() ? 'on' : 'off', function (v) { ui.setSound(v === 'on'); });
+  bindRadio('ui_auto_tts', ui.isAutoTtsOn() ? 'on' : 'off', function (v) { ui.setAutoTts(v === 'on'); });
+
+  var testBtn = document.getElementById('test-sound-btn');
+  if (testBtn) {
+    testBtn.addEventListener('click', function () {
+      ui.playSound('ok');
+    });
+  }
+});
+</script>
 {% endblock %}

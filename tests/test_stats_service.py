@@ -125,6 +125,29 @@ class StatsAndResetTest(unittest.TestCase):
             self.assertEqual(self.conn.execute(f"SELECT COUNT(*) FROM {tbl}").fetchone()[0], 0)
         self.assertEqual(self.conn.execute("PRAGMA user_version").fetchone()[0], SCHEMA_VERSION)
 
+    def test_dashboard_summary_streak_and_heatmap(self):
+        wid = ws.add_word(self.conn, "apple", "사과")
+        # 연속 3일(11-23, 11-24, 11-25) 학습 기록 + 11-25 시험 1회
+        for idx, d in enumerate(("2026-11-23", "2026-11-24", "2026-11-25"), start=1):
+            ss.assign_today(self.conn, d)
+            self.conn.execute(
+                "INSERT INTO study_log (user_id, word_id, day_no, studied_at) VALUES (0, ?, ?, ?)",
+                (wid, idx, f"{d}T10:00:00+09:00"),
+            )
+        self.conn.execute(
+            "INSERT INTO exam_attempt (user_id, created_at, submitted_at, direction, total, correct) "
+            "VALUES (0, '2026-11-25T11:00:00+09:00', '2026-11-25T11:05:00+09:00', 'en_ko', 1, 1)"
+        )
+        self.conn.commit()
+
+        summary = st.get_dashboard_summary(self.conn, user_id=0, today_str="2026-11-25")
+        self.assertEqual(summary["streak"], 3)
+        self.assertEqual(summary["recent_7d_count"], 4)
+        self.assertEqual(len(summary["heatmap"]), 84)
+        self.assertEqual(summary["heatmap"][-1]["date"], "2026-11-25")
+        self.assertEqual(summary["heatmap"][-1]["count"], 2)
+        self.assertEqual(summary["heatmap"][-1]["level"], 1)
+
 
 if __name__ == "__main__":
     unittest.main()

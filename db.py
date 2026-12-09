@@ -8,7 +8,7 @@ import sqlite3
 
 from config import DB_PATH
 
-SCHEMA_VERSION = 4  # PRAGMA user_version 에 기록한다 (데이터 설계서 §1). v4: 하루 여러 일차 허용
+SCHEMA_VERSION = 5  # PRAGMA user_version 에 기록한다 (데이터 설계서 §1). v5: 별표·OX 퀴즈 지원
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS users (
@@ -17,6 +17,8 @@ CREATE TABLE IF NOT EXISTS users (
   username_key TEXT NOT NULL UNIQUE,
   password_hash TEXT NOT NULL,
   is_public INTEGER NOT NULL DEFAULT 0 CHECK (is_public IN (0, 1)),
+  security_question TEXT,
+  security_answer_hash TEXT,
   created_at TEXT NOT NULL
 );
 CREATE TABLE IF NOT EXISTS words (
@@ -66,7 +68,7 @@ CREATE TABLE IF NOT EXISTS exam_item (
   attempt_id INTEGER NOT NULL REFERENCES exam_attempt(id) ON DELETE CASCADE,
   seq INTEGER NOT NULL,
   word_id INTEGER REFERENCES words(id) ON DELETE SET NULL,
-  qtype TEXT NOT NULL CHECK (qtype IN ('short', 'choice')),
+  qtype TEXT NOT NULL CHECK (qtype IN ('short', 'choice', 'ox')),
   direction TEXT NOT NULL CHECK (direction IN ('en_ko', 'ko_en')),
   prompt TEXT NOT NULL,
   expected TEXT NOT NULL,
@@ -88,6 +90,13 @@ CREATE TABLE IF NOT EXISTS user_settings (
   exam_qtypes TEXT NOT NULL DEFAULT 'short,choice',
   updated_at TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS user_word_stars (
+  user_id INTEGER NOT NULL DEFAULT 0,
+  word_id INTEGER NOT NULL REFERENCES words(id) ON DELETE CASCADE,
+  created_at TEXT NOT NULL,
+  PRIMARY KEY (user_id, word_id)
+);
+CREATE INDEX IF NOT EXISTS idx_stars_user ON user_word_stars(user_id);
 """
 
 
@@ -179,6 +188,56 @@ def _migrate_to_v4(conn) -> None:
         conn.execute("PRAGMA foreign_keys = ON")
 
 
+def _migrate_to_v5(conn) -> None:
+    """exam_item 의 qtype CHECK 제약에 'ox' 를 추가하고 users 에 보안질문 컬럼을 추가한다 (v5)."""
+    user_cols = _table_columns(conn, "users")
+    if user_cols:
+        if "security_question" not in user_cols:
+            conn.execute("ALTER TABLE users ADD COLUMN security_question TEXT")
+        if "security_answer_hash" not in user_cols:
+            conn.execute("ALTER TABLE users ADD COLUMN security_answer_hash TEXT")
+
+    row = conn.execute(
+        "SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'exam_item'"
+    ).fetchone()
+    if not row or not row[0] or "'ox'" in row[0]:
+        return
+
+    conn.execute("PRAGMA foreign_keys = OFF")
+    try:
+        conn.executescript(
+            """
+            BEGIN;
+            CREATE TABLE exam_item_v5 (
+              id INTEGER PRIMARY KEY AUTOINCREMENT,
+              attempt_id INTEGER NOT NULL REFERENCES exam_attempt(id) ON DELETE CASCADE,
+              seq INTEGER NOT NULL,
+              word_id INTEGER REFERENCES words(id) ON DELETE SET NULL,
+              qtype TEXT NOT NULL CHECK (qtype IN ('short', 'choice', 'ox')),
+              direction TEXT NOT NULL CHECK (direction IN ('en_ko', 'ko_en')),
+              prompt TEXT NOT NULL,
+              expected TEXT NOT NULL,
+              choices TEXT,
+              answer_given TEXT,
+              is_correct INTEGER CHECK (is_correct IN (0, 1)),
+              answered_at TEXT,
+              UNIQUE (attempt_id, seq)
+            );
+            INSERT INTO exam_item_v5
+              SELECT id, attempt_id, seq, word_id, qtype, direction, prompt, expected,
+                     choices, answer_given, is_correct, answered_at
+              FROM exam_item;
+            DROP TABLE exam_item;
+            ALTER TABLE exam_item_v5 RENAME TO exam_item;
+            CREATE INDEX IF NOT EXISTS idx_item_attempt ON exam_item(attempt_id);
+            CREATE INDEX IF NOT EXISTS idx_item_word ON exam_item(word_id);
+            COMMIT;
+            """
+        )
+    finally:
+        conn.execute("PRAGMA foreign_keys = ON")
+
+
 def get_db(path=None):
     """SQLite 연결을 연다. 외래키 제약을 켜고, 잠금 대기 5초를 설정한다 (아키텍처 §8)."""
     path = path or DB_PATH
@@ -197,6 +256,7 @@ def init_db(path=None):
     try:
         _migrate_to_v3(conn)
         _migrate_to_v4(conn)
+        _migrate_to_v5(conn)
         conn.executescript(SCHEMA)
         conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
         conn.commit()

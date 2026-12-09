@@ -5,7 +5,7 @@
 
 from functools import wraps
 
-from flask import Blueprint, g, redirect, render_template, request, session, url_for
+from flask import Blueprint, g, jsonify, redirect, render_template, request, session, url_for
 
 from db import request_db
 from services import auth_service as auth
@@ -54,7 +54,19 @@ def login_required(view):
 def register_form():
     if current_user():
         return redirect(url_for("index"))
-    return render_template("auth/register.html", err=request.args.get("err", ""))
+    return render_template(
+        "auth/register.html",
+        err=request.args.get("err", ""),
+        security_questions=auth.SECURITY_QUESTIONS,
+    )
+
+
+@bp.get("/check-username")
+def check_username():
+    available, message = auth.is_username_available(
+        request_db(), request.args.get("username", "")
+    )
+    return jsonify({"available": available, "message": message})
 
 
 @bp.post("/register")
@@ -63,12 +75,21 @@ def register():
     password = request.form.get("password", "")
     password_confirm = request.form.get("password_confirm", "")
     is_public = request.form.get("is_public") == "1"
+    security_question = request.form.get("security_question", "")
+    security_answer = request.form.get("security_answer", "")
 
     if password != password_confirm:
         return redirect(url_for("auth.register_form", err="비밀번호 확인이 일치하지 않습니다."))
 
     try:
-        user = auth.register(request_db(), username, password, is_public=is_public)
+        user = auth.register(
+            request_db(),
+            username,
+            password,
+            is_public=is_public,
+            security_question=security_question,
+            security_answer=security_answer,
+        )
     except AuthError as e:
         return redirect(url_for("auth.register_form", err=str(e)))
 
@@ -107,3 +128,44 @@ def logout():
     session.pop("user_id", None)
     g.current_user = None
     return redirect(url_for("index"))
+
+
+@bp.get("/reset-password")
+def reset_password_form():
+    if current_user():
+        return redirect(url_for("index"))
+    return render_template(
+        "auth/reset_password.html",
+        security_questions=auth.SECURITY_QUESTIONS,
+        err=request.args.get("err", ""),
+    )
+
+
+@bp.post("/reset-password")
+def reset_password():
+    username = request.form.get("username", "")
+    question = request.form.get("security_question", "")
+    answer = request.form.get("security_answer", "")
+    new_password = request.form.get("new_password", "")
+    new_confirm = request.form.get("new_password_confirm", "")
+    if new_password != new_confirm:
+        return redirect(url_for("auth.reset_password_form", err="새 비밀번호 확인이 일치하지 않습니다."))
+    try:
+        auth.reset_password_by_question(request_db(), username, question, answer, new_password)
+    except AuthError as e:
+        return redirect(url_for("auth.reset_password_form", err=str(e)))
+    return redirect(url_for("auth.login_form", msg="비밀번호를 재설정했습니다. 새 비밀번호로 로그인하세요."))
+
+
+@bp.post("/delete-account")
+@login_required
+def delete_account():
+    uid = current_user_id()
+    password = request.form.get("password", "")
+    try:
+        auth.delete_account(request_db(), uid, password)
+    except AuthError as e:
+        return redirect(url_for("settings.index", err=str(e)))
+    session.pop("user_id", None)
+    g.current_user = None
+    return redirect(url_for("auth.login_form", msg="회원 탈퇴가 완료되었습니다."))

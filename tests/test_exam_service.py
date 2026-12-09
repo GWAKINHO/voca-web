@@ -173,6 +173,29 @@ class ExamServiceTest(unittest.TestCase):
         res = es.grade(self.conn, aid, answers, now=self.now)
         self.assertEqual(res["correct"], 4)
 
+    def test_ox_quiz_and_starred_scope(self):
+        from services import word_service as ws
+
+        ids = _add_words(
+            self.conn,
+            [("apple", "사과"), ("banana", "바나나"), ("grape", "포도"), ("pear", "배")],
+        )
+        ws.toggle_star(self.conn, ids[0], user_id=0)
+        ws.toggle_star(self.conn, ids[1], user_id=0)
+
+        aid = es.create_attempt(
+            self.conn, 4, "en_ko", ["ox"], now=self.now, rng=random.Random(11), scope="starred"
+        )
+        items = es.get_items(self.conn, aid)
+        self.assertEqual(len(items), 2)
+        for it in items:
+            self.assertEqual(it["qtype"], "ox")
+            self.assertEqual(it["choices_list"], ["O", "X"])
+            self.assertIn(it["expected"], ("O", "X"))
+
+        res = es.grade(self.conn, aid, {it["id"]: it["expected"] for it in items}, now=self.now)
+        self.assertEqual(res["correct"], 2)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -4,6 +4,105 @@
 <h1>SmartVoca 단어장</h1>
 <p class="subtitle">영단어를 체계적으로 암기하고, 가중치 시험과 통계로 학습 진척을 확인하세요.</p>
 
+{% if dashboard %}
+<section class="card">
+  <div class="dash-header">
+    <div>
+      <span class="chip chip-primary">나의 학습 대시보드</span>
+      <h2 style="margin:8px 0 0;">{{ current_user['username'] }}님의 학습 현황</h2>
+    </div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <a class="btn btn-sm" href="{{ url_for('study.today') }}">오늘 암기 바로가기</a>
+      <a class="btn btn-tonal btn-sm" href="{{ url_for('exam.new_form') }}">시험 보기</a>
+    </div>
+  </div>
+
+  <div class="stat-row">
+    <div class="stat-box">
+      <div class="stat-label">현재 일차</div>
+      <div class="stat-value">{{ dashboard['progress']['current_day'] }}일차</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">암기 진도율</div>
+      <div class="stat-value">{{ dashboard['progress']['percent'] }}%</div>
+      <div class="stat-label">{{ dashboard['progress']['studied_words'] }} / {{ dashboard['progress']['total_words'] }} 단어</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">연속 학습일 (Streak)</div>
+      <div class="stat-value">{{ dashboard['streak'] }}일</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">최근 7일 활동</div>
+      <div class="stat-value">{{ dashboard['recent_7d_count'] }}회</div>
+    </div>
+  </div>
+
+  <div class="dash-two-col">
+    <div class="dash-panel">
+      <div class="stat-label" style="margin-bottom:8px;">최근 12주 학습 잔디 (암기 + 시험)</div>
+      <div class="heatmap-wrap" style="margin-top:0;">
+        <div class="heatmap-grid" aria-label="최근 12주 학습 잔디 캘린더">
+          {% for cell in dashboard['heatmap'] %}
+            <div class="heatmap-cell hm-{{ cell['level'] }}" title="{{ cell['date'] }}: {{ cell['count'] }}회"></div>
+          {% endfor %}
+        </div>
+        <div class="heatmap-legend">
+          <span>적음</span>
+          <span class="heatmap-cell hm-0"></span>
+          <span class="heatmap-cell hm-1"></span>
+          <span class="heatmap-cell hm-2"></span>
+          <span class="heatmap-cell hm-3"></span>
+          <span class="heatmap-cell hm-4"></span>
+          <span>많음</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="dash-panel">
+      <div class="stat-label" style="margin-bottom:8px;">자주 틀리는 단어 TOP 5 &amp; 집중 복습</div>
+      {% if dashboard['top_wrong'] %}
+        <div class="choice-group" style="margin-bottom:12px;">
+          {% for w in dashboard['top_wrong'] %}
+            <span class="chip chip-error">{{ w['en'] }} · {{ w['ko'] }} ({{ w['wrong_count'] }}회)</span>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p style="margin:0 0 12px; font-size:.9rem; color:var(--md-on-surface-variant);">아직 틀린 단어가 없습니다. 시험을 통해 약점을 점검해 보세요!</p>
+      {% endif %}
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <a class="btn btn-tonal btn-sm" href="{{ url_for('stats.index') }}">상세 통계 보기</a>
+        <a class="btn btn-outlined btn-sm" href="{{ url_for('ranking.index') }}">순위표 확인</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% else %}
+<section class="card demo-quiz-card" id="demo-quiz-section">
+  <div class="dash-header">
+    <div>
+      <span class="chip chip-primary">미리 체험하기</span>
+      <h2 style="margin:8px 0 0;">로그인 없이 5문제 바로 풀어보기</h2>
+    </div>
+    <span class="chip" id="demo-progress">1 / 5</span>
+  </div>
+  <div id="demo-quiz-body">
+    <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin:8px 0 4px;">
+      <strong id="demo-word" style="font-size:1.45rem; color:var(--md-primary);">abandon</strong>
+      <button type="button" id="demo-tts-btn" class="tts-btn" title="발음 듣기" aria-label="발음 듣기">🔊</button>
+    </div>
+    <div class="demo-options" id="demo-options"></div>
+    <p id="demo-feedback" style="margin:10px 0 0; font-size:.9rem; font-weight:600; min-height:22px;"></p>
+  </div>
+  <div id="demo-quiz-done" style="display:none; text-align:center; padding:12px 0;">
+    <p id="demo-score-text" style="font-size:1.15rem; font-weight:800; margin:0 0 12px;"></p>
+    <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap;">
+      <a class="btn" href="{{ url_for('auth.register_form') }}">무료 회원가입하고 시작하기</a>
+      <button type="button" id="demo-retry-btn" class="btn btn-tonal">다시 체험하기</button>
+    </div>
+  </div>
+</section>
+{% endif %}
+
 <div class="card-grid">
   <a class="feature-card" href="{{ url_for('words.list_words') }}">
     <span class="chip chip-primary">단어 관리</span>
@@ -43,6 +142,32 @@
   </a>
 </div>
 
+<section class="card" style="margin-top:22px;">
+  <h2>자주 묻는 질문 (FAQ)</h2>
+  <div class="faq-list">
+    <details class="faq-item">
+      <summary>로그인하지 않고도 사용할 수 있나요?</summary>
+      <p>네, 게스트로 오늘 암기·시험·통계·설정을 체험할 수 있습니다. 다만 단어 직접 등록/수정과 계정별 학습 이력·순위표 공개 기능은 로그인 후 이용할 수 있습니다.</p>
+    </details>
+    <details class="faq-item">
+      <summary>오늘 암기에는 어떤 단어가 나오나요?</summary>
+      <p>설정한 하루 학습량만큼 새 단어가 배정되며, 2일차부터는 직전 일차 복습 단어와 시험에서 자주 틀린 단어가 자동으로 섞여 출제됩니다.</p>
+    </details>
+    <details class="faq-item">
+      <summary>인터넷이 끊겨도 발음 듣기(TTS)가 되나요?</summary>
+      <p>네. 브라우저 내장 Web Speech API를 사용하므로 별도 API 키나 외부 네트워크 없이도 영단어 발음을 들을 수 있습니다.</p>
+    </details>
+    <details class="faq-item">
+      <summary>기존에 쓰던 단어장 CSV 파일도 올릴 수 있나요?</summary>
+      <p>네, 단어 목록 관리 페이지에서 <code>영단어,뜻</code> 형식의 UTF-8 CSV 파일을 업로드하면 중복 단어를 건너뛰고 일괄 등록됩니다.</p>
+    </details>
+    <details class="faq-item">
+      <summary>다크모드나 포인트 컬러는 저장되나요?</summary>
+      <p>설정 페이지나 상단 바의 달/해 아이콘으로 변경한 테마와 효과음 설정은 브라우저에 저장되어 다음 접속 시에도 그대로 유지됩니다.</p>
+    </details>
+  </div>
+</section>
+
 <div class="home-footer">
   {% for key, label, url in home_links %}
   <div class="home-footer-item">
@@ -51,4 +176,131 @@
   </div>
   {% endfor %}
 </div>
+
+{% if not dashboard %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  var questions = [
+    {
+      en: 'abandon', ko: '버리다, 포기하다',
+      opts: [
+        { text: '버리다, 포기하다', pair: 'abandon' },
+        { text: '수집하다', pair: 'collect' },
+        { text: '발명하다', pair: 'invent' },
+        { text: '측정하다', pair: 'measure' }
+      ]
+    },
+    {
+      en: 'benevolent', ko: '자애로운, 친절한',
+      opts: [
+        { text: '냉담한', pair: 'indifferent' },
+        { text: '자애로운, 친절한', pair: 'benevolent' },
+        { text: '불안한', pair: 'anxious' },
+        { text: '복잡한', pair: 'complex' }
+      ]
+    },
+    {
+      en: 'concise', ko: '간결한',
+      opts: [
+        { text: '장황한', pair: 'verbose' },
+        { text: '모호한', pair: 'ambiguous' },
+        { text: '간결한', pair: 'concise' },
+        { text: '엄격한', pair: 'strict' }
+      ]
+    },
+    {
+      en: 'diligent', ko: '부지런한, 성실한',
+      opts: [
+        { text: '게으른', pair: 'lazy' },
+        { text: '부지런한, 성실한', pair: 'diligent' },
+        { text: '일시적인', pair: 'temporary' },
+        { text: '평범한', pair: 'ordinary' }
+      ]
+    },
+    {
+      en: 'empathy', ko: '공감, 감정이입',
+      opts: [
+        { text: '무관심', pair: 'apathy' },
+        { text: '경쟁', pair: 'competition' },
+        { text: '공감, 감정이입', pair: 'empathy' },
+        { text: '편견', pair: 'prejudice' }
+      ]
+    }
+  ];
+  var idx = 0, score = 0, locked = false;
+  var ui = window.SmartVocaUI;
+  var elWord = document.getElementById('demo-word');
+  var elOpts = document.getElementById('demo-options');
+  var elProg = document.getElementById('demo-progress');
+  var elFb = document.getElementById('demo-feedback');
+  var elBody = document.getElementById('demo-quiz-body');
+  var elDone = document.getElementById('demo-quiz-done');
+  var elScore = document.getElementById('demo-score-text');
+  var ttsBtn = document.getElementById('demo-tts-btn');
+  var retryBtn = document.getElementById('demo-retry-btn');
+
+  function render() {
+    locked = false;
+    var q = questions[idx];
+    elProg.textContent = (idx + 1) + ' / ' + questions.length;
+    elWord.textContent = q.en;
+    elFb.textContent = '';
+    elOpts.innerHTML = '';
+    q.opts.forEach(function (opt) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'btn demo-opt';
+      b.textContent = opt.text;
+      b.addEventListener('click', function () {
+        if (locked) return;
+        locked = true;
+        var ok = (opt.text === q.ko);
+        if (ok) {
+          score++;
+          b.classList.add('is-correct');
+          elFb.textContent = '정답입니다!';
+          elFb.className = 'ok';
+          if (ui) ui.playSound('ok');
+        } else {
+          b.classList.add('is-wrong');
+          b.textContent = opt.text + ' (' + opt.pair + ')';
+          elFb.textContent = '다른 단어입니다! "' + opt.text + '" = ' + opt.pair + ' · 정답: ' + q.ko;
+          elFb.className = 'err';
+          if (ui) {
+            ui.playSound('err');
+            ui.speak('다른 단어입니다.', 'ko-KR');
+          }
+        }
+        setTimeout(function () {
+          idx++;
+          if (idx < questions.length) {
+            render();
+          } else {
+            elBody.style.display = 'none';
+            elDone.style.display = '';
+            elScore.textContent = '체험 완료! 5문제 중 ' + score + '개 정답 (' + (score * 20) + '점)';
+          }
+        }, ok ? 700 : 1400);
+      });
+      elOpts.appendChild(b);
+    });
+  }
+
+  if (ttsBtn) {
+    ttsBtn.addEventListener('click', function () {
+      if (ui && elWord) ui.speak(elWord.textContent);
+    });
+  }
+  if (retryBtn) {
+    retryBtn.addEventListener('click', function () {
+      idx = 0; score = 0;
+      elDone.style.display = 'none';
+      elBody.style.display = '';
+      render();
+    });
+  }
+  if (elOpts) render();
+});
+</script>
+{% endif %}
 {% endblock %}

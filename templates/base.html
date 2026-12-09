@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}SmartVoca 단어장{% endblock %}</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script>
+    (function(){try{var t=localStorage.getItem('sv_theme'),a=localStorage.getItem('sv_accent'),r=document.documentElement;if(t==='dark'||t==='light')r.dataset.theme=t;if(a&&a!=='blue')r.dataset.accent=a;}catch(e){}})();
+  </script>
 </head>
 <body>
   <header class="top-bar">
@@ -18,8 +21,15 @@
         <a href="{{ url_for('stats.index') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('stats.') }}">통계</a>
         <a href="{{ url_for('ranking.index') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('ranking.') }}">순위표</a>
         <a href="{{ url_for('settings.index') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('settings.') }}">설정</a>
+        {% if is_admin_mode %}
+          <a href="{{ url_for('admin.index') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('admin.') }}">관리자</a>
+        {% endif %}
       </nav>
       <div style="display:flex; align-items:center; gap:8px;">
+        <button type="button" id="quick-theme-btn" class="theme-toggle-btn" title="테마 전환" aria-label="테마 전환">🌙</button>
+        <form method="post" action="{{ url_for('admin.toggle') }}" style="margin:0;">
+          <button type="submit" class="btn-outlined btn-sm" title="관리자/사용자 모드 전환">{{ '사용자' if is_admin_mode else '관리자' }}</button>
+        </form>
         {% if current_user %}
           <span class="chip chip-primary">{{ current_user['username'] }}</span>
           <form method="post" action="{{ url_for('auth.logout') }}" style="margin:0;">
@@ -32,8 +42,19 @@
       </div>
     </div>
   </header>
-  <main>
-    {% block content %}{% endblock %}
-  </main>
+  <div class="main-scroll">
+    <main>
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+  <nav class="mobile-tab-bar" aria-label="모바일 하단 내비게이션">
+    <a href="{{ url_for('index') }}" class="{{ 'active' if request.endpoint == 'index' }}"><span class="tab-ico">🏠</span><span>홈</span></a>
+    <a href="{{ url_for('words.list_words') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('words.') }}"><span class="tab-ico">📚</span><span>단어</span></a>
+    <a href="{{ url_for('study.today') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('study.') }}"><span class="tab-ico">🃏</span><span>암기</span></a>
+    <a href="{{ url_for('exam.new_form') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('exam.') }}"><span class="tab-ico">📝</span><span>시험</span></a>
+    <a href="{{ url_for('stats.index') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('stats.') }}"><span class="tab-ico">📊</span><span>통계</span></a>
+    <a href="{{ url_for('settings.index') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('settings.') }}"><span class="tab-ico">⚙</span><span>설정</span></a>
+  </nav>
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
 </body>
 </html>

@@ -119,3 +119,36 @@ def reset_all_data(conn, confirm_text: str) -> None:
     except Exception:
         conn.rollback()
         raise
+
+
+def get_starred_ids(conn, user_id: int = 0) -> set[int]:
+    """해당 계정이 별표(즐겨찾기)로 표시한 word_id 집합을 돌려준다."""
+    rows = conn.execute(
+        "SELECT word_id FROM user_word_stars WHERE user_id = ?",
+        (user_id,),
+    ).fetchall()
+    return {r[0] for r in rows}
+
+
+def toggle_star(conn, word_id: int, user_id: int = 0) -> bool:
+    """단어 별표를 토글하고 최종 상태(True=별표됨, False=해제됨)를 돌려준다."""
+    from config import now_iso
+
+    get_word(conn, word_id)
+    existing = conn.execute(
+        "SELECT 1 FROM user_word_stars WHERE user_id = ? AND word_id = ?",
+        (user_id, word_id),
+    ).fetchone()
+    if existing:
+        conn.execute(
+            "DELETE FROM user_word_stars WHERE user_id = ? AND word_id = ?",
+            (user_id, word_id),
+        )
+        conn.commit()
+        return False
+    conn.execute(
+        "INSERT INTO user_word_stars (user_id, word_id, created_at) VALUES (?, ?, ?)",
+        (user_id, word_id, now_iso()),
+    )
+    conn.commit()
+    return True

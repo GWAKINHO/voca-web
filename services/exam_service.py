@@ -12,7 +12,8 @@ from config import KST
 MIN_QUESTIONS = 1
 MAX_QUESTIONS = 50
 DIRECTIONS = ("en_ko", "ko_en", "mixed")
-QTYPES = ("short", "choice")
+QTYPES = ("short", "choice", "ox")
+SCOPES = ("all", "starred", "wrong")
 STALE_DAYS = 7
 
 
@@ -105,11 +106,19 @@ def _build_item(word, all_words, direction, qtype, rng):
             options = rng.sample(distractors, 3) + [expected]
             rng.shuffle(options)
             choices_json = json.dumps(options, ensure_ascii=False)
+    elif actual_qtype == "ox":
+        is_true = (not distractors) or (rng.random() < 0.5)
+        shown = expected if is_true else rng.choice(distractors)
+        prompt = f"{prompt} = {shown}"
+        expected = "O" if is_true else "X"
+        choices_json = json.dumps(["O", "X"], ensure_ascii=False)
 
     return actual_qtype, actual_dir, prompt, expected, choices_json
 
 
-def create_attempt(conn, count, direction, qtypes, *, now=None, rng=None, user_id: int = 0) -> int:
+def create_attempt(
+    conn, count, direction, qtypes, *, now=None, rng=None, user_id: int = 0, scope: str = "all"
+) -> int:
     """시험 1회를 출제해 exam_attempt 와 exam_item 을 저장하고 attempt_id 를 돌려준다."""
     if not isinstance(count, int) or count < MIN_QUESTIONS or count > MAX_QUESTIONS:
         raise ExamError(f"문제 수는 {MIN_QUESTIONS}~{MAX_QUESTIONS} 사이 정수여야 합니다.")
@@ -118,15 +127,43 @@ def create_attempt(conn, count, direction, qtypes, *, now=None, rng=None, user_i
     selected_types = [t for t in QTYPES if t in (qtypes or ())]
     if not selected_types:
         raise ExamError("출제 형식을 하나 이상 선택하세요.")
+    if scope not in SCOPES:
+        raise ExamError("올바른 출제 범위를 선택하세요.")
 
     all_words = [dict(r) for r in conn.execute("SELECT id, en, ko FROM words ORDER BY id")]
     if not all_words:
         raise ExamError("등록된 단어가 없습니다. 먼저 단어를 등록하세요.")
 
+    if scope == "starred":
+        star_ids = {
+            r[0]
+            for r in conn.execute(
+                "SELECT word_id FROM user_word_stars WHERE user_id = ?", (user_id,)
+            ).fetchall()
+        }
+        pool_words = [w for w in all_words if w["id"] in star_ids]
+        if not pool_words:
+            raise ExamError("별표(★)로 표시한 단어가 없습니다. 먼저 단어에 별표를 눌러주세요.")
+    elif scope == "wrong":
+        wrong_ids = {
+            r[0]
+            for r in conn.execute(
+                "SELECT DISTINCT ei.word_id FROM exam_item ei "
+                "JOIN exam_attempt ea ON ea.id = ei.attempt_id "
+                "WHERE ea.user_id = ? AND ei.word_id IS NOT NULL AND ei.is_correct = 0",
+                (user_id,),
+            ).fetchall()
+        }
+        pool_words = [w for w in all_words if w["id"] in wrong_ids]
+        if not pool_words:
+            raise ExamError("틀린 기록이 있는 단어가 아직 없습니다.")
+    else:
+        pool_words = all_words
+
     current = _now(now)
     rand = rng or random.Random()
     weights_map = word_weights(conn, now=current, user_id=user_id)
-    picked = _weighted_sample(all_words, weights_map, count, rand)
+    picked = _weighted_sample(pool_words, weights_map, count, rand)
 
     stamp = _iso(current)
     cur = conn.execute(
@@ -166,10 +203,22 @@ def get_items(conn, attempt_id: int, user_id: int | None = None) -> list[dict]:
     rows = conn.execute(
         "SELECT * FROM exam_item WHERE attempt_id = ? ORDER BY seq", (attempt_id,)
     ).fetchall()
+    word_rows = conn.execute("SELECT en, ko FROM words").fetchall()
+    ko_to_en = {w["ko"]: w["en"] for w in word_rows}
+    en_to_ko = {w["en"]: w["ko"] for w in word_rows}
+
     result = []
     for r in rows:
         item = dict(r)
-        item["choices_list"] = json.loads(item["choices"]) if item["choices"] else []
+        choices = json.loads(item["choices"]) if item["choices"] else []
+        item["choices_list"] = choices
+        pairs = {}
+        if item["qtype"] == "choice":
+            lookup = ko_to_en if item["direction"] == "en_ko" else en_to_ko
+            for opt in choices:
+                if opt in lookup:
+                    pairs[opt] = lookup[opt]
+        item["choice_pairs"] = pairs
         result.append(item)
     return result
 

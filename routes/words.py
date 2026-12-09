@@ -3,11 +3,14 @@
 # 2026-11-25 - voca-web - 단어 목록·등록·수정·삭제 라우트 (VOCA-FR-001, 002, 004)
 # 파일 위치: routes/words.py
 
-from flask import Blueprint, redirect, render_template, request, url_for
+import csv
+import io
+
+from flask import Blueprint, Response, jsonify, redirect, render_template, request, url_for
 
 from config import WORDS_PER_PAGE
 from db import request_db
-from routes.auth import login_required
+from routes.auth import current_user_id, login_required
 from services import word_import as wi
 from services import word_service as ws
 from services.word_service import WordError
@@ -28,12 +31,14 @@ def _render_list(**extra):
     page = max(1, request.args.get("page", default=1, type=int))
     rows, total = ws.list_words(request_db(), q=q, page=page)
     pages = max(1, -(-total // WORDS_PER_PAGE))  # 올림 나눗셈
+    starred_ids = ws.get_starred_ids(request_db(), user_id=current_user_id())
     context = dict(
         rows=rows,
         q=q,
         page=page,
         pages=pages,
         total=total,
+        starred_ids=starred_ids,
         msg=request.args.get("msg", ""),
         err=request.args.get("err", ""),
     )
@@ -96,6 +101,37 @@ def delete_word(word_id):
     except WordError as e:
         return _back(err=str(e))
     return _back(msg="단어와 관련 이력을 삭제했습니다.")
+
+
+@bp.get("/export.csv")
+def export_csv():
+    """등록된 단어장을 UTF-8 BOM CSV 파일로 내보낸다."""
+    rows = request_db().execute("SELECT en, ko FROM words ORDER BY id").fetchall()
+    buf = io.StringIO()
+    writer = csv.writer(buf)
+    writer.writerow(["영단어", "뜻"])
+    for r in rows:
+        writer.writerow([r["en"], r["ko"]])
+    data = ("\ufeff" + buf.getvalue()).encode("utf-8")
+    return Response(
+        data,
+        mimetype="text/csv; charset=utf-8",
+        headers={"Content-Disposition": 'attachment; filename="smartvoca_words.csv"'},
+    )
+
+
+@bp.post("/<int:word_id>/star")
+def toggle_star(word_id):
+    """단어 즐겨찾기(별표) 토글. 게스트(user_id=0)도 사용 가능하다."""
+    try:
+        starred = ws.toggle_star(request_db(), word_id, user_id=current_user_id())
+    except WordError as e:
+        if request.headers.get("X-Requested-With") == "fetch":
+            return jsonify({"error": str(e)}), 404
+        return _back(err=str(e))
+    if request.headers.get("X-Requested-With") == "fetch":
+        return jsonify({"starred": starred})
+    return _back(msg="별표를 변경했습니다.")
 
 
 @bp.post("/reset")

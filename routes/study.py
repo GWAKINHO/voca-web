@@ -11,6 +11,7 @@ from config import today_kst
 from db import request_db
 from routes.auth import current_user_id
 from services import study_service as ss
+from services import word_service as ws
 
 # app.py 에서 url_prefix="/study" 로 등록한다
 bp = Blueprint("study", __name__)
@@ -37,11 +38,14 @@ def today():
             msg=msg,
         )
 
+    starred_ids = ws.get_starred_ids(conn, user_id=uid)
     return render_template(
         "study/today.html",
         state="card",
         day_no=day_no,
         card=cards[i],
+        cards=cards,
+        starred_ids=starred_ids,
         i=i,
         total=len(cards),
         show=request.args.get("show") == "1",

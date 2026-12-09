@@ -24,34 +24,172 @@
   </div>
 
 {% else %}
-  <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
-    <span class="chip chip-primary">{{ day_no }}일차</span>
-    <span class="chip chip-success" style="{% if not new_day %}visibility:hidden;{% endif %}">새 일차 시작</span>
-    <span class="chip">{{ i + 1 }} / {{ total }}</span>
+  <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+    <div style="display:flex; align-items:center; gap:8px;">
+      <span class="chip chip-primary">{{ day_no }}일차</span>
+      <span class="chip chip-success" style="{% if not new_day %}visibility:hidden;{% endif %}">새 일차 시작</span>
+      <span class="chip">{{ i + 1 }} / {{ total }}</span>
+    </div>
+    <div style="display:flex; gap:6px;">
+      <button type="button" id="mode-card-btn" class="btn btn-sm">카드 모드</button>
+      <button type="button" id="mode-list-btn" class="btn btn-tonal btn-sm">한눈에 보기</button>
+    </div>
   </div>
   <div class="progress-track" style="margin-bottom:18px;">
     <div class="progress-fill" style="width:{{ ((i + 1) * 100 // total) if total else 0 }}%;"></div>
   </div>
 
-  <section class="card flashcard">
-    <p class="flashcard-word">{{ card['en'] }}</p>
+  <section class="card flashcard flashcard-clickable" id="flashcard-box" data-word="{{ card['en'] }}">
+    <div class="flashcard-word-row">
+      <p class="flashcard-word" style="margin:0;">{{ card['en'] }}</p>
+      <button type="button" id="tts-play-btn" class="tts-btn" title="발음 듣기 (R)" aria-label="발음 듣기">🔊</button>
+      <button type="button" id="card-star-btn" class="tts-btn" data-url="{{ url_for('words.toggle_star', word_id=card['id']) }}" title="별표 토글" aria-label="별표 토글">{{ '★' if card['id'] in starred_ids else '☆' }}</button>
+    </div>
     <div class="flashcard-slot">
-      {% if show %}
-        <p class="flashcard-meaning">{{ card['ko'] }}</p>
-      {% else %}
-        <a class="btn btn-tonal" href="{{ url_for('study.today', i=i, show=1) }}">뜻 보기</a>
-      {% endif %}
+      <p class="flashcard-meaning" id="card-meaning" style="{% if not show %}display:none;{% endif %}">{{ card['ko'] }}</p>
+      <p class="flashcard-tap-hint" id="tap-hint-text" style="{% if show %}display:none;{% endif %} margin:0;">카드를 클릭하면 뜻과 발음이 나옵니다</p>
     </div>
 
-    <form method="post" action="{{ url_for('study.next_card') }}" class="flashcard-next">
+    <form method="post" action="{{ url_for('study.next_card') }}" class="flashcard-next" id="next-card-form">
       <input type="hidden" name="word_id" value="{{ card['id'] }}">
       <input type="hidden" name="i" value="{{ i }}">
       <button type="submit" class="btn">다음 카드</button>
     </form>
+
+    <p class="kbd-hint">
+      <span class="kbd-key">카드 클릭 / Space</span> 뜻+발음 ·
+      <span class="kbd-key">→</span> 다음 카드 ·
+      <span class="kbd-key">R</span> 발음 듣기
+    </p>
+  </section>
+
+  <section class="card" id="overview-box" style="display:none;">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+      <h2 style="margin:0;">오늘 단어 한눈에 보기 ({{ total }}개)</h2>
+      <button type="button" id="toggle-all-ko-btn" class="btn btn-tonal btn-sm">뜻 모두 가리기</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>#</th><th>영단어</th><th>뜻</th><th>발음</th></tr></thead>
+        <tbody>
+          {% for c in cards %}
+          <tr>
+            <td>{{ loop.index }}</td>
+            <td><strong>{{ c['en'] }}</strong></td>
+            <td class="overview-ko">{{ c['ko'] }}</td>
+            <td><button type="button" class="btn-outlined btn-sm overview-tts" data-word="{{ c['en'] }}">🔊</button></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
   </section>
 
   <form method="post" action="{{ url_for('study.next_day') }}" style="margin-top:14px; text-align:center;">
     <button type="submit" class="btn btn-tonal">다음 일차 시작</button>
   </form>
+
+  <script>
+  document.addEventListener('DOMContentLoaded', function () {
+    var box = document.getElementById('flashcard-box');
+    if (!box) return;
+    var word = box.dataset.word || '';
+    var meaning = document.getElementById('card-meaning');
+    var tapHint = document.getElementById('tap-hint-text');
+    var nextForm = document.getElementById('next-card-form');
+    var ttsBtn = document.getElementById('tts-play-btn');
+    var starBtn = document.getElementById('card-star-btn');
+    var modeCardBtn = document.getElementById('mode-card-btn');
+    var modeListBtn = document.getElementById('mode-list-btn');
+    var overviewBox = document.getElementById('overview-box');
+    var toggleAllKoBtn = document.getElementById('toggle-all-ko-btn');
+    var ui = window.SmartVocaUI;
+
+    if (modeCardBtn && modeListBtn && overviewBox) {
+      modeCardBtn.addEventListener('click', function () {
+        box.style.display = '';
+        overviewBox.style.display = 'none';
+        modeCardBtn.classList.remove('btn-tonal');
+        modeListBtn.classList.add('btn-tonal');
+      });
+      modeListBtn.addEventListener('click', function () {
+        box.style.display = 'none';
+        overviewBox.style.display = '';
+        modeListBtn.classList.remove('btn-tonal');
+        modeCardBtn.classList.add('btn-tonal');
+      });
+    }
+    if (toggleAllKoBtn) {
+      var koHidden = false;
+      toggleAllKoBtn.addEventListener('click', function () {
+        koHidden = !koHidden;
+        document.querySelectorAll('.overview-ko').forEach(function (el) {
+          el.style.visibility = koHidden ? 'hidden' : 'visible';
+        });
+        toggleAllKoBtn.textContent = koHidden ? '뜻 모두 보이기' : '뜻 모두 가리기';
+      });
+    }
+    document.querySelectorAll('.overview-tts').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        if (ui) ui.speak(btn.dataset.word || '');
+      });
+    });
+    if (starBtn) {
+      starBtn.addEventListener('click', function () {
+        var url = starBtn.dataset.url;
+        if (!url) return;
+        fetch(url, { method: 'POST', headers: { 'X-Requested-With': 'fetch' } })
+          .then(function (r) { return r.json(); })
+          .then(function (data) {
+            if (typeof data.starred === 'boolean') {
+              starBtn.textContent = data.starred ? '★' : '☆';
+              if (ui) ui.playSound('flip');
+            }
+          })
+          .catch(function () {});
+      });
+    }
+
+    function toggleMeaning() {
+      if (!meaning) return;
+      var hidden = (meaning.style.display === 'none');
+      meaning.style.display = hidden ? '' : 'none';
+      if (tapHint) tapHint.style.display = hidden ? 'none' : '';
+      if (ui) {
+        ui.playSound('flip');
+        if (hidden) ui.speak(word);
+      }
+    }
+
+    box.addEventListener('click', function (e) {
+      if (e.target.closest('button, a, form, input')) return;
+      toggleMeaning();
+    });
+    if (ttsBtn) {
+      ttsBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        if (ui) ui.speak(word);
+      });
+    }
+    if (ui && ui.isAutoTtsOn()) {
+      ui.speak(word);
+    }
+
+    document.addEventListener('keydown', function (e) {
+      var tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+      if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+      if (e.code === 'Space') {
+        e.preventDefault();
+        toggleMeaning();
+      } else if (e.code === 'ArrowRight') {
+        e.preventDefault();
+        if (nextForm) nextForm.submit();
+      } else if (e.key === 'r' || e.key === 'R') {
+        e.preventDefault();
+        if (ui) ui.speak(word);
+      }
+    });
+  });
+  </script>
 {% endif %}
 {% endblock %}

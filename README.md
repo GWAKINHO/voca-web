@@ -32,6 +32,7 @@ AI기반 프로그래밍 기말 과제(2026-2)로 제작되었으며, 학교 서
 | 통계 | `VOCA-FR-033` | 자주 틀리는 단어 상위 10개 목록 |
 | 통계 | `VOCA-FR-034` | 모든 통계를 DB 이력 테이블에서 직접 집계 |
 | 부가 기능 | 데이터 설계서 §6.1 | 단어장 전체 초기화 (`"전체삭제"` 서버 확인 + 단일 트랜잭션 초기화) |
+| 고도화 UX | 발표 수업 반영 | 다크모드·포인트 컬러, 오프라인 TTS·단축키·원탭 암기, 대시보드 잔디·Streak, 별표·OX·힌트, 관리자 대시보드, CSV 내보내기, 보안질문 비번찾기·탈퇴 |
 
 ### 기능 요구사항 — 도전 (전체 완료)
 | 영역 | ID | 내용 |
@@ -97,8 +98,9 @@ voca-web/
 ├── routes/                        # Blueprint (auth, words, study, exam, stats, ranking, settings)
 ├── services/                      # 비즈니스 로직 (auth, word, word_import, study, exam, stats, ranking, settings)
 ├── templates/                     # Jinja2 서버 렌더링 템플릿 (Material Design 3)
-├── static/style.css               # 순수 CSS Material Design 3 디자인 시스템 (외부 CDN 없음, 다크 모드 대응)
-├── tests/                         # unittest 단위 테스트 (72개)
+├── static/                        # 순수 CSS Material Design 3 디자인 시스템 + app.js(테마·효과음·TTS, 외부 CDN 없음)
+├── templates/                     # Jinja2 서버 렌더링 템플릿 (Material Design 3, 모바일 하단 탭바 포함)
+├── tests/                         # unittest 단위 테스트 (77개)
 ├── docs/                          # 개발방법론, 기획서, 요구사항명세서, 아키텍처설계서, 데이터설계서, 테스트정의서
 ├── ai-agent/claude/               # 요구사항분석서, 작업일지, 구현완료보고서
 ├── Dockerfile                     # 배포용 이미지 (python:3.13-slim, UID 10001, gunicorn)

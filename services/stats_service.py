@@ -3,6 +3,10 @@
 # 2026-11-25 - voca-web - 학습 진척 통계 집계 서비스 (VOCA-FR-031~034, FR-043)
 # 파일 위치: services/stats_service.py
 
+from datetime import date, timedelta
+
+from config import today_kst
+
 TOP_WRONG_LIMIT = 10
 
 
@@ -111,3 +115,65 @@ def get_top_wrong_words(conn, limit: int = TOP_WRONG_LIMIT, user_id: int = 0) ->
             }
         )
     return result
+
+
+def _heatmap_level(count: int) -> int:
+    if count <= 0:
+        return 0
+    if count < 5:
+        return 1
+    if count < 15:
+        return 2
+    if count < 30:
+        return 3
+    return 4
+
+
+def get_dashboard_summary(conn, user_id: int = 0, today_str: str | None = None) -> dict:
+    """로그인 사용자 대시보드용 핵심 지표(Streak, 최근 12주 잔디, 최근 7일 활동, TOP 5 오답)를 계산한다."""
+    ref_str = today_str or today_kst()
+    ref_date = date.fromisoformat(ref_str)
+
+    counts: dict[str, int] = {}
+    for row in conn.execute(
+        "SELECT substr(studied_at, 1, 10) AS d, COUNT(*) AS c "
+        "FROM study_log WHERE user_id = ? GROUP BY d",
+        (user_id,),
+    ).fetchall():
+        if row["d"]:
+            counts[row["d"]] = counts.get(row["d"], 0) + (row["c"] or 0)
+
+    for row in conn.execute(
+        "SELECT substr(submitted_at, 1, 10) AS d, COUNT(*) AS c "
+        "FROM exam_attempt WHERE user_id = ? AND submitted_at IS NOT NULL GROUP BY d",
+        (user_id,),
+    ).fetchall():
+        if row["d"]:
+            counts[row["d"]] = counts.get(row["d"], 0) + (row["c"] or 0)
+
+    # 연속 학습일(Streak): 오늘 활동이 있으면 오늘부터, 없으면 어제부터 연속 카운트
+    streak = 0
+    cursor = ref_date if counts.get(ref_str, 0) > 0 else (ref_date - timedelta(days=1))
+    while counts.get(cursor.isoformat(), 0) > 0:
+        streak += 1
+        cursor -= timedelta(days=1)
+
+    # 최근 12주(84일) 잔디 히트맵 (오래된 날 -> 오늘)
+    heatmap = []
+    for offset in range(83, -1, -1):
+        d_str = (ref_date - timedelta(days=offset)).isoformat()
+        c = counts.get(d_str, 0)
+        heatmap.append({"date": d_str, "count": c, "level": _heatmap_level(c)})
+
+    recent_7d_count = sum(
+        counts.get((ref_date - timedelta(days=offset)).isoformat(), 0)
+        for offset in range(7)
+    )
+
+    return {
+        "progress": get_progress(conn, user_id=user_id),
+        "streak": streak,
+        "recent_7d_count": recent_7d_count,
+        "heatmap": heatmap,
+        "top_wrong": get_top_wrong_words(conn, limit=5, user_id=user_id),
+    }

@@ -1,31 +1,47 @@
 {% extends "base.html" %}
 {% block title %}시험 풀이 · SmartVoca{% endblock %}
 {% block content %}
-<h1>시험 풀이 <span class="chip chip-primary" style="vertical-align:middle;">{{ attempt['total'] }}문항</span></h1>
-<p class="subtitle">모든 문항을 푼 뒤 아래 제출 버튼을 눌러 채점하세요.</p>
+<div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+  <div>
+    <h1>시험 풀이 <span class="chip chip-primary" style="vertical-align:middle;">{{ attempt['total'] }}문항</span></h1>
+    <p class="subtitle" style="margin-bottom:14px;">모든 문항을 푼 뒤 아래 제출 버튼을 눌러 채점하세요.</p>
+  </div>
+  <label class="choice-pill" style="margin-bottom:14px;">
+    <input type="checkbox" id="auto-advance-toggle" checked> 실전 자동 넘김
+  </label>
+</div>
 
 {% if notice %}<div class="banner msg">{{ notice }}</div>{% endif %}
 
 <form method="post" action="{{ url_for('exam.submit', attempt_id=attempt['id']) }}">
   <ol class="exam-list">
     {% for item in items %}
-      <li class="card" style="margin-bottom:0;">
+      <li class="card exam-card" style="margin-bottom:0;" data-seq="{{ loop.index0 }}">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
           <span class="chip chip-primary">Q{{ item['seq'] }}</span>
-          <span class="chip">{{ '영→한' if item['direction'] == 'en_ko' else '한→영' }} · {{ '4지선다' if item['qtype'] == 'choice' else '단답형' }}</span>
+          <span class="chip">
+            {{ '영→한' if item['direction'] == 'en_ko' else '한→영' }} ·
+            {% if item['qtype'] == 'choice' %}4지선다{% elif item['qtype'] == 'ox' %}OX 퀴즈{% else %}단답형{% endif %}
+          </span>
         </div>
         <p style="font-size:1.25rem; font-weight:700; margin:4px 0 12px;">{{ item['prompt'] }}</p>
 
-        {% if item['qtype'] == 'choice' %}
+        {% if item['qtype'] in ('choice', 'ox') %}
           <div class="choice-stack">
             {% for opt in item['choices_list'] %}
               <label class="choice-pill">
-                <input type="radio" name="ans_{{ item['id'] }}" value="{{ opt }}"> {{ opt }}
+                <input type="radio" class="exam-radio" name="ans_{{ item['id'] }}" value="{{ opt }}" data-qtype="{{ item['qtype'] }}" data-expected="{{ item['expected'] }}" data-pair="{{ item['choice_pairs'].get(opt, '') }}">
+                <span class="opt-label">{{ opt }}</span>
               </label>
             {% endfor %}
           </div>
+          <p class="exam-choice-fb" style="margin:8px 0 0; font-size:.86rem; font-weight:600; display:none;"></p>
         {% else %}
-          <input type="text" name="ans_{{ item['id'] }}" autocomplete="off" placeholder="정답을 입력하세요">
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <input type="text" name="ans_{{ item['id'] }}" autocomplete="off" placeholder="정답을 입력하세요" style="flex:1 1 200px;">
+            <button type="button" class="btn btn-tonal btn-sm hint-btn" data-expected="{{ item['expected'] }}" data-step="0">힌트 보기</button>
+          </div>
+          <p class="hint-text" style="margin:8px 0 0; font-size:.88rem; font-weight:600; color:var(--md-primary); display:none;"></p>
         {% endif %}
       </li>
     {% endfor %}
@@ -35,4 +51,83 @@
     <button type="submit">제출하고 채점하기</button>
   </div>
 </form>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  var ui = window.SmartVocaUI;
+  var autoToggle = document.getElementById('auto-advance-toggle');
+  var cards = document.querySelectorAll('.exam-card');
+
+  document.querySelectorAll('.exam-radio').forEach(function (radio) {
+    radio.addEventListener('change', function () {
+      var card = radio.closest('.exam-card');
+      var qtype = radio.dataset.qtype || '';
+      var expected = radio.dataset.expected || '';
+      var pair = radio.dataset.pair || '';
+      var isWrongChoice = (qtype === 'choice' && expected && radio.value !== expected);
+
+      if (card) {
+        card.querySelectorAll('.choice-pill').forEach(function (pill) {
+          var lbl = pill.querySelector('.opt-label');
+          var inp = pill.querySelector('.exam-radio');
+          if (lbl && inp) lbl.textContent = inp.value;
+        });
+        var fb = card.querySelector('.exam-choice-fb');
+        if (isWrongChoice) {
+          var selLbl = radio.closest('.choice-pill') ? radio.closest('.choice-pill').querySelector('.opt-label') : null;
+          if (selLbl && pair) selLbl.textContent = radio.value + ' (' + pair + ')';
+          if (fb) {
+            fb.style.display = '';
+            fb.className = 'exam-choice-fb err';
+            fb.textContent = pair ? '다른 단어입니다! "' + radio.value + '" = ' + pair : '다른 단어입니다!';
+          }
+          if (ui) {
+            ui.playSound('err');
+            ui.speak('다른 단어입니다.', 'ko-KR');
+          }
+        } else {
+          if (fb) fb.style.display = 'none';
+          if (ui) ui.playSound('ok');
+        }
+      }
+
+      if (!autoToggle || !autoToggle.checked) return;
+      if (!card) return;
+      var nextIdx = parseInt(card.dataset.seq || '0', 10) + 1;
+      var nextCard = cards[nextIdx];
+      if (nextCard) {
+        setTimeout(function () {
+          nextCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }, isWrongChoice ? 900 : 180);
+      }
+    });
+  });
+
+  function maskHint(expected, step) {
+    var clean = (expected || '').trim();
+    if (!clean) return '';
+    var chars = Array.from(clean);
+    var reveal = step >= 2 ? Math.min(2, chars.length) : 1;
+    var out = chars.map(function (ch, idx) {
+      if (ch === ' ' || ch === ',' || idx < reveal) return ch;
+      return '_';
+    });
+    return out.join(' ') + ' (' + chars.length + '자)';
+  }
+
+  document.querySelectorAll('.hint-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var step = parseInt(btn.dataset.step || '0', 10) + 1;
+      btn.dataset.step = String(step);
+      var card = btn.closest('.exam-card');
+      var p = card ? card.querySelector('.hint-text') : null;
+      if (!p) return;
+      p.style.display = '';
+      p.textContent = '힌트 ' + Math.min(step, 2) + '단계: ' + maskHint(btn.dataset.expected, step);
+      if (step >= 2) btn.disabled = true;
+      if (ui) ui.playSound('flip');
+    });
+  });
+});
+</script>
 {% endblock %}

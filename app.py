@@ -3,10 +3,11 @@
 # 2026-11-25 - voca-web - Flask 앱 생성(create_app), DB 초기화, Blueprint 등록, 첫 화면
 # 파일 위치: app.py
 
-from flask import Flask, Response, abort, render_template
+from flask import Flask, Response, abort, render_template, session
 
 from config import DB_PATH, MAX_CONTENT_LENGTH, SECRET_KEY
-from db import close_request_db, init_db
+from db import close_request_db, get_db, init_db
+from routes.admin import bp as admin_bp
 from routes.auth import bp as auth_bp
 from routes.auth import current_user
 from routes.exam import bp as exam_bp
@@ -15,7 +16,7 @@ from routes.settings import bp as settings_bp
 from routes.stats import bp as stats_bp
 from routes.study import bp as study_bp
 from routes.words import bp as words_bp
-from services import qr_service
+from services import qr_service, stats_service
 
 # 첫 화면 아래 외부 링크와 QR 코드. key 는 /home-qr/<key> 주소에 쓰인다 (허용된 키만 QR 을 만든다)
 HOME_LINKS = [
@@ -40,15 +41,25 @@ def create_app() -> Flask:
     app.register_blueprint(stats_bp, url_prefix="/stats")
     app.register_blueprint(ranking_bp, url_prefix="/ranking")
     app.register_blueprint(settings_bp, url_prefix="/settings")
+    app.register_blueprint(admin_bp, url_prefix="/admin")
 
     @app.context_processor
     def inject_user():
-        return {"current_user": current_user()}
+        return {
+            "current_user": current_user(),
+            "is_admin_mode": bool(session.get("admin_mode")),
+        }
 
     @app.get("/")
     def index():
         # 첫 화면. 링크·주소는 "/" 기준 상대 경로로 쓴다 (VOCA-SUB-033)
-        return render_template("index.html", home_links=HOME_LINKS)
+        user = current_user()
+        dashboard = (
+            stats_service.get_dashboard_summary(get_db(), user_id=user["id"])
+            if user
+            else None
+        )
+        return render_template("index.html", home_links=HOME_LINKS, dashboard=dashboard)
 
     @app.get("/home-qr/<key>")
     def home_qr(key):

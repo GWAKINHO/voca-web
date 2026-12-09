@@ -53,16 +53,22 @@
     {% if q %}
       <a class="btn btn-outlined" href="{{ url_for('words.list_words') }}">초기화</a>
     {% endif %}
+    <a class="btn btn-tonal" href="{{ url_for('words.export_csv') }}">CSV 내보내기</a>
   </form>
 
   <div class="table-wrap">
     <table>
       <thead>
-        <tr><th>영단어</th><th>뜻</th><th>관리</th></tr>
+        <tr><th>별표</th><th>영단어</th><th>뜻</th><th>관리</th></tr>
       </thead>
       <tbody>
         {% for row in rows %}
         <tr>
+          <td>
+            <form method="post" action="{{ url_for('words.toggle_star', word_id=row['id']) }}" style="margin:0;">
+              <button type="submit" class="btn-outlined btn-sm" title="별표 토글" aria-label="별표 토글">{{ '★' if row['id'] in starred_ids else '☆' }}</button>
+            </form>
+          </td>
           <td><strong>{{ row['en'] }}</strong></td>
           <td>{{ row['ko'] }}</td>
           <td>
@@ -86,7 +92,7 @@
           </td>
         </tr>
         {% else %}
-        <tr><td colspan="3" style="text-align:center; padding:24px; color:var(--md-on-surface-variant);">등록된 단어가 없습니다.</td></tr>
+        <tr><td colspan="4" style="text-align:center; padding:24px; color:var(--md-on-surface-variant);">등록된 단어가 없습니다.</td></tr>
         {% endfor %}
       </tbody>
     </table>

@@ -146,6 +146,33 @@ class AuthServiceTest(unittest.TestCase):
             if os.path.exists(legacy_path):
                 os.remove(legacy_path)
 
+    def test_username_check_reset_password_and_delete_account(self):
+        ok, _ = auth.is_username_available(self.conn, "new_user")
+        self.assertTrue(ok)
+        u = auth.register(
+            self.conn,
+            "new_user",
+            "oldpass1",
+            security_question=auth.SECURITY_QUESTIONS[0],
+            security_answer="서울",
+        )
+        ok2, _ = auth.is_username_available(self.conn, "NEW_USER")
+        self.assertFalse(ok2)
+
+        with self.assertRaises(auth.AuthError):
+            auth.reset_password_by_question(
+                self.conn, "new_user", auth.SECURITY_QUESTIONS[0], "부산", "newpass2"
+            )
+        auth.reset_password_by_question(
+            self.conn, "new_user", auth.SECURITY_QUESTIONS[0], "서울", "newpass2"
+        )
+        self.assertEqual(auth.authenticate(self.conn, "new_user", "newpass2")["id"], u["id"])
+
+        with self.assertRaises(auth.AuthError):
+            auth.delete_account(self.conn, u["id"], "wrongpass")
+        auth.delete_account(self.conn, u["id"], "newpass2")
+        self.assertIsNone(auth.get_user(self.conn, u["id"]))
+
 
 if __name__ == "__main__":
     unittest.main()
