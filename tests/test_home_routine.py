@@ -57,6 +57,13 @@ class HomeRoutineTest(unittest.TestCase):
         for key in ("home", "study", "exam", "stats", "ranking", "words", "settings"):
             self.assertIn(f'data-nav-section="{key}"', html)
             self.assertIn(f'data-nav-target="{key}"', html)
+        # 이슈 #74: 상단 탭 슬라이딩 인디케이터 + 1·2·3·5 1화면 맞춤 + 4·6·7 원형 화살표 펼치기
+        self.assertIn("top-nav-indicator", html)
+        for vp_id in ("sec-home", "sec-study", "sec-exam", "sec-ranking"):
+            self.assertIn(f'class="home-section is-viewport-fit" id="{vp_id}"', html)
+        for col_id in ("sec-stats", "sec-words", "sec-settings"):
+            self.assertIn(f'class="home-section is-collapsible" id="{col_id}"', html)
+        self.assertEqual(html.count("expand-circle-btn"), 3)
         # 단어 0개 시 샘플 20단어 버튼 안내 및 Space 키 충돌 방지 확인
         self.assertIn("필수 20단어 샘플 넣고 시작하기", html)
         self.assertIn('name="next" value="home_study"', html)

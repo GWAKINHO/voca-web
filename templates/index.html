@@ -3,7 +3,7 @@
 {% block content %}
 {% if dashboard %}
 <div class="home-onepage" data-home-scrollspy>
-<div class="home-section" id="sec-home" data-nav-section="home">
+<div class="home-section is-viewport-fit" id="sec-home" data-nav-section="home">
 <h1>SmartVoca 단어장</h1>
 <p class="subtitle">홈에서부터 오늘 암기 · 시험 · 통계 · 순위표 · 단어 목록 · 설정까지 스크롤로 한 번에 이어가세요.</p>
 {% if msg %}<div class="banner msg">{{ msg }}</div>{% endif %}
@@ -385,7 +385,7 @@
 {% if dashboard %}
 {% set from_home = true %}
 <!-- 2단 · 오늘 암기 바로 하기 -->
-<div class="home-section" id="sec-study" data-nav-section="study">
+<div class="home-section is-viewport-fit" id="sec-study" data-nav-section="study">
 <section class="card home-routine-section" id="home-study">
   <div class="dash-header">
     <div>
@@ -478,7 +478,7 @@
 </div>
 
 <!-- 3단 · 빠른 단어 시험 시작 -->
-<div class="home-section" id="sec-exam" data-nav-section="exam">
+<div class="home-section is-viewport-fit" id="sec-exam" data-nav-section="exam">
 <section class="card home-routine-section" id="home-exam">
   <div class="dash-header">
     <div>
@@ -585,24 +585,45 @@
 </section>
 </div>
 
-<!-- 4단 · 학습 진척 통계 -->
-<div class="home-section" id="sec-stats" data-nav-section="stats">
-  {% include "partials/stats_section.html" %}
+<!-- 4단 · 학습 진척 통계 (1화면 압축 + 원형 화살표 펼치기) -->
+<div class="home-section is-collapsible" id="sec-stats" data-nav-section="stats" data-collapsible-section>
+  <div class="collapsible-body">
+    {% include "partials/stats_section.html" %}
+  </div>
+  <div class="collapsible-footer">
+    <button type="button" class="expand-circle-btn" data-expand-toggle aria-expanded="false" aria-label="통계 전체 보기" title="통계 전체 보기">
+      <svg class="expand-arrow-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 13l7 7 7-7"/></svg>
+    </button>
+  </div>
 </div>
 
-<!-- 5단 · 공개 순위표 -->
-<div class="home-section" id="sec-ranking" data-nav-section="ranking">
+<!-- 5단 · 공개 순위표 (1화면 맞춤) -->
+<div class="home-section is-viewport-fit" id="sec-ranking" data-nav-section="ranking">
   {% include "partials/ranking_section.html" %}
 </div>
 
-<!-- 6단 · 단어 목록 (셀로판지 임시 제거) -->
-<div class="home-section" id="sec-words" data-nav-section="words">
-  {% include "partials/words_section.html" %}
+<!-- 6단 · 단어 목록 (1화면 압축 + 원형 화살표 펼치기) -->
+<div class="home-section is-collapsible" id="sec-words" data-nav-section="words" data-collapsible-section>
+  <div class="collapsible-body">
+    {% include "partials/words_section.html" %}
+  </div>
+  <div class="collapsible-footer">
+    <button type="button" class="expand-circle-btn" data-expand-toggle aria-expanded="false" aria-label="단어 목록 전체 보기" title="단어 목록 전체 보기">
+      <svg class="expand-arrow-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 13l7 7 7-7"/></svg>
+    </button>
+  </div>
 </div>
 
-<!-- 7단 · 학습 설정 -->
-<div class="home-section" id="sec-settings" data-nav-section="settings">
-  {% include "partials/settings_section.html" %}
+<!-- 7단 · 학습 설정 (B안: 1화면 압축 + 원형 화살표 펼치기) -->
+<div class="home-section is-collapsible" id="sec-settings" data-nav-section="settings" data-collapsible-section>
+  <div class="collapsible-body">
+    {% include "partials/settings_section.html" %}
+  </div>
+  <div class="collapsible-footer">
+    <button type="button" class="expand-circle-btn" data-expand-toggle aria-expanded="false" aria-label="설정 전체 보기" title="설정 전체 보기">
+      <svg class="expand-arrow-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 13l7 7 7-7"/></svg>
+    </button>
+  </div>
 </div>
 </div>
 {% endif %}

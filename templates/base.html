@@ -15,6 +15,7 @@
       <a class="brand" href="{{ url_for('index') }}">SmartVoca</a>
       {% if current_user %}
       <nav class="top-nav">
+        <span class="top-nav-indicator" aria-hidden="true"></span>
         <a href="{{ url_for('index') }}#sec-home" data-nav-target="home" class="{{ 'active' if request.endpoint == 'index' }}">홈</a>
         <a href="{{ url_for('index') }}#sec-study" data-nav-target="study" class="{{ 'active' if request.endpoint and request.endpoint.startswith('study.') }}">오늘 암기</a>
         <a href="{{ url_for('index') }}#sec-exam" data-nav-target="exam" class="{{ 'active' if request.endpoint and request.endpoint.startswith('exam.') }}">시험</a>
