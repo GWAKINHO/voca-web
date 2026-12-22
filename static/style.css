@@ -1277,7 +1277,7 @@ input[type="range"] {
 .settings-action-right { display: flex; justify-content: flex-end; }
 .danger-card-rich { padding: 24px; }
 .danger-card-rich .danger-split {
-  display: grid; grid-template-columns: 1.35fr 1fr; gap: 22px; align-items: center;
+  display: grid; grid-template-columns: 1fr 1fr; gap: 36px; align-items: stretch;
 }
 .danger-badge-row { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
 .danger-ico-circle {
