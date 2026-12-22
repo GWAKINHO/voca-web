@@ -256,11 +256,12 @@
         return;
       }
       var sRect = sheet.getBoundingClientRect();
-      var topEdge = sRect.top + 6;
-      var botEdge = sRect.bottom - 6;
+      var topEdge = sRect.top + 4;
+      var botEdge = sRect.bottom - 4;
       getTargetCells().forEach(function (cell) {
         var r = cell.getBoundingClientRect();
-        var covered = (r.bottom > topEdge && r.top < botEdge);
+        var cy = (r.top + r.bottom) / 2;
+        var covered = (cy >= topEdge && cy <= botEdge);
         cell.classList.toggle("is-under-sheet", covered);
       });
     }
