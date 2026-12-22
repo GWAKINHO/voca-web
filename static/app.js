@@ -173,12 +173,13 @@
       if (state.sheetSize === "l" && cells.length) {
         var stageRect = stage.getBoundingClientRect();
         var firstRect = cells[0].getBoundingClientRect();
-        var lastRect = cells[cells.length - 1].getBoundingClientRect();
-        var fullTop = Math.max(0, firstRect.top - stageRect.top);
-        var fullHeight = Math.max(200, lastRect.bottom - firstRect.top);
-        return { top: fullTop, height: fullHeight };
+        var endCell = cells[Math.min(16, cells.length) - 1];
+        var endRect = endCell.getBoundingClientRect();
+        var top16 = Math.max(0, firstRect.top - stageRect.top);
+        var height16 = Math.max(320, endRect.bottom - firstRect.top);
+        return { top: top16, height: height16 };
       }
-      var h = state.sheetSize === "m" ? 320 : 200;
+      var h = state.sheetSize === "m" ? 540 : 320;
       var maxTop = Math.max(0, stage.clientHeight - h);
       return { top: Math.min(state.sheetTop, maxTop), height: h };
     }
