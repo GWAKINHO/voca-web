@@ -159,7 +159,7 @@
       opacity: getStored(KEYS.celloOpacity, "deep"),
       dockOpen: getStored(KEYS.celloOn, "off") === "on",
       sheetTop: 44,
-      viewOffset: 56,
+      dragOffset: 0,
       sheetSize: "s"
     };
     if (["red", "green", "blue"].indexOf(state.color) === -1) state.color = "red";
@@ -191,11 +191,25 @@
         h = state.sheetSize === "m" ? 540 : 320;
       }
       var maxTop = Math.max(minTop, stage.clientHeight - h);
-      var stageRect = stage.getBoundingClientRect();
-      var viewTop = scrollEl ? scrollEl.getBoundingClientRect().top : 64;
-      var desiredTop = Math.round((viewTop + state.viewOffset) - stageRect.top);
-      var clampedTop = Math.max(minTop, Math.min(maxTop, desiredTop));
-      return { top: clampedTop, height: h };
+      var ratio = 0;
+      if (scrollEl && scrollEl.scrollHeight > scrollEl.clientHeight) {
+        var sTop = scrollEl.scrollTop;
+        var maxScroll = scrollEl.scrollHeight - scrollEl.clientHeight;
+        var stageRect = stage.getBoundingClientRect();
+        var viewTop = scrollEl.getBoundingClientRect().top;
+        var startScroll = Math.max(0, sTop + (stageRect.top - viewTop));
+        if (maxScroll > startScroll) {
+          ratio = Math.max(0, Math.min(1, (sTop - startScroll) / (maxScroll - startScroll)));
+        } else if (maxScroll > 0) {
+          ratio = Math.max(0, Math.min(1, sTop / maxScroll));
+        }
+      } else {
+        var winMax = (document.documentElement.scrollHeight || 0) - (window.innerHeight || 0);
+        if (winMax > 0) ratio = Math.max(0, Math.min(1, (window.scrollY || 0) / winMax));
+      }
+      var baseTop = Math.round(minTop + ratio * (maxTop - minTop));
+      var clampedTop = Math.max(minTop, Math.min(maxTop, baseTop + state.dragOffset));
+      return { top: clampedTop, height: h, baseTop: baseTop };
     }
 
     function alignSheetToColumn() {
@@ -255,6 +269,10 @@
         });
         return;
       }
+      var otherSel = state.target === "en" ? ".cello-ko.is-under-sheet" : ".cello-en.is-under-sheet";
+      scope.querySelectorAll(otherSel).forEach(function (el) {
+        el.classList.remove("is-under-sheet");
+      });
       var sRect = sheet.getBoundingClientRect();
       var topEdge = sRect.top + 4;
       var botEdge = sRect.bottom - 4;
@@ -365,6 +383,7 @@
       btn.addEventListener("click", function (e) {
         e.stopPropagation();
         state.sheetSize = btn.dataset.celloSize || "s";
+        state.dragOffset = 0;
         if (!state.on) {
           state.on = true;
           setStored(KEYS.celloOn, "on");
@@ -388,14 +407,12 @@
       });
       sheet.addEventListener("pointermove", function (e) {
         if (!dragging) return;
-        var curHeight = sheet.offsetHeight || 320;
+        var metrics = getSheetMetrics();
         var minTop = getTableBodyTop();
-        var maxTop = Math.max(minTop, stage.clientHeight - curHeight);
+        var maxTop = Math.max(minTop, stage.clientHeight - metrics.height);
         var nextTop = Math.max(minTop, Math.min(maxTop, startTop + (e.clientY - startY)));
         state.sheetTop = nextTop;
-        var stageRect = stage.getBoundingClientRect();
-        var viewTop = scrollEl ? scrollEl.getBoundingClientRect().top : 64;
-        state.viewOffset = Math.round((stageRect.top + nextTop) - viewTop);
+        state.dragOffset = nextTop - metrics.baseTop;
         sheet.style.top = nextTop + "px";
         syncSheetMask();
       });
