@@ -115,19 +115,23 @@
       </div>
     </div>
     <div class="table-wrap">
-      <table class="stats-compact-table">
+      <table class="stats-compact-table stats-trend-table">
         <thead>
-          <tr><th class="col-center">회차</th><th>날짜</th><th class="col-center hide-sm">방향</th><th class="col-center">점수</th><th class="col-center">정답률</th><th class="col-center">보기</th></tr>
+          <tr><th class="col-center">회차</th><th class="col-center">날짜</th><th class="col-center hide-sm">방향</th><th class="col-center">점수</th><th class="col-center">정답률</th><th class="col-center">보기</th></tr>
         </thead>
         <tbody>
           {% for a in attempts %}
           <tr>
             <td class="col-center nowrap"><strong>{{ a['id'] }}</strong></td>
-            <td class="nowrap">{{ a['date'][5:] if a['date']|length >= 10 else a['date'] }}</td>
+            <td class="col-center nowrap">{{ a['date'][5:] if a['date']|length >= 10 else a['date'] }}</td>
             <td class="col-center hide-sm nowrap">{{ '영→한' if a['direction'] == 'en_ko' else ('한→영' if a['direction'] == 'ko_en' else '섞기') }}</td>
-            <td class="col-center nowrap">{{ a['correct'] }} / {{ a['total'] }}</td>
+            <td class="col-center nowrap">{{ a['correct'] }}/{{ a['total'] }}</td>
             <td class="col-center nowrap"><strong>{{ a['percent'] }}%</strong></td>
-            <td class="col-center nowrap"><a class="btn btn-tonal btn-sm" href="{{ url_for('exam.result', attempt_id=a['id']) }}">결과</a></td>
+            <td class="col-center nowrap">
+              <a class="btn btn-tonal btn-sm stats-res-btn" href="{{ url_for('exam.result', attempt_id=a['id']) }}" title="결과 보기">
+                <span class="hide-sm">결과</span><span class="show-sm">🔍</span>
+              </a>
+            </td>
           </tr>
           {% endfor %}
         </tbody>

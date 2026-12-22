@@ -1203,6 +1203,8 @@ input[type="range"] {
 .icon-summary-btn::-webkit-details-marker { display: none; }
 .icon-summary-btn:hover { background: var(--md-surface-variant); }
 
+.show-sm { display: none; }
+
 @media (max-width: 640px) {
   .cello-dock-tab {
     padding: 26px 7px; min-height: 104px; min-width: 38px; font-size: .76rem;
@@ -1212,10 +1214,13 @@ input[type="range"] {
   .admin-tabs { overflow-x: auto; flex-wrap: nowrap; padding-bottom: 4px; }
   .admin-tab { white-space: nowrap; flex-shrink: 0; }
   .hide-sm { display: none !important; }
+  .show-sm { display: inline !important; }
   .hero-float-card { display: none !important; }
   .heatmap-wrap { overflow-x: auto; max-width: 100%; padding-bottom: 4px; }
-  .heatmap-grid { gap: 3px; }
-  .heatmap-cell { width: 9px; height: 9px; border-radius: 2px; }
+  .dash-panel .heatmap-grid,
+  .heatmap-grid { gap: 3px !important; }
+  .dash-panel .heatmap-cell,
+  .heatmap-cell { width: 9px !important; height: 9px !important; border-radius: 2px; }
   .home-wrong-chips { gap: 6px; }
   .home-wrong-chip { white-space: normal; line-height: 1.35; max-width: 100%; }
   .exam-count-grid {
@@ -1225,11 +1230,23 @@ input[type="range"] {
   }
   .exam-count-grid .preset-btn { width: 100%; text-align: center; justify-content: center; }
   .stats-title-bar { flex-direction: column; align-items: flex-start; }
-  .stats-rankers-bar { width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-  .stats-ranker-pill { justify-content: center; padding: 8px 6px; }
-  .stats-ranker-pill .sr-name { font-size: .88rem; overflow: hidden; text-overflow: ellipsis; max-width: 72px; white-space: nowrap; }
+  .stats-rankers-bar { width: 100%; display: grid; grid-template-columns: 1fr; gap: 8px; }
+  .stats-ranker-pill { justify-content: flex-start; padding: 10px 14px; }
+  .stats-ranker-pill .sr-name { font-size: 1.04rem; max-width: none; }
   .stats-compact-table th,
-  .stats-compact-table td { padding: 8px 5px; font-size: .82rem; }
+  .stats-compact-table td { padding: 8px 4px; font-size: .8rem; }
+  .stats-trend-table { table-layout: fixed; width: 100%; }
+  .stats-trend-table th:nth-child(1),
+  .stats-trend-table td:nth-child(1) { width: 14%; }
+  .stats-trend-table th:nth-child(2),
+  .stats-trend-table td:nth-child(2) { width: 22%; }
+  .stats-trend-table th:nth-child(4),
+  .stats-trend-table td:nth-child(4) { width: 22%; }
+  .stats-trend-table th:nth-child(5),
+  .stats-trend-table td:nth-child(5) { width: 22%; }
+  .stats-trend-table th:nth-child(6),
+  .stats-trend-table td:nth-child(6) { width: 20%; }
+  .stats-res-btn { padding: 4px 8px !important; min-height: 30px !important; font-size: .95rem !important; }
   .stats-ko-cell { word-break: keep-all; max-width: 120px; }
   .words-table th,
   .words-table td { padding: 10px 6px; font-size: .9rem; }
@@ -1336,3 +1353,34 @@ input[type="range"] {
 .progress-fill { background: var(--md-primary) !important; }
 .donut-fill:not(.is-good):not(.is-warn):not(.is-bad) { stroke: var(--md-primary) !important; }
 .slider-card input[type="range"] { accent-color: var(--md-primary); width: 100%; }
+
+/* ===== QA Pass 2 Polish (#70) ===== */
+.showcase-section.is-dark .phone-frame {
+  border: 3px solid rgba(255, 255, 255, .44);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, .22), 0 0 42px rgba(148, 163, 184, .22), 0 24px 60px rgba(0, 0, 0, .65);
+}
+.faq-center-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 14px;
+  align-content: center; justify-items: stretch; text-align: center;
+}
+.faq-center-col {
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center; text-align: center;
+}
+.dash-two-col { align-items: stretch; }
+.dash-panel { display: flex; flex-direction: column; justify-content: space-between; }
+.dash-panel .heatmap-wrap {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  flex: 1; padding: 6px 0;
+}
+.dash-panel .heatmap-grid { gap: 5px; }
+.dash-panel .heatmap-cell { width: 17px; height: 17px; border-radius: 4px; }
+
+.exam-setup-grid { grid-template-columns: 1fr !important; gap: 22px; }
+.vt-ico-eq { font-size: 1.65rem !important; line-height: 1.1; }
+.visual-tile { min-height: 68px; }
+.icon-tool-lg { min-width: 56px; min-height: 46px; font-size: 1.65rem !important; }
+.btn-reset-lg { min-height: 46px; padding: 10px 22px; font-size: .96rem; font-weight: 700; }
+.danger-card-rich .danger-split { align-items: stretch; }
+.danger-form-col { justify-content: space-between; }
+.accent-grid .accent-tile { min-height: 82px; }

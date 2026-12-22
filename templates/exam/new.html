@@ -74,22 +74,22 @@
         </div>
 
         <h2 style="margin-top:20px;">4. 출제 형식</h2>
-        <div class="visual-tile-grid">
+        <div class="visual-tile-grid visual-tile-grid-4">
           <label class="visual-tile" title="4지선다">
             <input type="checkbox" name="qtype" value="choice" {{ 'checked' if 'choice' in settings['exam_qtypes_list'] }}>
-            <span class="vt-ico">🔢</span><span class="vt-lbl">4지선다</span>
+            <span class="vt-ico vt-ico-eq">🔢</span>
           </label>
           <label class="visual-tile" title="단답형">
             <input type="checkbox" name="qtype" value="short" {{ 'checked' if 'short' in settings['exam_qtypes_list'] }}>
-            <span class="vt-ico">⌨️</span><span class="vt-lbl">단답형</span>
+            <span class="vt-ico vt-ico-eq">⌨️</span>
           </label>
           <label class="visual-tile" title="OX 퀴즈">
             <input type="checkbox" name="qtype" value="ox" {{ 'checked' if 'ox' in settings['exam_qtypes_list'] }}>
-            <span class="vt-ico">⭕❌</span><span class="vt-lbl">OX 퀴즈</span>
+            <span class="vt-ico vt-ico-eq">⭕❌</span>
           </label>
           <label class="visual-tile" title="듣기 시험 (발음 듣고 맞히기)">
             <input type="checkbox" name="qtype" value="listening" {{ 'checked' if 'listening' in settings['exam_qtypes_list'] }}>
-            <span class="vt-ico">🎧</span><span class="vt-lbl">듣기 시험</span>
+            <span class="vt-ico vt-ico-eq">🎧</span>
           </label>
         </div>
       </div>

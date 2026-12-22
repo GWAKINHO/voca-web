@@ -80,7 +80,7 @@
   <section class="card" id="overview-box" style="display:none;">
     <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
       <h2 style="margin:0;">오늘 단어 한눈에 보기 ({{ cards|length }}개)</h2>
-      <button type="button" id="toggle-all-ko-btn" class="btn btn-tonal btn-sm">🙈 뜻 가리기</button>
+      <button type="button" id="toggle-all-ko-btn" class="btn btn-tonal icon-action-btn" title="뜻 가리기" aria-label="뜻 가리기">🙈</button>
     </div>
     <div class="table-wrap">
       <table>
@@ -153,7 +153,9 @@
         document.querySelectorAll('.overview-ko').forEach(function (el) {
           el.style.visibility = koHidden ? 'hidden' : 'visible';
         });
-        toggleAllKoBtn.textContent = koHidden ? '👀 뜻 보이기' : '🙈 뜻 가리기';
+        toggleAllKoBtn.textContent = koHidden ? '👀' : '🙈';
+        toggleAllKoBtn.title = koHidden ? '뜻 보이기' : '뜻 가리기';
+        toggleAllKoBtn.setAttribute('aria-label', toggleAllKoBtn.title);
       });
     }
     document.querySelectorAll('.overview-tts').forEach(function (btn) {

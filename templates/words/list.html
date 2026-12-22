@@ -9,7 +9,7 @@
 
 <div class="words-tools-row">
   <details class="words-tool-drawer">
-    <summary class="btn btn-tonal icon-action-btn" title="단어 등록" aria-label="단어 등록">±</summary>
+    <summary class="btn btn-tonal icon-action-btn icon-tool-lg" title="단어 등록" aria-label="단어 등록">±</summary>
     <div class="card words-drawer-body">
       <form class="form-row" method="post" action="{{ url_for('words.create_word') }}">
         <div class="field">
@@ -26,7 +26,7 @@
   </details>
 
   <details class="words-tool-drawer" {% if import_result %}open{% endif %}>
-    <summary class="btn btn-tonal icon-action-btn" title="CSV 가져오기" aria-label="CSV 가져오기">📥</summary>
+    <summary class="btn btn-tonal icon-action-btn icon-tool-lg" title="CSV 가져오기" aria-label="CSV 가져오기">📁</summary>
     <div class="card words-drawer-body">
       <p class="subtitle" style="margin:0 0 12px;"><code>영단어,뜻</code> 형식의 UTF-8 CSV 파일을 선택하세요. 중복 영단어는 처음 한 개만 등록됩니다.</p>
       <form class="form-row" method="post" action="{{ url_for('words.import_csv') }}" enctype="multipart/form-data">

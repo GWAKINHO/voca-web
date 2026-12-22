@@ -73,22 +73,22 @@
 
     <div>
       <label class="field-label">기본 출제 형식</label>
-      <div class="visual-tile-grid">
-        <label class="visual-tile">
+      <div class="visual-tile-grid visual-tile-grid-4">
+        <label class="visual-tile" title="단답형">
           <input type="checkbox" name="exam_qtypes" value="short" {{ 'checked' if 'short' in settings['exam_qtypes_list'] }}>
-          <span class="vt-ico">⌨️</span><span class="vt-lbl">단답형</span>
+          <span class="vt-ico vt-ico-eq">⌨️</span>
         </label>
-        <label class="visual-tile">
+        <label class="visual-tile" title="4지선다">
           <input type="checkbox" name="exam_qtypes" value="choice" {{ 'checked' if 'choice' in settings['exam_qtypes_list'] }}>
-          <span class="vt-ico">🔢</span><span class="vt-lbl">4지선다</span>
+          <span class="vt-ico vt-ico-eq">🔢</span>
         </label>
-        <label class="visual-tile">
+        <label class="visual-tile" title="OX 퀴즈">
           <input type="checkbox" name="exam_qtypes" value="ox" {{ 'checked' if 'ox' in settings['exam_qtypes_list'] }}>
-          <span class="vt-ico">⭕❌</span><span class="vt-lbl">OX 퀴즈</span>
+          <span class="vt-ico vt-ico-eq">⭕❌</span>
         </label>
-        <label class="visual-tile">
+        <label class="visual-tile" title="듣기 시험">
           <input type="checkbox" name="exam_qtypes" value="listening" {{ 'checked' if 'listening' in settings['exam_qtypes_list'] }}>
-          <span class="vt-ico">🎧</span><span class="vt-lbl">듣기 시험</span>
+          <span class="vt-ico vt-ico-eq">🎧</span>
         </label>
       </div>
     </div>
@@ -146,7 +146,7 @@
     <p class="subtitle" style="margin-bottom:14px;">하루 10개 · 복습 50%(5개) · 오답 복습 3개 · 시험 10문제(영→한, 단답+4지선다)로 되돌립니다.</p>
   </div>
   <form method="post" action="{{ url_for('settings.reset') }}" class="settings-action-right">
-    <button type="submit" class="btn-outlined">↩️ 기본값으로 복원</button>
+    <button type="submit" class="btn-outlined btn-reset-lg">↩️ 기본값으로 복원</button>
   </form>
 </section>
 

@@ -280,11 +280,11 @@
       <h2 class="showcase-title">회원가입 후 어떤 기능을<br>무료로 쓸 수 있나요?</h2>
       <p class="showcase-desc">나만의 단어장 등록·CSV 가져오기, 원탭 암기, 3종 시험, 12주 학습 잔디 대시보드, 공개 순위표와 4종 셀로판지 암기 필터까지 모두 무료로 이용할 수 있습니다.</p>
     </div>
-    <div class="mockup-panel" style="display:grid; grid-template-columns:1fr 1fr; gap:14px;">
+    <div class="mockup-panel faq-center-grid">
       <div class="story-kpi"><strong>🃏 원탭 암기</strong><span>1탭 발음 · 2탭 다음 카드</span></div>
       <div class="story-kpi"><strong>📝 3종 시험</strong><span>단답형 · 4지선다 · OX</span></div>
       <div class="story-kpi"><strong>🟩 12주 잔디</strong><span>연속 학습일 · 통계</span></div>
-      <div class="story-kpi"><strong>🟥 셀로판지</strong><span>색각 이상 4종 필터</span></div>
+      <div class="story-kpi"><strong>🟥 셀로판지</strong><span>색각 이상 3색 필터</span></div>
     </div>
   </div>
 </section>
@@ -357,15 +357,15 @@
       <h2 class="showcase-title">다크모드나 포인트 컬러는<br>저장되어 유지되나요?</h2>
       <p class="showcase-desc">변경한 라이트·다크·시스템 테마와 4종 포인트 컬러는 브라우저에 자동 저장되어 다음 접속 시에도 그대로 유지됩니다. 오른쪽 버튼으로 지금 바로 체험해 보세요.</p>
     </div>
-    <div class="mockup-panel">
+    <div class="mockup-panel faq-center-col">
       <p style="font-weight:700; margin:0 0 10px;">테마 모드</p>
-      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:18px;">
+      <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin-bottom:20px;">
         <button type="button" class="preset-btn demo-theme-btn" data-theme="light">☀ 라이트</button>
         <button type="button" class="preset-btn demo-theme-btn" data-theme="dark">🌙 다크</button>
         <button type="button" class="preset-btn demo-theme-btn" data-theme="system">💻 시스템</button>
       </div>
       <p style="font-weight:700; margin:0 0 10px;">포인트 컬러 (상단 메뉴바 즉시 연동)</p>
-      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+      <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center;">
         <button type="button" class="accent-tile accent-blue demo-accent-btn" data-accent="blue">블루</button>
         <button type="button" class="accent-tile accent-green demo-accent-btn" data-accent="green">그린</button>
         <button type="button" class="accent-tile accent-purple demo-accent-btn" data-accent="purple">퍼플</button>
@@ -553,9 +553,12 @@ document.addEventListener('DOMContentLoaded', function () {
         if (ok) {
           score++;
           b.classList.add('is-correct');
-          elFb.textContent = '정답입니다!';
+          elFb.textContent = '정답입니다! (' + q.en + ')';
           elFb.className = 'ok';
-          if (ui) ui.playSound('ok');
+          if (ui) {
+            ui.playSound('ok');
+            ui.speak(q.en, 'en-US');
+          }
         } else {
           b.classList.add('is-wrong');
           b.textContent = opt.text + ' (' + opt.pair + ')';
