@@ -1027,7 +1027,7 @@ input[type="range"] {
   --cello-sheet-border: #dc2626;
 }
 .cello-scope.cello-opacity-light {
-  --cello-sheet-bg: rgba(239, 68, 68, .68);
+  --cello-sheet-bg: rgba(239, 68, 68, .56);
 }
 .cello-scope.cello-color-green {
   --cello-ink: #059669;
@@ -1036,7 +1036,7 @@ input[type="range"] {
   --cello-sheet-border: #059669;
 }
 .cello-scope.cello-color-green.cello-opacity-light {
-  --cello-sheet-bg: rgba(16, 185, 129, .68);
+  --cello-sheet-bg: rgba(16, 185, 129, .56);
 }
 .cello-scope.cello-color-blue {
   --cello-ink: #2563eb;
@@ -1045,7 +1045,7 @@ input[type="range"] {
   --cello-sheet-border: #1d4ed8;
 }
 .cello-scope.cello-color-blue.cello-opacity-light {
-  --cello-sheet-bg: rgba(37, 99, 235, .68);
+  --cello-sheet-bg: rgba(37, 99, 235, .56);
 }
 
 /* 2번: 셀로판지 켜지면 가림 대상 글자색을 셀로판 색상으로 동기화 */
@@ -1054,15 +1054,23 @@ input[type="range"] {
 .cello-scope.cello-active.cello-target-en .cello-en strong {
   color: var(--cello-ink);
   font-weight: 700;
-  transition: color .14s ease;
+  transition: color .14s ease, filter .14s ease, opacity .14s ease;
 }
 
-/* 시트 아래로 들어간 대상 셀은 색각 이상 여부와 무관하게 100% 가림 */
+/* 진하게: 시트 아래로 들어간 대상 셀 100% 가림 */
 .cello-scope.cello-active .is-under-sheet,
 .cello-scope.cello-active .is-under-sheet strong {
   color: transparent !important;
   text-shadow: none !important;
   user-select: none;
+}
+
+/* 연하게: 글씨가 사알짝 번져 비쳐 보이도록 처리 */
+.cello-scope.cello-active.cello-opacity-light .is-under-sheet,
+.cello-scope.cello-active.cello-opacity-light .is-under-sheet strong {
+  color: var(--cello-ink) !important;
+  opacity: .42;
+  filter: blur(3.5px);
 }
 
 /* 1번: 선택한 열(뜻 또는 영단어) 너비에만 딱 맞춰 위아래로 드래그하는 셀로판 시트 */
@@ -1086,9 +1094,9 @@ input[type="range"] {
 }
 .cello-sheet.is-dragging { cursor: grabbing; box-shadow: 0 14px 32px rgba(0, 0, 0, .28); }
 .cello-sheet-arrow {
-  color: rgba(255, 255, 255, .92);
-  font-size: 1rem; font-weight: 900; line-height: 1;
-  text-shadow: 0 1px 3px rgba(0, 0, 0, .35);
+  color: rgba(255, 255, 255, .95);
+  font-size: 1.65rem; font-weight: 900; line-height: 1;
+  text-shadow: 0 2px 5px rgba(0, 0, 0, .38);
   pointer-events: none;
 }
 

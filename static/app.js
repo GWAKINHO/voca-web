@@ -384,6 +384,20 @@
       }
       sheet.addEventListener("pointerup", stopDrag);
       sheet.addEventListener("pointercancel", stopDrag);
+
+      sheet.addEventListener("wheel", function (e) {
+        if (!state.on) return;
+        var curHeight = sheet.offsetHeight || 320;
+        var maxTop = Math.max(0, stage.clientHeight - curHeight);
+        if (maxTop <= 0) return;
+        var nextTop = Math.max(0, Math.min(maxTop, state.sheetTop + (e.deltaY * 0.65)));
+        if (Math.abs(nextTop - state.sheetTop) >= 0.5) {
+          e.preventDefault();
+          state.sheetTop = nextTop;
+          sheet.style.top = nextTop + "px";
+          syncSheetMask();
+        }
+      }, { passive: false });
     }
 
     function onLayoutChange() {
