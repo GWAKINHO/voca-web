@@ -69,22 +69,52 @@
   <section class="card" id="overview-box" style="display:none;">
     <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
       <h2 style="margin:0;">오늘 단어 한눈에 보기 ({{ total }}개)</h2>
-      <button type="button" id="toggle-all-ko-btn" class="btn btn-tonal btn-sm">뜻 모두 가리기</button>
     </div>
-    <div class="table-wrap">
-      <table>
-        <thead><tr><th>#</th><th>영단어</th><th>뜻</th><th>발음</th></tr></thead>
-        <tbody>
-          {% for c in cards %}
-          <tr>
-            <td>{{ loop.index }}</td>
-            <td><strong>{{ c['en'] }}</strong></td>
-            <td class="overview-ko">{{ c['ko'] }}</td>
-            <td><button type="button" class="btn-outlined btn-sm overview-tts" data-word="{{ c['en'] }}">🔊</button></td>
-          </tr>
-          {% endfor %}
-        </tbody>
-      </table>
+    <div class="cello-scope" data-cellophane-scope="today">
+      <div class="cello-bar" role="region" aria-label="셀로판지 암기 필터">
+        <div class="cello-group">
+          <button type="button" class="cello-btn cello-toggle-btn" data-cello-toggle>🟥 셀로판지 켜기</button>
+          <button type="button" class="cello-btn cello-target-btn" data-cello-target="ko">뜻 가리기</button>
+          <button type="button" class="cello-btn cello-target-btn" data-cello-target="en">영단어 가리기</button>
+        </div>
+        <div class="cello-group" role="group" aria-label="셀로판지 색상 선택">
+          <button type="button" class="cello-btn cello-color-btn" data-cello-color="red" title="레드 셀로판 (기본)"><span class="cello-dot is-red"></span>레드</button>
+          <button type="button" class="cello-btn cello-color-btn" data-cello-color="green" title="그린 셀로판"><span class="cello-dot is-green"></span>그린</button>
+          <button type="button" class="cello-btn cello-color-btn" data-cello-color="blue" title="블루 셀로판 (적색맹·녹색맹 대응)"><span class="cello-dot is-blue"></span>블루</button>
+          <button type="button" class="cello-btn cello-color-btn" data-cello-color="dark" title="다크 블라인드 (청색맹·전색맹 대응)"><span class="cello-dot is-dark"></span>다크</button>
+        </div>
+        <div class="cello-group" role="group" aria-label="조작 방식">
+          <button type="button" class="cello-btn cello-mode-btn" data-cello-mode="mask" title="전체 덮고 궁금한 줄만 탭/호버">행별 가림</button>
+          <button type="button" class="cello-btn cello-mode-btn" data-cello-mode="sheet" title="실제 셀로판지처럼 위아래로 드래그">드래그 시트</button>
+        </div>
+      </div>
+      <div class="cello-stage">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>#</th><th>영단어</th><th>뜻</th><th>발음</th></tr></thead>
+            <tbody>
+              {% for c in cards %}
+              <tr>
+                <td>{{ loop.index }}</td>
+                <td class="cello-en"><strong>{{ c['en'] }}</strong></td>
+                <td class="cello-ko overview-ko">{{ c['ko'] }}</td>
+                <td><button type="button" class="btn-outlined btn-sm overview-tts" data-word="{{ c['en'] }}">🔊</button></td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        <div class="cello-sheet" hidden aria-hidden="true">
+          <div class="cello-sheet-handle" data-cello-handle>
+            <span>⠿ 드래그해서 가릴 영역을 이동하세요</span>
+            <span class="cello-sheet-size">
+              <button type="button" class="cello-size-btn" data-cello-height="160" title="좁게">S</button>
+              <button type="button" class="cello-size-btn" data-cello-height="220" title="보통">M</button>
+              <button type="button" class="cello-size-btn" data-cello-height="320" title="넓게">L</button>
+            </span>
+          </div>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -106,7 +136,6 @@
     var modeCardBtn = document.getElementById('mode-card-btn');
     var modeListBtn = document.getElementById('mode-list-btn');
     var overviewBox = document.getElementById('overview-box');
-    var toggleAllKoBtn = document.getElementById('toggle-all-ko-btn');
     var revealed = {{ 'true' if show else 'false' }};
     var submitting = false;
 
@@ -119,6 +148,8 @@
         overviewBox.style.display = '';
         modeListBtn.classList.remove('btn-tonal');
         modeCardBtn.classList.add('btn-tonal');
+        var ui = getUI();
+        if (ui && ui.refreshCellophane) ui.refreshCellophane();
       } else {
         box.style.display = '';
         overviewBox.style.display = 'none';
@@ -130,16 +161,6 @@
     if (modeCardBtn && modeListBtn) {
       modeCardBtn.addEventListener('click', function () { setMode('card'); });
       modeListBtn.addEventListener('click', function () { setMode('list'); });
-    }
-    if (toggleAllKoBtn) {
-      var koHidden = false;
-      toggleAllKoBtn.addEventListener('click', function () {
-        koHidden = !koHidden;
-        document.querySelectorAll('.overview-ko').forEach(function (el) {
-          el.style.visibility = koHidden ? 'hidden' : 'visible';
-        });
-        toggleAllKoBtn.textContent = koHidden ? '뜻 모두 보이기' : '뜻 모두 가리기';
-      });
     }
     document.querySelectorAll('.overview-tts').forEach(function (btn) {
       btn.addEventListener('click', function () {

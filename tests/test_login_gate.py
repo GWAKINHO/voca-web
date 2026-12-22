@@ -69,6 +69,32 @@ class LoginGateTest(unittest.TestCase):
         self.assertEqual(self.client.get("/words").status_code, 200)
         self.assertEqual(self.client.get("/study").status_code, 200)
 
+    def test_faq_layout_splits_between_guest_and_logged_in(self):
+        guest_html = self.client.get("/").get_data(as_text=True)
+        self.assertIn("06 · FAQ 01", guest_html)
+        self.assertIn("10 · FAQ 05", guest_html)
+
+        self.client.post(
+            "/auth/register",
+            data={"username": "faq_user", "password": "pw12345!", "password_confirm": "pw12345!"},
+        )
+        user_html = self.client.get("/").get_data(as_text=True)
+        self.assertIn("자주 묻는 질문", user_html)
+        self.assertNotIn("06 · FAQ 01", user_html)
+
+    def test_cellophane_controls_render_on_words_and_study(self):
+        self.client.post(
+            "/auth/register",
+            data={"username": "cello_user", "password": "pw12345!", "password_confirm": "pw12345!"},
+        )
+        self.client.post("/words", data={"en": "resilient", "ko": "회복력 있는"})
+
+        for path in ("/words", "/study"):
+            html = self.client.get(path).get_data(as_text=True)
+            self.assertIn("data-cellophane-scope", html)
+            for label in ("레드", "그린", "블루", "다크", "드래그 시트"):
+                self.assertIn(label, html)
+
 
 if __name__ == "__main__":
     unittest.main()

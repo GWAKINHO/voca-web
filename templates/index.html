@@ -256,6 +256,109 @@
     </div>
   </div>
 </section>
+
+<!-- Showcase 06~10 (로그인 전 대형 FAQ 쇼케이스) -->
+<section class="showcase-section is-tinted">
+  <div class="showcase-grid is-reverse">
+    <div>
+      <span class="story-eyebrow">06 · FAQ 01</span>
+      <h2 class="showcase-title">회원가입 후 어떤 기능을<br>무료로 쓸 수 있나요?</h2>
+      <p class="showcase-desc">나만의 단어장 등록·CSV 가져오기, 원탭 암기, 3종 시험, 12주 학습 잔디 대시보드, 공개 순위표와 4종 셀로판지 암기 필터까지 모두 무료로 이용할 수 있습니다.</p>
+    </div>
+    <div class="mockup-panel" style="display:grid; grid-template-columns:1fr 1fr; gap:14px;">
+      <div class="story-kpi"><strong>🃏 원탭 암기</strong><span>1탭 발음 · 2탭 다음 카드</span></div>
+      <div class="story-kpi"><strong>📝 3종 시험</strong><span>단답형 · 4지선다 · OX</span></div>
+      <div class="story-kpi"><strong>🟩 12주 잔디</strong><span>연속 학습일 · 통계</span></div>
+      <div class="story-kpi"><strong>🟥 셀로판지</strong><span>색각 이상 4종 필터</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="showcase-section">
+  <div class="showcase-grid">
+    <div class="mockup-panel">
+      <div style="display:flex; flex-direction:column; gap:14px;">
+        <span class="chip chip-primary" style="width:fit-content;">자동 일일 배정 알고리즘</span>
+        <div class="story-kpi"><strong>새 단어 60%</strong><span>설정한 하루 학습량만큼 신규 단어 배정</span></div>
+        <div class="story-kpi"><strong>직전 복습 25%</strong><span>어제 본 단어를 잊기 전에 한 번 더 확인</span></div>
+        <div class="story-kpi"><strong>오답 집중 15%</strong><span>시험에서 틀린 취약 단어 우선 재출제</span></div>
+      </div>
+    </div>
+    <div>
+      <span class="story-eyebrow">07 · FAQ 02</span>
+      <h2 class="showcase-title">오늘 암기에는<br>어떤 단어가 나오나요?</h2>
+      <p class="showcase-desc">하루 학습량만큼 새 단어가 배정되며, 2일차부터는 직전 일차 복습 단어와 시험에서 자주 틀린 단어가 자동으로 섞여 출제됩니다.</p>
+    </div>
+  </div>
+</section>
+
+<section class="showcase-section is-tinted">
+  <div class="showcase-grid is-reverse">
+    <div>
+      <span class="story-eyebrow">08 · FAQ 03</span>
+      <h2 class="showcase-title">인터넷이 끊겨도<br>발음 듣기(TTS)가 되나요?</h2>
+      <p class="showcase-desc">네. 브라우저 내장 음성 엔진(Web Speech API)을 사용하므로 별도 API 키나 외부 서버 통신 없이 오프라인 환경에서도 즉시 발음을 들을 수 있습니다.</p>
+    </div>
+    <div class="mockup-panel" style="text-align:center;">
+      <span class="chip chip-primary" style="margin:0 auto 14px;">OFFLINE SPEECH ENGINE</span>
+      <p style="font-size:1.8rem; font-weight:800; margin:8px 0 18px;">"Welcome to SmartVoca!"</p>
+      <button type="button" id="showcase-offline-tts" class="btn">🔊 오프라인 발음 테스트</button>
+      <p id="showcase-offline-hint" style="margin:12px 0 0; font-size:.9rem; font-weight:700; color:var(--md-primary); min-height:22px;"></p>
+    </div>
+  </div>
+</section>
+
+<section class="showcase-section">
+  <div class="showcase-grid">
+    <div class="mockup-panel">
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>영단어</th><th>뜻</th></tr></thead>
+          <tbody>
+            <tr><td><strong>abandon</strong></td><td>버리다, 포기하다</td></tr>
+            <tr><td><strong>eloquent</strong></td><td>유창한, 설득력 있는</td></tr>
+            <tr><td><strong>resilient</strong></td><td>회복력 있는</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:14px;">
+        <span class="chip chip-primary">UTF-8 CSV 지원</span>
+        <span class="chip">중복 자동 건너뜀</span>
+        <span class="chip chip-success">원클릭 내보내기</span>
+      </div>
+    </div>
+    <div>
+      <span class="story-eyebrow">09 · FAQ 04</span>
+      <h2 class="showcase-title">기존 단어장 CSV 파일도<br>그대로 올릴 수 있나요?</h2>
+      <p class="showcase-desc">네, <code>영단어,뜻</code> 형식의 UTF-8 CSV 파일을 업로드하면 중복 단어를 건너뛰고 일괄 등록됩니다. 언제든 내 단어장을 CSV로 내보낼 수도 있습니다.</p>
+    </div>
+  </div>
+</section>
+
+<section class="showcase-section is-tinted">
+  <div class="showcase-grid is-reverse">
+    <div>
+      <span class="story-eyebrow">10 · FAQ 05</span>
+      <h2 class="showcase-title">다크모드나 포인트 컬러는<br>저장되어 유지되나요?</h2>
+      <p class="showcase-desc">변경한 라이트·다크·시스템 테마와 4종 포인트 컬러는 브라우저에 자동 저장되어 다음 접속 시에도 그대로 유지됩니다. 오른쪽 버튼으로 지금 바로 체험해 보세요.</p>
+    </div>
+    <div class="mockup-panel">
+      <p style="font-weight:700; margin:0 0 10px;">테마 모드</p>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:18px;">
+        <button type="button" class="preset-btn demo-theme-btn" data-theme="light">☀ 라이트</button>
+        <button type="button" class="preset-btn demo-theme-btn" data-theme="dark">🌙 다크</button>
+        <button type="button" class="preset-btn demo-theme-btn" data-theme="system">💻 시스템</button>
+      </div>
+      <p style="font-weight:700; margin:0 0 10px;">포인트 컬러 (상단 메뉴바 즉시 연동)</p>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <button type="button" class="accent-tile accent-blue demo-accent-btn" data-accent="blue">블루</button>
+        <button type="button" class="accent-tile accent-green demo-accent-btn" data-accent="green">그린</button>
+        <button type="button" class="accent-tile accent-purple demo-accent-btn" data-accent="purple">퍼플</button>
+        <button type="button" class="accent-tile accent-rose demo-accent-btn" data-accent="rose">로즈</button>
+      </div>
+    </div>
+  </div>
+</section>
 {% endif %}
 
 {% if dashboard %}
@@ -297,15 +400,13 @@
     <svg class="fc-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h8M16 6h4M4 12h4M12 12h8M4 18h10M18 18h2"/><circle cx="14" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="16" cy="18" r="2"/></svg>
   </a>
 </div>
-{% endif %}
 
 <section class="card" style="margin-top:26px;">
-  <span class="story-eyebrow">06 · FAQ</span>
-  <h2 style="font-size:1.55rem; margin:4px 0 18px;">자주 묻는 질문</h2>
+  <h2 style="font-size:1.35rem; margin:0 0 16px;">자주 묻는 질문</h2>
   <div class="faq-card-grid">
     <article class="faq-num-card">
       <div class="faq-num-head"><span class="faq-num-badge">01</span><h3>회원가입 후 어떤 기능을 쓸 수 있나요?</h3></div>
-      <p>단어장 등록·CSV 가져오기, 원탭 암기, 3종 시험, 12주 학습 잔디 대시보드와 순위표까지 모두 무료로 이용할 수 있습니다.</p>
+      <p>단어장 등록·CSV 가져오기, 원탭 암기, 3종 시험, 12주 학습 잔디 대시보드, 순위표와 4종 셀로판지 필터까지 모두 무료로 이용할 수 있습니다.</p>
     </article>
     <article class="faq-num-card">
       <div class="faq-num-head"><span class="faq-num-badge">02</span><h3>오늘 암기에는 어떤 단어가 나오나요?</h3></div>
@@ -334,6 +435,7 @@
     </article>
   </div>
 </section>
+{% endif %}
 
 {% if not dashboard %}
 <section class="final-cta-dark">
@@ -499,6 +601,12 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
 
+  if (elOpts) render();
+});
+</script>
+{% endif %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
   var offlineBtn = document.getElementById('showcase-offline-tts');
   var offlineHint = document.getElementById('showcase-offline-hint');
   if (offlineBtn) {
@@ -508,7 +616,6 @@ document.addEventListener('DOMContentLoaded', function () {
       if (offlineHint) offlineHint.textContent = '🔊 오프라인 음성 엔진으로 재생 완료!';
     });
   }
-
   document.querySelectorAll('.demo-theme-btn').forEach(function (btn) {
     btn.addEventListener('click', function () {
       if (window.SmartVocaUI) window.SmartVocaUI.setTheme(btn.dataset.theme);
@@ -519,9 +626,6 @@ document.addEventListener('DOMContentLoaded', function () {
       if (window.SmartVocaUI) window.SmartVocaUI.setAccent(btn.dataset.accent);
     });
   });
-
-  if (elOpts) render();
 });
 </script>
-{% endif %}
 {% endblock %}

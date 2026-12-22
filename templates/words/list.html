@@ -63,48 +63,79 @@
     <a class="btn btn-tonal" href="{{ url_for('words.export_csv') }}">CSV 내보내기</a>
   </form>
 
-  <div class="table-wrap">
-    <table>
-      <thead>
-        <tr><th>순번</th><th>별표</th><th>영단어</th><th>뜻</th><th>발음</th><th>관리</th></tr>
-      </thead>
-      <tbody>
-        {% for row in rows %}
-        <tr>
-          <td class="nowrap"><span class="chip">#{{ '%03d'|format((page - 1) * per_page + loop.index) }}</span></td>
-          <td>
-            <form method="post" action="{{ url_for('words.toggle_star', word_id=row['id']) }}" style="margin:0;">
-              <button type="submit" class="btn-outlined btn-sm" title="별표 토글" aria-label="별표 토글">{{ '★' if row['id'] in starred_ids else '☆' }}</button>
-            </form>
-          </td>
-          <td><strong>{{ row['en'] }}</strong></td>
-          <td>{{ row['ko'] }}</td>
-          <td class="nowrap"><button type="button" class="btn-outlined btn-sm word-tts-btn" data-word="{{ row['en'] }}" title="발음 듣기">🔊</button></td>
-          <td>
-            <div class="inline-actions">
-              <details>
-                <summary>수정</summary>
-                <form class="form-row" method="post" action="{{ url_for('words.edit_word', word_id=row['id']) }}" style="margin-top:8px;">
-                  <div class="field"><input name="en" value="{{ row['en'] }}" required maxlength="100"></div>
-                  <div class="field"><input name="ko" value="{{ row['ko'] }}" required maxlength="200"></div>
-                  <button type="submit" class="btn-sm">저장</button>
+  <div class="cello-scope" data-cellophane-scope="words">
+    <div class="cello-bar" role="region" aria-label="셀로판지 암기 필터">
+      <div class="cello-group">
+        <button type="button" class="cello-btn cello-toggle-btn" data-cello-toggle>🟥 셀로판지 켜기</button>
+        <button type="button" class="cello-btn cello-target-btn" data-cello-target="ko">뜻 가리기</button>
+        <button type="button" class="cello-btn cello-target-btn" data-cello-target="en">영단어 가리기</button>
+      </div>
+      <div class="cello-group" role="group" aria-label="셀로판지 색상 선택">
+        <button type="button" class="cello-btn cello-color-btn" data-cello-color="red" title="레드 셀로판 (기본)"><span class="cello-dot is-red"></span>레드</button>
+        <button type="button" class="cello-btn cello-color-btn" data-cello-color="green" title="그린 셀로판"><span class="cello-dot is-green"></span>그린</button>
+        <button type="button" class="cello-btn cello-color-btn" data-cello-color="blue" title="블루 셀로판 (적색맹·녹색맹 대응)"><span class="cello-dot is-blue"></span>블루</button>
+        <button type="button" class="cello-btn cello-color-btn" data-cello-color="dark" title="다크 블라인드 (청색맹·전색맹 대응)"><span class="cello-dot is-dark"></span>다크</button>
+      </div>
+      <div class="cello-group" role="group" aria-label="조작 방식">
+        <button type="button" class="cello-btn cello-mode-btn" data-cello-mode="mask" title="전체 덮고 궁금한 줄만 탭/호버">행별 가림</button>
+        <button type="button" class="cello-btn cello-mode-btn" data-cello-mode="sheet" title="실제 셀로판지처럼 위아래로 드래그">드래그 시트</button>
+      </div>
+    </div>
+    <div class="cello-stage">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>순번</th><th>별표</th><th>영단어</th><th>뜻</th><th>발음</th><th>관리</th></tr>
+          </thead>
+          <tbody>
+            {% for row in rows %}
+            <tr>
+              <td class="nowrap"><span class="chip">#{{ '%03d'|format((page - 1) * per_page + loop.index) }}</span></td>
+              <td>
+                <form method="post" action="{{ url_for('words.toggle_star', word_id=row['id']) }}" style="margin:0;">
+                  <button type="submit" class="btn-outlined btn-sm" title="별표 토글" aria-label="별표 토글">{{ '★' if row['id'] in starred_ids else '☆' }}</button>
                 </form>
-              </details>
-              <details>
-                <summary class="err">삭제</summary>
-                <p class="err" style="margin:8px 0;">이 단어의 배정과 암기 기록이 함께 삭제됩니다.</p>
-                <form method="post" action="{{ url_for('words.delete_word', word_id=row['id']) }}">
-                  <button type="submit" class="btn-danger btn-sm">정말 삭제</button>
-                </form>
-              </details>
-            </div>
-          </td>
-        </tr>
-        {% else %}
-        <tr><td colspan="6" style="text-align:center; padding:24px; color:var(--md-on-surface-variant);">조건에 맞는 단어가 없습니다.</td></tr>
-        {% endfor %}
-      </tbody>
-    </table>
+              </td>
+              <td class="cello-en"><strong>{{ row['en'] }}</strong></td>
+              <td class="cello-ko">{{ row['ko'] }}</td>
+              <td class="nowrap"><button type="button" class="btn-outlined btn-sm word-tts-btn" data-word="{{ row['en'] }}" title="발음 듣기">🔊</button></td>
+              <td>
+                <div class="inline-actions">
+                  <details>
+                    <summary>수정</summary>
+                    <form class="form-row" method="post" action="{{ url_for('words.edit_word', word_id=row['id']) }}" style="margin-top:8px;">
+                      <div class="field"><input name="en" value="{{ row['en'] }}" required maxlength="100"></div>
+                      <div class="field"><input name="ko" value="{{ row['ko'] }}" required maxlength="200"></div>
+                      <button type="submit" class="btn-sm">저장</button>
+                    </form>
+                  </details>
+                  <details>
+                    <summary class="err">삭제</summary>
+                    <p class="err" style="margin:8px 0;">이 단어의 배정과 암기 기록이 함께 삭제됩니다.</p>
+                    <form method="post" action="{{ url_for('words.delete_word', word_id=row['id']) }}">
+                      <button type="submit" class="btn-danger btn-sm">정말 삭제</button>
+                    </form>
+                  </details>
+                </div>
+              </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="6" style="text-align:center; padding:24px; color:var(--md-on-surface-variant);">조건에 맞는 단어가 없습니다.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <div class="cello-sheet" hidden aria-hidden="true">
+        <div class="cello-sheet-handle" data-cello-handle>
+          <span>⠿ 드래그해서 가릴 영역을 이동하세요</span>
+          <span class="cello-sheet-size">
+            <button type="button" class="cello-size-btn" data-cello-height="160" title="좁게">S</button>
+            <button type="button" class="cello-size-btn" data-cello-height="220" title="보통">M</button>
+            <button type="button" class="cello-size-btn" data-cello-height="320" title="넓게">L</button>
+          </span>
+        </div>
+      </div>
+    </div>
   </div>
 
   <nav class="pager">
