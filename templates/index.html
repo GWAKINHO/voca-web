@@ -142,16 +142,36 @@
         <span class="wave-bar"></span><span class="wave-bar"></span><span class="wave-bar"></span>
       </div>
     </div>
-    <div class="mockup-panel is-clickable" id="showcase-tts-card" style="text-align:center;" title="클릭하면 영단어 발음이 재생됩니다">
-      <span class="chip chip-primary" style="margin:0 auto;">1일차</span>
-      <p style="font-size:3.1rem; font-weight:800; margin:24px 0 8px; color:var(--md-on-surface);">resilient 🔊</p>
-      <p style="font-size:1.5rem; font-weight:700; color:var(--md-primary); margin:0 0 18px;">회복력 있는, 탄력적인</p>
-      <p id="showcase-tts-hint" style="font-size:.9rem; font-weight:700; color:var(--md-on-surface-variant); margin:0 0 20px;">👆 카드를 눌러 직접 발음을 들어보세요</p>
-      <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap;">
-        <span class="chip">👆 한 번 누르면 뜻·발음</span>
-        <span class="chip">⏭ 두 번 누르면 다음 카드</span>
-        <span class="chip chip-success">✓ 아는 단어 바로 넘기기</span>
+    <div class="mockup-panel is-clickable showcase-study-mockup" id="showcase-tts-card" style="text-align:center;" title="클릭하면 영단어 발음이 재생됩니다">
+      <div style="display:flex; justify-content:center; gap:8px; margin-bottom:14px;">
+        <span class="chip chip-primary">1일차</span>
+        <span class="chip">1 / 10</span>
       </div>
+      <div class="flashcard-word-row" style="margin-bottom:10px;">
+        <p style="font-size:2.7rem; font-weight:800; margin:0; letter-spacing:-.02em; color:var(--md-on-surface);">resilient</p>
+        <button type="button" id="showcase-word-tts-btn" class="tts-svg-btn" title="단어 발음 듣기" aria-label="단어 발음 듣기">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.8 5.8a9 9 0 0 1 0 12.4"/></svg>
+        </button>
+      </div>
+      <p class="flashcard-meaning-lg" style="margin:0 0 10px;">회복력 있는, 탄력적인</p>
+      <div class="flashcard-example" style="margin:0 auto 14px;">
+        <div class="flashcard-ex-row">
+          <span class="flashcard-ex-en">Resilient people bounce back stronger after setbacks.</span>
+          <span class="flashcard-ex-tools">
+            <button type="button" id="showcase-ex-tts-btn" class="tts-mini-btn" title="예문 발음 듣기" aria-label="예문 발음 듣기">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>
+            </button>
+            <button type="button" id="showcase-ex-ko-toggle" class="tts-mini-btn ex-ko-mini-btn" title="해석 들춰보기" aria-label="해석 들춰보기" aria-expanded="false">👁️</button>
+          </span>
+        </div>
+        <p class="flashcard-ex-ko is-hidden" id="showcase-ex-ko">회복력 있는 사람들은 좌절 후 더 강하게 일어납니다.</p>
+      </div>
+      <div class="flashcard-action-bar" style="margin-top:0; margin-bottom:12px;">
+        <button type="button" id="showcase-star-btn" class="btn btn-outlined study-act-btn star-pill-btn">⭐ 별표</button>
+        <span class="btn btn-tonal study-act-btn" style="pointer-events:none;">🔁 다시 보기</span>
+        <span class="btn study-act-btn" style="pointer-events:none;">✓ Pass</span>
+      </div>
+      <p id="showcase-tts-hint" style="font-size:.86rem; font-weight:700; color:var(--md-on-surface-variant); margin:0;">👆 카드·🔊·👁️ 버튼을 눌러 직접 체험해 보세요</p>
     </div>
   </div>
 </section>
@@ -181,7 +201,7 @@
     <div>
       <span class="story-eyebrow">02 · SMART EXAM</span>
       <h2 class="showcase-title">틀린 단어를 잊지 않도록,<br>약점만 골라 시험 봅니다</h2>
-      <p class="showcase-desc">4지선다·단답형·OX 퀴즈에 3단계 힌트와 결과 도넛 차트까지. 틀린 단어는 바로 별표로 저장해 복습합니다.</p>
+      <p class="showcase-desc">4지선다·단답형·OX·듣기 시험에 3단계 힌트와 결과 도넛 차트까지. 틀린 단어는 바로 별표로 저장해 복습합니다.</p>
     </div>
   </div>
 </section>
@@ -278,19 +298,19 @@
   </div>
 </section>
 
-<!-- Showcase 06~10 (로그인 전 대형 FAQ 쇼케이스) -->
+<!-- Showcase 06~12 (로그인 전 대형 FAQ 쇼케이스) -->
 <section class="showcase-section is-tinted">
   <div class="showcase-grid is-reverse">
     <div>
       <span class="story-eyebrow">06 · FAQ 01</span>
       <h2 class="showcase-title">회원가입 후 어떤 기능을<br>무료로 쓸 수 있나요?</h2>
-      <p class="showcase-desc">나만의 단어장 등록·CSV 가져오기, 원탭 암기, 3종 시험, 12주 학습 잔디 대시보드, 공개 순위표와 4종 셀로판지 암기 필터까지 모두 무료로 이용할 수 있습니다.</p>
+      <p class="showcase-desc">나만의 단어장 등록·CSV 가져오기, 원탭 암기·실생활 예문, 4종 시험(듣기 포함), 12주 학습 잔디 대시보드, 공개 순위표와 3색 셀로판지 암기 필터까지 모두 무료로 이용할 수 있습니다.</p>
     </div>
     <div class="mockup-panel faq-center-grid">
-      <div class="story-kpi"><strong>🃏 원탭 암기</strong><span>1탭 발음 · 2탭 다음 카드</span></div>
-      <div class="story-kpi"><strong>📝 3종 시험</strong><span>단답형 · 4지선다 · OX</span></div>
+      <div class="story-kpi"><strong>🃏 원탭 암기</strong><span>예문 · 👁️ 해석 들춰보기</span></div>
+      <div class="story-kpi"><strong>📝 4종 시험</strong><span>단답 · 4지 · OX · 듣기</span></div>
       <div class="story-kpi"><strong>🟩 12주 잔디</strong><span>연속 학습일 · 통계</span></div>
-      <div class="story-kpi"><strong>🟥 셀로판지</strong><span>색각 이상 3색 필터</span></div>
+      <div class="story-kpi"><strong>🟥 셀로판지</strong><span>3색 필터 · 4방향 화살표</span></div>
     </div>
   </div>
 </section>
@@ -351,7 +371,7 @@
     <div>
       <span class="story-eyebrow">09 · FAQ 04</span>
       <h2 class="showcase-title">기존 단어장 CSV 파일도<br>그대로 올릴 수 있나요?</h2>
-      <p class="showcase-desc">네, <code>영단어,뜻</code> 형식의 UTF-8 CSV 파일을 업로드하면 중복 단어를 건너뛰고 일괄 등록됩니다. 언제든 내 단어장을 CSV로 내보낼 수도 있습니다.</p>
+      <p class="showcase-desc">네, <span class="inline-code-pill">영단어, 뜻</span> 형식의 UTF-8 CSV 파일을 업로드하면 중복 단어를 건너뛰고 일괄 등록됩니다. 언제든 내 단어장을 CSV로 내보낼 수도 있습니다.</p>
     </div>
   </div>
 </section>
@@ -376,6 +396,74 @@
         <button type="button" class="accent-tile accent-green demo-accent-btn" data-accent="green">그린</button>
         <button type="button" class="accent-tile accent-purple demo-accent-btn" data-accent="purple">퍼플</button>
         <button type="button" class="accent-tile accent-rose demo-accent-btn" data-accent="rose">로즈</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="showcase-section" id="showcase-cellophane">
+  <div class="showcase-grid">
+    <div class="mockup-panel demo-cello-panel cello-scope cello-active cello-color-red cello-target-ko cello-opacity-light" id="demo-cello-scope">
+      <div class="words-list-head" style="margin-bottom:14px;">
+        <strong style="font-size:.98rem;">셀로판지 암기 체험</strong>
+        <div class="cello-head-controls">
+          <div class="cello-head-colors" role="group" aria-label="체험 셀로판 색상">
+            <button type="button" class="cello-color-pill is-red is-active" data-demo-cello-color="red" title="적색" aria-label="적색"></button>
+            <button type="button" class="cello-color-pill is-green" data-demo-cello-color="green" title="녹색" aria-label="녹색"></button>
+            <button type="button" class="cello-color-pill is-blue" data-demo-cello-color="blue" title="청색" aria-label="청색"></button>
+          </div>
+          <button type="button" class="btn btn-outlined btn-sm cello-head-opacity" id="demo-cello-opacity">연하게</button>
+        </div>
+      </div>
+      <div class="demo-cello-stage">
+        <div class="table-wrap">
+          <table class="words-table">
+            <thead>
+              <tr><th class="col-center">영단어</th><th>뜻</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="col-center cello-en"><strong>abandon</strong></td><td class="cello-ko is-under-sheet">버리다, 포기하다</td></tr>
+              <tr><td class="col-center cello-en"><strong>concise</strong></td><td class="cello-ko is-under-sheet">간결한, 축약된</td></tr>
+              <tr><td class="col-center cello-en"><strong>resilient</strong></td><td class="cello-ko is-under-sheet">회복력 있는, 탄력적인</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="demo-cello-sheet is-target-ko" id="demo-cello-sheet" aria-label="셀로판지 시트 체험">
+          <button type="button" class="cello-edge-arrow is-up" disabled aria-hidden="true">▲</button>
+          <button type="button" class="cello-edge-arrow is-down" disabled aria-hidden="true">▼</button>
+          <button type="button" class="cello-edge-arrow is-left" id="demo-cello-left" title="영단어 열 가리기" aria-label="영단어 열 가리기">◀</button>
+          <button type="button" class="cello-edge-arrow is-right" id="demo-cello-right" title="뜻 열 가리기" aria-label="뜻 열 가리기" disabled>▶</button>
+        </div>
+      </div>
+      <p style="margin:14px 0 0; font-size:.82rem; font-weight:700; color:var(--md-on-surface-variant); text-align:center;">👆 색상(🔴🟢🔵) · 연하게/진하게 · ◀▶ 화살표를 눌러 체험해 보세요</p>
+    </div>
+    <div>
+      <span class="story-eyebrow">11 · FAQ 06</span>
+      <h2 class="showcase-title">단어 목록에서 셀로판지처럼<br>가려가며 외울 수 있나요?</h2>
+      <p class="showcase-desc">네. 색각 이상을 배려한 적·녹·청 3색 셀로판지와 진하게·연하게 농도 전환을 지원합니다. 흐린 글자를 가리지 않는 4방향 외곽 화살표(▲▼◀▶)로 가릴 행 수와 영단어·뜻 열을 자유롭게 조절해 보세요.</p>
+    </div>
+  </div>
+</section>
+
+<section class="showcase-section is-tinted" id="showcase-routine">
+  <div class="showcase-grid is-reverse">
+    <div>
+      <span class="story-eyebrow">12 · FAQ 07</span>
+      <h2 class="showcase-title">로그인하면 어떤 순서로<br>학습하게 되나요?</h2>
+      <p class="showcase-desc">페이지 이동 없이 스크롤 한 번으로 대시보드부터 오늘 암기·빠른 시험·통계·공개 순위표·단어 목록·설정까지 7단계 루틴이 한 흐름으로 이어집니다. 신규 계정은 기본 비공개로 보호되며, 원할 때만 순위표에 공개할 수 있습니다.</p>
+    </div>
+    <div class="mockup-panel">
+      <div class="routine-step-grid">
+        <div class="routine-step-item"><span class="chip chip-primary">STEP 1</span><strong>학습 대시보드</strong><span>진도 · 12주 잔디 · 오답 TOP 5</span></div>
+        <div class="routine-step-item"><span class="chip chip-primary">STEP 2</span><strong>오늘 암기</strong><span>원탭 카드 · 예문 · 👁️ 해석</span></div>
+        <div class="routine-step-item"><span class="chip chip-primary">STEP 3</span><strong>빠른 단어 시험</strong><span>단답 · 4지 · OX · 듣기</span></div>
+        <div class="routine-step-item"><span class="chip chip-primary">STEP 4</span><strong>학습 통계</strong><span>추이 차트 · 오답 분석</span></div>
+        <div class="routine-step-item"><span class="chip chip-primary">STEP 5</span><strong>공개 순위표</strong><span>시상대 · 선택적 공개 참여</span></div>
+        <div class="routine-step-item"><span class="chip chip-primary">STEP 6</span><strong>단어 목록</strong><span>3색 셀로판지 · CSV · 검색</span></div>
+      </div>
+      <div class="routine-privacy-bar">
+        <span class="chip">STEP 7 · 학습 설정</span>
+        <span>🔒 기본 <strong>비공개</strong> 보호 · 설정에서 언제든 🌐 <strong>공개</strong> 전환</span>
       </div>
     </div>
   </div>
@@ -446,14 +534,14 @@
         <div class="flashcard-example" id="hs-example-box" style="display:none;">
           <div class="flashcard-ex-row">
             <span class="flashcard-ex-en" id="hs-ex-en">{{ home_study['card']['example_en'] if home_study['card'] else '' }}</span>
-            <button type="button" id="hs-ex-tts-btn" class="tts-mini-btn" title="예문 발음 듣기" aria-label="예문 발음 듣기">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>
-            </button>
+            <span class="flashcard-ex-tools">
+              <button type="button" id="hs-ex-tts-btn" class="tts-mini-btn" title="예문 발음 듣기" aria-label="예문 발음 듣기">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>
+              </button>
+              <button type="button" id="hs-ex-ko-toggle" class="tts-mini-btn ex-ko-mini-btn" title="해석 들춰보기" aria-label="해석 들춰보기" aria-expanded="false">👁️</button>
+            </span>
           </div>
-          <div class="ex-ko-peek-wrap">
-            <button type="button" id="hs-ex-ko-toggle" class="ex-ko-peek-btn" aria-expanded="false">👁️ 해석 들춰보기</button>
-            <p class="flashcard-ex-ko" id="hs-ex-ko" style="display:none;">{{ home_study['card']['example_ko'] if home_study['card'] else '' }}</p>
-          </div>
+          <p class="flashcard-ex-ko is-hidden" id="hs-ex-ko">{{ home_study['card']['example_ko'] if home_study['card'] else '' }}</p>
         </div>
         <p class="flashcard-tap-hint" id="hs-tap-hint" style="margin:0;">카드를 누르면 뜻·예문·발음이 나옵니다</p>
       </div>
@@ -559,11 +647,11 @@
           <div class="visual-tile-grid">
             <label class="visual-tile" title="영 → 한">
               <input type="radio" name="direction" value="en_ko" {{ 'checked' if es['exam_direction'] == 'en_ko' }}>
-              <span class="vt-ico vt-ico-lg">🇺🇸➜🇰🇷</span>
+              <span class="vt-ico vt-ico-lg dir-pair"><span>🇺🇸</span><span class="dir-arrow">➜</span><span>🇰🇷</span></span>
             </label>
             <label class="visual-tile" title="한 → 영">
               <input type="radio" name="direction" value="ko_en" {{ 'checked' if es['exam_direction'] == 'ko_en' }}>
-              <span class="vt-ico vt-ico-lg">🇰🇷➜🇺🇸</span>
+              <span class="vt-ico vt-ico-lg dir-pair"><span>🇰🇷</span><span class="dir-arrow">➜</span><span>🇺🇸</span></span>
             </label>
             <label class="visual-tile" title="랜덤 섞기">
               <input type="radio" name="direction" value="mixed" {{ 'checked' if es['exam_direction'] == 'mixed' }}>
@@ -579,7 +667,7 @@
             </label>
             <label class="visual-tile" title="단답형">
               <input type="checkbox" name="qtype" value="short" {{ 'checked' if 'short' in es['exam_qtypes_list'] }}>
-              <span class="vt-ico vt-ico-eq">⌨️</span>
+              <span class="vt-ico vt-ico-eq">✍️</span>
             </label>
             <label class="visual-tile" title="OX 퀴즈">
               <input type="checkbox" name="qtype" value="ox" {{ 'checked' if 'ox' in es['exam_qtypes_list'] }}>
@@ -680,7 +768,7 @@
         <span class="faq-q"><span class="faq-num-badge">04</span>기존 단어장 CSV 파일도 그대로 올릴 수 있나요?</span>
         <span class="faq-chevron" aria-hidden="true">▾</span>
       </summary>
-      <p>네, <code>영단어,뜻</code> 형식의 UTF-8 CSV 파일을 업로드하면 중복 단어를 건너뛰고 일괄 등록됩니다. 단어 목록에서 원클릭으로 CSV 내보내기도 지원합니다.</p>
+      <p>네, <span class="inline-code-pill">영단어, 뜻</span> 형식의 UTF-8 CSV 파일을 업로드하면 중복 단어를 건너뛰고 일괄 등록됩니다. 단어 목록에서 원클릭으로 CSV 내보내기도 지원합니다.</p>
     </details>
     <details class="faq-item">
       <summary>
@@ -849,15 +937,147 @@ document.addEventListener('DOMContentLoaded', function () {
   }
   var ttsCard = document.getElementById('showcase-tts-card');
   var ttsCardHint = document.getElementById('showcase-tts-hint');
+  var wordTtsBtn = document.getElementById('showcase-word-tts-btn');
+  var exTtsBtn = document.getElementById('showcase-ex-tts-btn');
+  var exKoToggle = document.getElementById('showcase-ex-ko-toggle');
+  var exKoEl = document.getElementById('showcase-ex-ko');
+  var starDemoBtn = document.getElementById('showcase-star-btn');
+
+  function playShowcaseWord() {
+    var curUI = window.SmartVocaUI;
+    if (curUI) {
+      curUI.playSound('flip');
+      curUI.speak('resilient', 'en-US');
+    }
+    if (ttsCardHint) ttsCardHint.textContent = '🔊 "resilient" 발음이 재생되었습니다!';
+  }
   if (ttsCard) {
-    ttsCard.addEventListener('click', function () {
-      var curUI = window.SmartVocaUI;
-      if (curUI) {
-        curUI.playSound('flip');
-        curUI.speak('resilient', 'en-US');
-      }
-      if (ttsCardHint) ttsCardHint.textContent = '🔊 "resilient" 발음이 재생되었습니다!';
+    ttsCard.addEventListener('click', function (e) {
+      if (e.target.closest('button')) return;
+      playShowcaseWord();
     });
+  }
+  if (wordTtsBtn) {
+    wordTtsBtn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      playShowcaseWord();
+    });
+  }
+  if (exTtsBtn) {
+    exTtsBtn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var curUI = window.SmartVocaUI;
+      if (curUI) curUI.speak('Resilient people bounce back stronger after setbacks.', 'en-US');
+      if (ttsCardHint) ttsCardHint.textContent = '🔊 예문 발음이 재생되었습니다!';
+    });
+  }
+  if (exKoToggle && exKoEl) {
+    exKoToggle.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var open = exKoEl.classList.contains('is-hidden');
+      exKoEl.classList.toggle('is-hidden', !open);
+      exKoToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      exKoToggle.textContent = open ? '🙈' : '👁️';
+      exKoToggle.title = open ? '해석 숨기기' : '해석 들춰보기';
+      exKoToggle.setAttribute('aria-label', exKoToggle.title);
+      exKoToggle.classList.toggle('is-open', open);
+    });
+  }
+  if (starDemoBtn) {
+    starDemoBtn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      starDemoBtn.classList.toggle('is-starred');
+      var curUI = window.SmartVocaUI;
+      if (curUI) curUI.playSound('flip');
+    });
+  }
+
+  // 11 · FAQ 06: 셀로판지 인터랙티브 데모
+  var demoCelloScope = document.getElementById('demo-cello-scope');
+  if (demoCelloScope) {
+    var demoStage = demoCelloScope.querySelector('.demo-cello-stage');
+    var demoSheet = document.getElementById('demo-cello-sheet');
+    var demoOpBtn = document.getElementById('demo-cello-opacity');
+    var demoLeftBtn = document.getElementById('demo-cello-left');
+    var demoRightBtn = document.getElementById('demo-cello-right');
+    var demoColorBtns = demoCelloScope.querySelectorAll('[data-demo-cello-color]');
+    var dColor = 'red', dLight = true, dTarget = 'ko';
+
+    function alignDemoCello() {
+      if (!demoStage || !demoSheet) return;
+      var cells = demoCelloScope.querySelectorAll(dTarget === 'en' ? '.cello-en' : '.cello-ko');
+      if (!cells.length) return;
+      var stageRect = demoStage.getBoundingClientRect();
+      var firstRect = cells[0].getBoundingClientRect();
+      var lastRect = cells[cells.length - 1].getBoundingClientRect();
+      if (!stageRect.width || !firstRect.width) return;
+      var left = Math.max(2, Math.round(firstRect.left - stageRect.left + 2));
+      var width = Math.max(60, Math.round(firstRect.width - 4));
+      var top = Math.max(0, Math.round(firstRect.top - stageRect.top));
+      var height = Math.max(44, Math.round(lastRect.bottom - firstRect.top));
+      demoSheet.style.left = left + 'px';
+      demoSheet.style.width = width + 'px';
+      demoSheet.style.top = top + 'px';
+      demoSheet.style.height = height + 'px';
+    }
+
+    function renderDemoCello() {
+      demoCelloScope.classList.remove('cello-color-red', 'cello-color-green', 'cello-color-blue');
+      demoCelloScope.classList.add('cello-color-' + dColor);
+      demoCelloScope.classList.toggle('cello-opacity-light', dLight);
+      demoCelloScope.classList.remove('cello-target-ko', 'cello-target-en');
+      demoCelloScope.classList.add('cello-target-' + dTarget);
+      if (demoOpBtn) {
+        demoOpBtn.textContent = dLight ? '연하게' : '진하게';
+        demoOpBtn.classList.toggle('is-active', !dLight);
+      }
+      demoColorBtns.forEach(function (b) {
+        b.classList.toggle('is-active', b.dataset.demoCelloColor === dColor);
+      });
+      if (demoSheet) {
+        demoSheet.classList.toggle('is-target-en', dTarget === 'en');
+        demoSheet.classList.toggle('is-target-ko', dTarget === 'ko');
+      }
+      if (demoLeftBtn) demoLeftBtn.disabled = (dTarget === 'en');
+      if (demoRightBtn) demoRightBtn.disabled = (dTarget === 'ko');
+      demoCelloScope.querySelectorAll('.cello-en').forEach(function (c) {
+        c.classList.toggle('is-under-sheet', dTarget === 'en');
+      });
+      demoCelloScope.querySelectorAll('.cello-ko').forEach(function (c) {
+        c.classList.toggle('is-under-sheet', dTarget === 'ko');
+      });
+      alignDemoCello();
+    }
+
+    demoColorBtns.forEach(function (b) {
+      b.addEventListener('click', function () {
+        dColor = b.dataset.demoCelloColor || 'red';
+        renderDemoCello();
+      });
+    });
+    if (demoOpBtn) {
+      demoOpBtn.addEventListener('click', function () {
+        dLight = !dLight;
+        renderDemoCello();
+      });
+    }
+    if (demoLeftBtn) {
+      demoLeftBtn.addEventListener('click', function () {
+        dTarget = 'en';
+        renderDemoCello();
+      });
+    }
+    if (demoRightBtn) {
+      demoRightBtn.addEventListener('click', function () {
+        dTarget = 'ko';
+        renderDemoCello();
+      });
+    }
+    window.addEventListener('resize', alignDemoCello);
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(alignDemoCello);
+    }
+    renderDemoCello();
   }
   var heroLive = document.getElementById('hero-live-card');
   var heroHint = document.getElementById('hero-live-hint');
@@ -975,11 +1195,13 @@ document.addEventListener('DOMContentLoaded', function () {
         if (exEnEl) exEnEl.textContent = curExampleEn;
         if (exKoEl) {
           exKoEl.textContent = data.card.example_ko || '';
-          exKoEl.style.display = 'none';
+          exKoEl.classList.add('is-hidden');
         }
         if (exKoToggle) {
           exKoToggle.setAttribute('aria-expanded', 'false');
-          exKoToggle.textContent = '👁️ 해석 들춰보기';
+          exKoToggle.textContent = '👁️';
+          exKoToggle.title = '해석 들춰보기';
+          exKoToggle.setAttribute('aria-label', '해석 들춰보기');
           exKoToggle.classList.remove('is-open');
         }
         if (exampleBox) exampleBox.style.display = 'none';
@@ -1070,10 +1292,12 @@ document.addEventListener('DOMContentLoaded', function () {
     if (exKoToggle && exKoEl) {
       exKoToggle.addEventListener('click', function (e) {
         e.stopPropagation();
-        var open = exKoEl.style.display === 'none';
-        exKoEl.style.display = open ? '' : 'none';
+        var open = exKoEl.classList.contains('is-hidden');
+        exKoEl.classList.toggle('is-hidden', !open);
         exKoToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
-        exKoToggle.textContent = open ? '🙈 해석 숨기기' : '👁️ 해석 들춰보기';
+        exKoToggle.textContent = open ? '🙈' : '👁️';
+        exKoToggle.title = open ? '해석 숨기기' : '해석 들춰보기';
+        exKoToggle.setAttribute('aria-label', exKoToggle.title);
         exKoToggle.classList.toggle('is-open', open);
       });
     }

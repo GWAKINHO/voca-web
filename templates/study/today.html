@@ -57,14 +57,14 @@
       <div class="flashcard-example" id="card-example-box" style="{% if not show %}display:none;{% endif %}">
         <div class="flashcard-ex-row">
           <span class="flashcard-ex-en">{{ card['example_en'] }}</span>
-          <button type="button" id="card-ex-tts-btn" class="tts-mini-btn" title="예문 발음 듣기" aria-label="예문 발음 듣기">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>
-          </button>
+          <span class="flashcard-ex-tools">
+            <button type="button" id="card-ex-tts-btn" class="tts-mini-btn" title="예문 발음 듣기" aria-label="예문 발음 듣기">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>
+            </button>
+            <button type="button" id="card-ex-ko-toggle" class="tts-mini-btn ex-ko-mini-btn" title="해석 들춰보기" aria-label="해석 들춰보기" aria-expanded="false">👁️</button>
+          </span>
         </div>
-        <div class="ex-ko-peek-wrap">
-          <button type="button" id="card-ex-ko-toggle" class="ex-ko-peek-btn" aria-expanded="false">👁️ 해석 들춰보기</button>
-          <p class="flashcard-ex-ko" id="card-ex-ko" style="display:none;">{{ card['example_ko'] }}</p>
-        </div>
+        <p class="flashcard-ex-ko is-hidden" id="card-ex-ko">{{ card['example_ko'] }}</p>
       </div>
       <p class="flashcard-tap-hint" id="tap-hint-text" style="margin:0;">
         {% if show %}한 번 더 클릭하면 다음 카드로 넘어갑니다{% else %}카드를 누르면 뜻·예문·발음이 나옵니다{% endif %}
@@ -265,10 +265,12 @@
     if (exKoToggle && exKoEl) {
       exKoToggle.addEventListener('click', function (e) {
         e.stopPropagation();
-        var open = exKoEl.style.display === 'none';
-        exKoEl.style.display = open ? '' : 'none';
+        var open = exKoEl.classList.contains('is-hidden');
+        exKoEl.classList.toggle('is-hidden', !open);
         exKoToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
-        exKoToggle.textContent = open ? '🙈 해석 숨기기' : '👁️ 해석 들춰보기';
+        exKoToggle.textContent = open ? '🙈' : '👁️';
+        exKoToggle.title = open ? '해석 숨기기' : '해석 들춰보기';
+        exKoToggle.setAttribute('aria-label', exKoToggle.title);
         exKoToggle.classList.toggle('is-open', open);
       });
     }

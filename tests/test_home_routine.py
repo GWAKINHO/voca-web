@@ -124,7 +124,7 @@ class HomeRoutineTest(unittest.TestCase):
         self.assertIn("hs-star-btn", html)
         # 3단 빠른 단어 시험 위젯 확인 (문제 수·범위·방향·형식 이모지)
         self.assertIn("home-exam-form", html)
-        for token in ("🇺🇸➜🇰🇷", "🇰🇷➜🇺🇸", "🔀", "🔢", "⌨️", "⭕❌", "🎧", "시험 시작 →"):
+        for token in ("dir-pair", "dir-arrow", "🇺🇸", "🇰🇷", "➜", "🔀", "🔢", "✍️", "⭕❌", "🎧", "시험 시작 →"):
             self.assertIn(token, html)
 
     def test_home_async_study_next_again_nextday_and_state(self):

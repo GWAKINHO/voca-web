@@ -73,6 +73,12 @@ class LoginGateTest(unittest.TestCase):
         guest_html = self.client.get("/").get_data(as_text=True)
         self.assertIn("06 · FAQ 01", guest_html)
         self.assertIn("10 · FAQ 05", guest_html)
+        self.assertIn("11 · FAQ 06", guest_html)
+        self.assertIn("12 · FAQ 07", guest_html)
+        self.assertIn("showcase-ex-ko-toggle", guest_html)
+        self.assertIn("inline-code-pill", guest_html)
+        self.assertIn("demo-cello-scope", guest_html)
+        self.assertIn("4종 시험", guest_html)
         # 04번 모바일 쇼케이스는 라이트 모드 밝은 배경 지원(showcase-mobile-ux)
         self.assertIn("showcase-mobile-ux", guest_html)
 

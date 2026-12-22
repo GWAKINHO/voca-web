@@ -67,11 +67,11 @@
       <div class="visual-tile-grid">
         <label class="visual-tile" title="영→한">
           <input type="radio" name="exam_direction" value="en_ko" {{ 'checked' if settings['exam_direction'] == 'en_ko' }}>
-          <span class="vt-ico vt-ico-lg">🇺🇸➜🇰🇷</span>
+          <span class="vt-ico vt-ico-lg dir-pair"><span>🇺🇸</span><span class="dir-arrow">➜</span><span>🇰🇷</span></span>
         </label>
         <label class="visual-tile" title="한→영">
           <input type="radio" name="exam_direction" value="ko_en" {{ 'checked' if settings['exam_direction'] == 'ko_en' }}>
-          <span class="vt-ico vt-ico-lg">🇰🇷➜🇺🇸</span>
+          <span class="vt-ico vt-ico-lg dir-pair"><span>🇰🇷</span><span class="dir-arrow">➜</span><span>🇺🇸</span></span>
         </label>
         <label class="visual-tile" title="섞기">
           <input type="radio" name="exam_direction" value="mixed" {{ 'checked' if settings['exam_direction'] == 'mixed' }}>
@@ -85,7 +85,7 @@
       <div class="visual-tile-grid visual-tile-grid-4">
         <label class="visual-tile" title="단답형">
           <input type="checkbox" name="exam_qtypes" value="short" {{ 'checked' if 'short' in settings['exam_qtypes_list'] }}>
-          <span class="vt-ico vt-ico-eq">⌨️</span>
+          <span class="vt-ico vt-ico-eq">✍️</span>
         </label>
         <label class="visual-tile" title="4지선다">
           <input type="checkbox" name="exam_qtypes" value="choice" {{ 'checked' if 'choice' in settings['exam_qtypes_list'] }}>
