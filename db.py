@@ -8,7 +8,7 @@ import sqlite3
 
 from config import DB_PATH
 
-SCHEMA_VERSION = 5  # PRAGMA user_version 에 기록한다 (데이터 설계서 §1). v5: 별표·OX 퀴즈 지원
+SCHEMA_VERSION = 6  # PRAGMA user_version 에 기록한다 (데이터 설계서 §1). v5: 별표·OX 퀴즈 지원
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS users (
@@ -69,7 +69,7 @@ CREATE TABLE IF NOT EXISTS exam_item (
   attempt_id INTEGER NOT NULL REFERENCES exam_attempt(id) ON DELETE CASCADE,
   seq INTEGER NOT NULL,
   word_id INTEGER REFERENCES words(id) ON DELETE SET NULL,
-  qtype TEXT NOT NULL CHECK (qtype IN ('short', 'choice', 'ox')),
+  qtype TEXT NOT NULL CHECK (qtype IN ('short', 'choice', 'ox', 'listening')),
   direction TEXT NOT NULL CHECK (direction IN ('en_ko', 'ko_en')),
   prompt TEXT NOT NULL,
   expected TEXT NOT NULL,
@@ -218,7 +218,7 @@ def _migrate_to_v5(conn) -> None:
               attempt_id INTEGER NOT NULL REFERENCES exam_attempt(id) ON DELETE CASCADE,
               seq INTEGER NOT NULL,
               word_id INTEGER REFERENCES words(id) ON DELETE SET NULL,
-              qtype TEXT NOT NULL CHECK (qtype IN ('short', 'choice', 'ox')),
+              qtype TEXT NOT NULL CHECK (qtype IN ('short', 'choice', 'ox', 'listening')),
               direction TEXT NOT NULL CHECK (direction IN ('en_ko', 'ko_en')),
               prompt TEXT NOT NULL,
               expected TEXT NOT NULL,
@@ -234,6 +234,49 @@ def _migrate_to_v5(conn) -> None:
               FROM exam_item;
             DROP TABLE exam_item;
             ALTER TABLE exam_item_v5 RENAME TO exam_item;
+            CREATE INDEX IF NOT EXISTS idx_item_attempt ON exam_item(attempt_id);
+            CREATE INDEX IF NOT EXISTS idx_item_word ON exam_item(word_id);
+            COMMIT;
+            """
+        )
+    finally:
+        conn.execute("PRAGMA foreign_keys = ON")
+
+
+def _migrate_to_v6(conn) -> None:
+    """exam_item 의 qtype CHECK 제약에 'listening' 을 추가한다 (v6)."""
+    row = conn.execute(
+        "SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'exam_item'"
+    ).fetchone()
+    if not row or not row[0] or "'listening'" in row[0]:
+        return
+
+    conn.execute("PRAGMA foreign_keys = OFF")
+    try:
+        conn.executescript(
+            """
+            BEGIN;
+            CREATE TABLE exam_item_v6 (
+              id INTEGER PRIMARY KEY AUTOINCREMENT,
+              attempt_id INTEGER NOT NULL REFERENCES exam_attempt(id) ON DELETE CASCADE,
+              seq INTEGER NOT NULL,
+              word_id INTEGER REFERENCES words(id) ON DELETE SET NULL,
+              qtype TEXT NOT NULL CHECK (qtype IN ('short', 'choice', 'ox', 'listening')),
+              direction TEXT NOT NULL CHECK (direction IN ('en_ko', 'ko_en')),
+              prompt TEXT NOT NULL,
+              expected TEXT NOT NULL,
+              choices TEXT,
+              answer_given TEXT,
+              is_correct INTEGER CHECK (is_correct IN (0, 1)),
+              answered_at TEXT,
+              UNIQUE (attempt_id, seq)
+            );
+            INSERT INTO exam_item_v6
+              SELECT id, attempt_id, seq, word_id, qtype, direction, prompt, expected,
+                     choices, answer_given, is_correct, answered_at
+              FROM exam_item;
+            DROP TABLE exam_item;
+            ALTER TABLE exam_item_v6 RENAME TO exam_item;
             CREATE INDEX IF NOT EXISTS idx_item_attempt ON exam_item(attempt_id);
             CREATE INDEX IF NOT EXISTS idx_item_word ON exam_item(word_id);
             COMMIT;
@@ -262,6 +305,7 @@ def init_db(path=None):
         _migrate_to_v3(conn)
         _migrate_to_v4(conn)
         _migrate_to_v5(conn)
+        _migrate_to_v6(conn)
         conn.executescript(SCHEMA)
         conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
         conn.commit()

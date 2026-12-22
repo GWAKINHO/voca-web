@@ -8,7 +8,7 @@
 <div class="podium-grid">
   {% for r in ranking[:3] %}
   <a class="podium-card podium-{{ loop.index }}" href="{{ url_for('ranking.detail', target_user_id=r['id']) }}" style="text-decoration:none; color:inherit;">
-    <span style="font-size:1.5rem;">{{ '🥇' if loop.index == 1 else ('🥈' if loop.index == 2 else '🥉') }}</span>
+    <span class="medal-sparkle medal-{{ loop.index }}">{{ '🥇' if loop.index == 1 else ('🥈' if loop.index == 2 else '🥉') }}</span>
     <span class="avatar-circle">{{ r['username'][0]|upper }}</span>
     <strong style="font-size:1.05rem;">{{ r['username'] }}{% if current_user and current_user['id'] == r['id'] %} <span class="chip chip-success">나</span>{% endif %}</strong>
     <span class="chip chip-primary">{{ r['current_day'] }}일차 · 진도 {{ r['progress_percent'] }}%</span>

@@ -82,28 +82,61 @@ class LoginGateTest(unittest.TestCase):
         self.assertIn("자주 묻는 질문", user_html)
         self.assertNotIn("06 · FAQ 01", user_html)
 
-    def test_cellophane_controls_render_on_words_and_study(self):
+    def test_cellophane_controls_render_only_on_words(self):
         self.client.post(
             "/auth/register",
             data={"username": "cello_user", "password": "pw12345!", "password_confirm": "pw12345!"},
         )
         self.client.post("/words", data={"en": "resilient", "ko": "회복력 있는"})
 
-        for path in ("/words", "/study"):
-            html = self.client.get(path).get_data(as_text=True)
-            self.assertIn("data-cellophane-scope", html)
-            self.assertIn("cello-dock-tab", html)
-            for token in (
-                'data-cello-color="red"',
-                'data-cello-color="green"',
-                'data-cello-color="blue"',
-                'data-cello-size="l"',
-                "data-cello-target-toggle",
-                "data-cello-opacity-toggle",
-            ):
-                self.assertIn(token, html)
-            self.assertNotIn('data-cello-color="dark"', html)
-            self.assertNotIn("cello-dock-label", html)
+        words_html = self.client.get("/words").get_data(as_text=True)
+        self.assertIn("data-cellophane-scope", words_html)
+        self.assertIn("cello-dock-tab", words_html)
+        for token in (
+            'data-cello-color="red"',
+            'data-cello-color="green"',
+            'data-cello-color="blue"',
+            'data-cello-size="l"',
+            "data-cello-target-toggle",
+            "data-cello-opacity-toggle",
+        ):
+            self.assertIn(token, words_html)
+        self.assertNotIn('data-cello-color="dark"', words_html)
+        self.assertNotIn("cello-dock-label", words_html)
+
+        study_html = self.client.get("/study").get_data(as_text=True)
+        self.assertNotIn("data-cellophane-scope", study_html)
+
+    def test_listening_exam_and_ox_settings(self):
+        self.client.post(
+            "/auth/register",
+            data={"username": "listen_user", "password": "pw12345!", "password_confirm": "pw12345!"},
+        )
+        self.client.post("/words/seed-sample")
+        # 설정에서 OX + 듣기 기본값 저장 가능 확인
+        save_res = self.client.post(
+            "/settings",
+            data={
+                "daily_count": "10",
+                "review_ratio": "50",
+                "review_wrong_count": "3",
+                "exam_count": "5",
+                "exam_direction": "en_ko",
+                "exam_qtypes": ["ox", "listening"],
+            },
+            follow_redirects=True,
+        )
+        self.assertEqual(save_res.status_code, 200)
+        # 듣기 시험 출제 및 풀이 화면 확인
+        exam_res = self.client.post(
+            "/exam",
+            data={"count": "3", "direction": "en_ko", "qtype": ["listening"], "scope": "all"},
+            follow_redirects=True,
+        )
+        self.assertEqual(exam_res.status_code, 200)
+        html = exam_res.get_data(as_text=True)
+        self.assertIn("듣기 시험", html)
+        self.assertIn("listen-play-btn", html)
 
     def test_seed_sample_words_and_study_review_again_loop(self):
         self.client.post(

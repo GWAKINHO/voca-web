@@ -61,9 +61,9 @@
     <div class="dash-panel">
       <div class="stat-label" style="margin-bottom:8px;">자주 틀리는 단어 TOP 5 &amp; 집중 복습</div>
       {% if dashboard['top_wrong'] %}
-        <div class="choice-group" style="margin-bottom:12px;">
+        <div class="choice-group home-wrong-chips" style="margin-bottom:12px;">
           {% for w in dashboard['top_wrong'] %}
-            <span class="chip chip-error">{{ w['en'] }} · {{ w['ko'] }} ({{ w['wrong_count'] }}회)</span>
+            <span class="chip chip-error home-wrong-chip" title="{{ w['en'] }} · {{ w['ko'] }}"><strong>{{ w['en'] }}</strong> · <span class="wrong-ko-short">{{ w['ko'].split(',')[0] }}</span> ({{ w['wrong_count'] }}회)</span>
           {% endfor %}
         </div>
       {% else %}
@@ -88,22 +88,37 @@
         <a class="btn hero-btn-ghost" href="{{ url_for('auth.login_form') }}">로그인</a>
       </div>
     </div>
-    <div class="hero-art">
+    <div class="hero-art hero-photo-stage">
       <img class="showcase-photo" style="height:420px; max-height:420px; max-width:520px;" src="{{ url_for('static', filename='landing-lifestyle.jpg') }}" alt="카페에서 여유롭게 영단어를 학습하는 모습">
+      <div class="hero-float-card is-top-left">
+        <span class="hfc-ico">🔥</span>
+        <div><strong>연속 학습 루틴</strong><span>매일 5분 잔디 채우기</span></div>
+      </div>
+      <div class="hero-float-card is-bottom-right">
+        <span class="hfc-ico">🎯</span>
+        <div><strong>정답률 94%</strong><span>약점 단어 자동 복습</span></div>
+      </div>
     </div>
   </div>
 </section>
 
-<div class="marquee-wrap" aria-hidden="true">
+<div class="marquee-wrap" aria-label="실시간 공개 학습 랭킹">
   <div class="marquee-track">
-    {% for _ in range(2) %}
-      <span class="marquee-chip"><em>#001</em> abandon · 버리다</span>
-      <span class="marquee-chip"><em>#002</em> benevolent · 자애로운</span>
-      <span class="marquee-chip"><em>#003</em> concise · 간결한</span>
-      <span class="marquee-chip"><em>#004</em> diligent · 성실한</span>
-      <span class="marquee-chip"><em>#005</em> empathy · 공감</span>
-      <span class="marquee-chip"><em>#006</em> resilient · 회복력 있는</span>
-      <span class="marquee-chip"><em>#007</em> vibrant · 활기찬</span>
+    {% set medals = ['🥇', '🥈', '🥉'] %}
+    {% for _ in range(4) %}
+      {% if top_rankers %}
+        {% for r in top_rankers %}
+          <span class="marquee-chip marquee-rank-chip">
+            <span class="mr-medal">{{ medals[loop.index0] }}</span>
+            <strong>{{ loop.index }}위 {{ r['username'] }}</strong>
+            <em>{{ r['current_day'] }}일차 · 진도 {{ r['progress_percent'] }}% · 정답률 {{ r['avg_accuracy'] }}%</em>
+          </span>
+        {% endfor %}
+      {% else %}
+        <span class="marquee-chip marquee-rank-chip"><span class="mr-medal">🥇</span><strong>1위 도전하기</strong><em>공개 순위표 첫 주인공이 되어보세요</em></span>
+        <span class="marquee-chip marquee-rank-chip"><span class="mr-medal">🥈</span><strong>2위 도전하기</strong><em>매일 10단어로 12주 잔디 채우기</em></span>
+        <span class="marquee-chip marquee-rank-chip"><span class="mr-medal">🥉</span><strong>3위 도전하기</strong><em>가중치 시험으로 정답률 100% 도전</em></span>
+      {% endif %}
     {% endfor %}
   </div>
 </div>
@@ -122,7 +137,7 @@
       </div>
     </div>
     <div class="mockup-panel is-clickable" id="showcase-tts-card" style="text-align:center;" title="클릭하면 영단어 발음이 재생됩니다">
-      <span class="chip chip-primary" style="margin:0 auto;">오늘 암기 · 1일차</span>
+      <span class="chip chip-primary" style="margin:0 auto;">1일차</span>
       <p style="font-size:3.1rem; font-weight:800; margin:24px 0 8px; color:var(--md-on-surface);">resilient 🔊</p>
       <p style="font-size:1.5rem; font-weight:700; color:var(--md-primary); margin:0 0 18px;">회복력 있는, 탄력적인</p>
       <p id="showcase-tts-hint" style="font-size:.9rem; font-weight:700; color:var(--md-on-surface-variant); margin:0 0 20px;">👆 카드를 눌러 직접 발음을 들어보세요</p>

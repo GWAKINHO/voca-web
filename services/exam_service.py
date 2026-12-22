@@ -12,7 +12,7 @@ from config import KST
 MIN_QUESTIONS = 1
 MAX_QUESTIONS = 50
 DIRECTIONS = ("en_ko", "ko_en", "mixed")
-QTYPES = ("short", "choice", "ox")
+QTYPES = ("short", "choice", "ox", "listening")
 SCOPES = ("all", "today", "starred", "wrong", "unseen")
 STALE_DAYS = 7
 
@@ -112,6 +112,14 @@ def _build_item(word, all_words, direction, qtype, rng):
         prompt = f"{prompt} = {shown}"
         expected = "O" if is_true else "X"
         choices_json = json.dumps(["O", "X"], ensure_ascii=False)
+    elif actual_qtype == "listening":
+        actual_dir = "en_ko"
+        prompt, expected = word["en"], word["ko"]
+        ko_distractors = list({w["ko"] for w in all_words if w["id"] != word["id"] and w["ko"] != expected})
+        if len(ko_distractors) >= 3:
+            options = rng.sample(ko_distractors, 3) + [expected]
+            rng.shuffle(options)
+            choices_json = json.dumps(options, ensure_ascii=False)
 
     return actual_qtype, actual_dir, prompt, expected, choices_json
 

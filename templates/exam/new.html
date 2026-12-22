@@ -25,7 +25,7 @@
         <h2>1. 문제 수</h2>
         {% set init_cnt = settings['exam_count'] if word_count >= settings['exam_count'] else word_count %}
         <input id="exam-count" type="hidden" name="count" value="{{ init_cnt }}">
-        <div class="preset-row" id="count-preset-row">
+        <div class="preset-row exam-count-grid" id="count-preset-row">
           {% for n in (5, 10, 15, 20, 30, 50) %}
             <button type="button" class="preset-btn {{ 'is-active' if init_cnt == n }}" data-cnt="{{ n }}">{{ n }}문제</button>
           {% endfor %}
@@ -59,33 +59,37 @@
       <div class="exam-setup-block">
         <h2>3. 출제 방향</h2>
         <div class="visual-tile-grid">
-          <label class="visual-tile">
+          <label class="visual-tile" title="영 → 한">
             <input type="radio" name="direction" value="en_ko" {{ 'checked' if settings['exam_direction'] == 'en_ko' }}>
-            <span class="vt-ico">🇺🇸→🇰🇷</span><span class="vt-lbl">영 → 한</span>
+            <span class="vt-ico vt-ico-lg">🇺🇸➜🇰🇷</span>
           </label>
-          <label class="visual-tile">
+          <label class="visual-tile" title="한 → 영">
             <input type="radio" name="direction" value="ko_en" {{ 'checked' if settings['exam_direction'] == 'ko_en' }}>
-            <span class="vt-ico">🇰🇷→🇺🇸</span><span class="vt-lbl">한 → 영</span>
+            <span class="vt-ico vt-ico-lg">🇰🇷➜🇺🇸</span>
           </label>
-          <label class="visual-tile">
+          <label class="visual-tile" title="랜덤 섞기">
             <input type="radio" name="direction" value="mixed" {{ 'checked' if settings['exam_direction'] == 'mixed' }}>
-            <span class="vt-ico">🔀</span><span class="vt-lbl">랜덤 섞기</span>
+            <span class="vt-ico vt-ico-lg">🔀</span>
           </label>
         </div>
 
         <h2 style="margin-top:20px;">4. 출제 형식</h2>
         <div class="visual-tile-grid">
-          <label class="visual-tile">
+          <label class="visual-tile" title="4지선다">
             <input type="checkbox" name="qtype" value="choice" {{ 'checked' if 'choice' in settings['exam_qtypes_list'] }}>
-            <span class="vt-ico">🔘</span><span class="vt-lbl">4지선다</span>
+            <span class="vt-ico">🔢</span><span class="vt-lbl">4지선다</span>
           </label>
-          <label class="visual-tile">
+          <label class="visual-tile" title="단답형">
             <input type="checkbox" name="qtype" value="short" {{ 'checked' if 'short' in settings['exam_qtypes_list'] }}>
-            <span class="vt-ico">✍</span><span class="vt-lbl">단답형</span>
+            <span class="vt-ico">⌨️</span><span class="vt-lbl">단답형</span>
           </label>
-          <label class="visual-tile">
-            <input type="checkbox" name="qtype" value="ox">
-            <span class="vt-ico">⭕</span><span class="vt-lbl">OX 퀴즈</span>
+          <label class="visual-tile" title="OX 퀴즈">
+            <input type="checkbox" name="qtype" value="ox" {{ 'checked' if 'ox' in settings['exam_qtypes_list'] }}>
+            <span class="vt-ico">⭕❌</span><span class="vt-lbl">OX 퀴즈</span>
+          </label>
+          <label class="visual-tile" title="듣기 시험 (발음 듣고 맞히기)">
+            <input type="checkbox" name="qtype" value="listening" {{ 'checked' if 'listening' in settings['exam_qtypes_list'] }}>
+            <span class="vt-ico">🎧</span><span class="vt-lbl">듣기 시험</span>
           </label>
         </div>
       </div>

@@ -55,13 +55,22 @@ def create_app() -> Flask:
     @app.get("/")
     def index():
         # 첫 화면. 링크·주소는 "/" 기준 상대 경로로 쓴다 (VOCA-SUB-033)
+        from services import ranking_service
+
         user = current_user()
+        conn = get_db()
         dashboard = (
-            stats_service.get_dashboard_summary(get_db(), user_id=user["id"])
+            stats_service.get_dashboard_summary(conn, user_id=user["id"])
             if user
             else None
         )
-        return render_template("index.html", home_links=HOME_LINKS, dashboard=dashboard)
+        top_rankers = ranking_service.list_public_ranking(conn)[:3]
+        return render_template(
+            "index.html",
+            home_links=HOME_LINKS,
+            dashboard=dashboard,
+            top_rankers=top_rankers,
+        )
 
     @app.get("/home-qr/<key>")
     def home_qr(key):

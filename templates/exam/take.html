@@ -30,11 +30,22 @@
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
           <span class="chip chip-primary">Q{{ item['seq'] }}</span>
           <span class="chip">
-            {{ '영→한' if item['direction'] == 'en_ko' else '한→영' }} ·
-            {% if item['qtype'] == 'choice' %}4지선다{% elif item['qtype'] == 'ox' %}OX 퀴즈{% else %}단답형{% endif %}
+            {% if item['qtype'] == 'listening' %}
+              🎧 듣기 시험
+            {% else %}
+              {{ '영→한' if item['direction'] == 'en_ko' else '한→영' }} ·
+              {% if item['qtype'] == 'choice' %}4지선다{% elif item['qtype'] == 'ox' %}OX 퀴즈{% else %}단답형{% endif %}
+            {% endif %}
           </span>
         </div>
-        <p style="font-size:1.25rem; font-weight:700; margin:4px 0 12px;">{{ item['prompt'] }}</p>
+        {% if item['qtype'] == 'listening' %}
+          <div style="display:flex; align-items:center; gap:12px; margin:6px 0 14px; flex-wrap:wrap;">
+            <button type="button" class="btn listen-play-btn" data-word="{{ item['prompt'] }}">🎧 🔊 발음 듣기</button>
+            <span style="font-size:.88rem; color:var(--md-on-surface-variant);">발음을 듣고 알맞은 뜻을 고르세요.</span>
+          </div>
+        {% else %}
+          <p style="font-size:1.25rem; font-weight:700; margin:4px 0 12px;">{{ item['prompt'] }}</p>
+        {% endif %}
 
         {% if item['qtype'] == 'ox' %}
           <div class="ox-grid">
@@ -46,7 +57,7 @@
             {% endfor %}
           </div>
           <p class="exam-choice-fb" style="margin:8px 0 0; font-size:.86rem; font-weight:600; display:none;"></p>
-        {% elif item['qtype'] == 'choice' %}
+        {% elif item['qtype'] == 'choice' or (item['qtype'] == 'listening' and item['choices_list']) %}
           <div class="choice-grid-2">
             {% for opt in item['choices_list'] %}
               <label class="choice-pill">
@@ -91,6 +102,12 @@ document.addEventListener('DOMContentLoaded', function () {
     if (progText) progText.textContent = answered + ' / ' + total + ' 문항';
     if (progFill) progFill.style.width = (total ? Math.round(answered * 100 / total) : 0) + '%';
   }
+
+  document.querySelectorAll('.listen-play-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      if (ui) ui.speak(btn.dataset.word || '', 'en-US');
+    });
+  });
 
   document.querySelectorAll('.exam-short-input').forEach(function (inp) {
     inp.addEventListener('input', updateProgress);

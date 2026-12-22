@@ -9,7 +9,7 @@
 
 <div class="words-tools-row">
   <details class="words-tool-drawer">
-    <summary class="btn btn-tonal btn-sm">➕ 단어 등록</summary>
+    <summary class="btn btn-tonal icon-action-btn" title="단어 등록" aria-label="단어 등록">±</summary>
     <div class="card words-drawer-body">
       <form class="form-row" method="post" action="{{ url_for('words.create_word') }}">
         <div class="field">
@@ -26,7 +26,7 @@
   </details>
 
   <details class="words-tool-drawer" {% if import_result %}open{% endif %}>
-    <summary class="btn btn-tonal btn-sm">📂 CSV 가져오기</summary>
+    <summary class="btn btn-tonal icon-action-btn" title="CSV 가져오기" aria-label="CSV 가져오기">📥</summary>
     <div class="card words-drawer-body">
       <p class="subtitle" style="margin:0 0 12px;"><code>영단어,뜻</code> 형식의 UTF-8 CSV 파일을 선택하세요. 중복 영단어는 처음 한 개만 등록됩니다.</p>
       <form class="form-row" method="post" action="{{ url_for('words.import_csv') }}" enctype="multipart/form-data">
@@ -99,22 +99,22 @@
       <div class="table-wrap">
         <table class="words-table">
           <thead>
-            <tr><th class="col-center col-seq">순번</th><th class="col-center col-star">별표</th><th class="cello-th-en">영단어</th><th class="cello-th-ko">뜻</th><th class="col-center col-tts">발음</th><th>관리</th></tr>
+            <tr><th class="col-center col-seq hide-sm">순번</th><th class="col-center col-star">별표</th><th class="col-center cello-th-en">영단어</th><th class="cello-th-ko">뜻</th><th class="col-center col-tts">발음</th><th class="col-center hide-sm">관리</th></tr>
           </thead>
           <tbody>
             {% for row in rows %}
             <tr>
-              <td class="col-center col-seq nowrap">{{ (page - 1) * per_page + loop.index }}</td>
+              <td class="col-center col-seq nowrap hide-sm">{{ (page - 1) * per_page + loop.index }}</td>
               <td class="col-center col-star">
                 <form method="post" action="{{ url_for('words.toggle_star', word_id=row['id']) }}" class="star-form">
-                  <button type="submit" class="btn-outlined btn-sm star-btn {{ 'is-starred' if row['id'] in starred_ids }}" title="별표 토글" aria-label="별표 토글">⭐</button>
+                  <button type="submit" class="btn-outlined btn-sm star-btn {{ 'is-starred' if row['id'] in starred_ids }}" title="별표 토글" aria-label="별표 토글"><span class="star-glyph">⭐</span></button>
                 </form>
               </td>
-              <td class="cello-en"><strong>{{ row['en'] }}</strong></td>
+              <td class="col-center cello-en"><strong>{{ row['en'] }}</strong></td>
               <td class="cello-ko">{{ row['ko'] }}</td>
               <td class="col-center col-tts nowrap"><button type="button" class="btn-outlined btn-sm word-tts-btn icon-cell-btn" data-word="{{ row['en'] }}" title="발음 듣기" aria-label="발음 듣기">🔊</button></td>
-              <td>
-                <div class="inline-actions">
+              <td class="col-center hide-sm">
+                <div class="inline-actions inline-actions-center">
                   <details>
                     <summary class="icon-summary-btn" title="수정" aria-label="수정">✏️</summary>
                     <form class="form-row" method="post" action="{{ url_for('words.edit_word', word_id=row['id']) }}" style="margin-top:8px;">

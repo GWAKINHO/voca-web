@@ -1,14 +1,29 @@
 {% extends "base.html" %}
 {% block title %}학습 진척 통계 · SmartVoca{% endblock %}
 {% block content %}
-<h1>학습 진척 통계
-  {% if current_user %}
-    <span class="chip chip-primary" style="vertical-align:middle;">{{ current_user['username'] }}</span>
-  {% else %}
-    <span class="chip" style="vertical-align:middle;">게스트 모드</span>
+<div class="stats-title-bar">
+  <div>
+    <h1>학습 진척 통계
+      {% if current_user %}
+        <span class="chip chip-primary" style="vertical-align:middle;">{{ current_user['username'] }}</span>
+      {% else %}
+        <span class="chip" style="vertical-align:middle;">게스트 모드</span>
+      {% endif %}
+    </h1>
+    <p class="subtitle" style="margin-bottom:0;">암기 진행률, 시험 성적 추이, 자주 틀리는 단어를 한눈에 확인하세요.</p>
+  </div>
+  {% if top_rankers %}
+  <div class="stats-rankers-bar" aria-label="상위 랭커">
+    {% set medals = ['🥇', '🥈', '🥉'] %}
+    {% for r in top_rankers %}
+      <a class="stats-ranker-pill" href="{{ url_for('ranking.detail', target_user_id=r['id']) }}">
+        <span class="sr-medal">{{ medals[loop.index0] }}</span>
+        <strong class="sr-name">{{ r['username'] }}</strong>
+      </a>
+    {% endfor %}
+  </div>
   {% endif %}
-</h1>
-<p class="subtitle">암기 진행률, 시험 성적 추이, 자주 틀리는 단어를 한눈에 확인하세요.</p>
+</div>
 
 <section class="card">
   <h2>진도 현황</h2>
@@ -100,19 +115,19 @@
       </div>
     </div>
     <div class="table-wrap">
-      <table>
+      <table class="stats-compact-table">
         <thead>
-          <tr><th>회차</th><th>날짜</th><th>방향</th><th>점수</th><th>정답률</th><th>보기</th></tr>
+          <tr><th class="col-center">회차</th><th>날짜</th><th class="col-center hide-sm">방향</th><th class="col-center">점수</th><th class="col-center">정답률</th><th class="col-center">보기</th></tr>
         </thead>
         <tbody>
           {% for a in attempts %}
           <tr>
-            <td><span class="chip">#{{ a['id'] }}</span></td>
-            <td>{{ a['date'] }}</td>
-            <td>{{ '영→한' if a['direction'] == 'en_ko' else ('한→영' if a['direction'] == 'ko_en' else '섞기') }}</td>
-            <td>{{ a['correct'] }} / {{ a['total'] }}</td>
-            <td><strong>{{ a['percent'] }}%</strong></td>
-            <td><a class="btn btn-tonal btn-sm" href="{{ url_for('exam.result', attempt_id=a['id']) }}">결과</a></td>
+            <td class="col-center nowrap"><strong>{{ a['id'] }}</strong></td>
+            <td class="nowrap">{{ a['date'][5:] if a['date']|length >= 10 else a['date'] }}</td>
+            <td class="col-center hide-sm nowrap">{{ '영→한' if a['direction'] == 'en_ko' else ('한→영' if a['direction'] == 'ko_en' else '섞기') }}</td>
+            <td class="col-center nowrap">{{ a['correct'] }} / {{ a['total'] }}</td>
+            <td class="col-center nowrap"><strong>{{ a['percent'] }}%</strong></td>
+            <td class="col-center nowrap"><a class="btn btn-tonal btn-sm" href="{{ url_for('exam.result', attempt_id=a['id']) }}">결과</a></td>
           </tr>
           {% endfor %}
         </tbody>
@@ -127,18 +142,18 @@
   <h2>자주 틀리는 단어 (상위 10개)</h2>
   {% if top_wrong %}
     <div class="table-wrap">
-      <table>
+      <table class="stats-compact-table">
         <thead>
-          <tr><th>순위</th><th>영단어</th><th>뜻</th><th>오답 / 응시</th><th>오답률</th></tr>
+          <tr><th class="col-center">순위</th><th>영단어</th><th>뜻</th><th class="col-center">오답</th><th class="col-center">오답률</th></tr>
         </thead>
         <tbody>
           {% for w in top_wrong %}
           <tr>
-            <td class="nowrap"><span class="chip chip-error">{{ loop.index }}</span></td>
+            <td class="col-center nowrap"><span class="chip chip-error">{{ loop.index }}</span></td>
             <td class="nowrap"><strong>{{ w['en'] }}</strong></td>
-            <td>{{ w['ko'] }}</td>
-            <td class="err nowrap">{{ w['wrong_count'] }} / {{ w['total_count'] }}</td>
-            <td class="nowrap"><strong>{{ w['wrong_rate'] }}%</strong></td>
+            <td class="stats-ko-cell">{{ w['ko'] }}</td>
+            <td class="col-center err nowrap">{{ w['wrong_count'] }}/{{ w['total_count'] }}</td>
+            <td class="col-center nowrap"><strong>{{ w['wrong_rate'] }}%</strong></td>
           </tr>
           {% endfor %}
         </tbody>

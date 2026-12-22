@@ -7,7 +7,7 @@ from config import DAILY_COUNT, REVIEW_WRONG_COUNT, now_iso
 
 DEFAULT_USER_ID = 0
 DIRECTIONS = ("en_ko", "ko_en", "mixed")
-QTYPES = ("short", "choice")
+QTYPES = ("short", "choice", "ox", "listening")
 
 DEFAULTS = {
     "daily_count": DAILY_COUNT,
