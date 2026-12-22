@@ -197,6 +197,24 @@
       sheet.style.width = Math.max(90, width) + "px";
     }
 
+    function syncDockToScroll() {
+      if (!dock) return;
+      var winH = window.innerHeight || 800;
+      var docH = document.documentElement.scrollHeight || winH;
+      var dockH = dock.offsetHeight || 150;
+      var minTop = 84;
+      var maxTop = Math.max(minTop, winH - dockH - 24);
+      var maxScroll = docH - winH;
+      var nextTop;
+      if (maxScroll <= 0) {
+        nextTop = Math.round((minTop + maxTop) / 2);
+      } else {
+        var ratio = Math.max(0, Math.min(1, window.scrollY / maxScroll));
+        nextTop = Math.round(minTop + ratio * (maxTop - minTop));
+      }
+      dock.style.top = nextTop + "px";
+    }
+
     function syncSheetMask() {
       scope.querySelectorAll(".is-under-sheet").forEach(function (el) {
         el.classList.remove("is-under-sheet");
@@ -260,6 +278,7 @@
         }
       }
       syncSheetMask();
+      syncDockToScroll();
     }
 
     if (dockTab) {
@@ -350,7 +369,16 @@
     function onLayoutChange() {
       alignSheetToColumn();
       syncSheetMask();
+      syncDockToScroll();
     }
+    var scrollRaf = 0;
+    window.addEventListener("scroll", function () {
+      if (scrollRaf) return;
+      scrollRaf = window.requestAnimationFrame(function () {
+        scrollRaf = 0;
+        syncDockToScroll();
+      });
+    }, { passive: true });
     window.addEventListener("resize", onLayoutChange);
     var tableWrap = stage.querySelector(".table-wrap");
     if (tableWrap) tableWrap.addEventListener("scroll", onLayoutChange);
