@@ -13,7 +13,7 @@ MIN_QUESTIONS = 1
 MAX_QUESTIONS = 50
 DIRECTIONS = ("en_ko", "ko_en", "mixed")
 QTYPES = ("short", "choice", "ox")
-SCOPES = ("all", "starred", "wrong")
+SCOPES = ("all", "today", "starred", "wrong", "unseen")
 STALE_DAYS = 7
 
 
@@ -134,7 +134,23 @@ def create_attempt(
     if not all_words:
         raise ExamError("등록된 단어가 없습니다. 먼저 단어를 등록하세요.")
 
-    if scope == "starred":
+    if scope == "today":
+        latest_day = conn.execute(
+            "SELECT MAX(day_no) FROM study_day WHERE user_id = ?", (user_id,)
+        ).fetchone()[0]
+        if not latest_day:
+            raise ExamError("오늘 암기에 배정된 단어가 없습니다. 먼저 오늘 암기를 열어주세요.")
+        today_ids = {
+            r[0]
+            for r in conn.execute(
+                "SELECT word_id FROM plan WHERE user_id = ? AND day_no = ?",
+                (user_id, latest_day),
+            ).fetchall()
+        }
+        pool_words = [w for w in all_words if w["id"] in today_ids]
+        if not pool_words:
+            raise ExamError("오늘 암기 범위의 단어가 없습니다.")
+    elif scope == "starred":
         star_ids = {
             r[0]
             for r in conn.execute(
@@ -157,6 +173,19 @@ def create_attempt(
         pool_words = [w for w in all_words if w["id"] in wrong_ids]
         if not pool_words:
             raise ExamError("틀린 기록이 있는 단어가 아직 없습니다.")
+    elif scope == "unseen":
+        seen_ids = {
+            r[0]
+            for r in conn.execute(
+                "SELECT DISTINCT ei.word_id FROM exam_item ei "
+                "JOIN exam_attempt ea ON ea.id = ei.attempt_id "
+                "WHERE ea.user_id = ? AND ei.word_id IS NOT NULL AND ei.is_correct IS NOT NULL",
+                (user_id,),
+            ).fetchall()
+        }
+        pool_words = [w for w in all_words if w["id"] not in seen_ids]
+        if not pool_words:
+            raise ExamError("아직 시험 본 적 없는 단어가 없습니다. 모든 단어를 1회 이상 풀었습니다!")
     else:
         pool_words = all_words
 

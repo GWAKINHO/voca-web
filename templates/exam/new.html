@@ -1,8 +1,15 @@
 {% extends "base.html" %}
 {% block title %}시험 설정 · SmartVoca{% endblock %}
 {% block content %}
-<h1>단어 시험</h1>
-<p class="subtitle">가중치 출제 규칙에 따라 학습이 필요한 단어를 우선 출제합니다.</p>
+<div class="dash-header" style="margin-bottom:6px;">
+  <div>
+    <h1>단어 시험</h1>
+    <p class="subtitle" style="margin-bottom:16px;">출제 분량·범위·유형을 고르고 바로 시작하세요.</p>
+  </div>
+  {% if word_count > 0 %}
+    <span class="chip chip-primary">전체 단어 {{ word_count }}개</span>
+  {% endif %}
+</div>
 
 {% if err %}<div class="banner err-banner">{{ err }}</div>{% endif %}
 
@@ -13,44 +20,95 @@
   </div>
 {% else %}
   <form class="card" method="post" action="{{ url_for('exam.create') }}">
-    <div style="margin-bottom:18px;">
-      <span class="chip chip-primary">등록된 단어 {{ word_count }}개</span>
-    </div>
+    <div class="exam-setup-grid">
+      <div class="exam-setup-block">
+        <h2>1. 문제 수</h2>
+        {% set init_cnt = settings['exam_count'] if word_count >= settings['exam_count'] else word_count %}
+        <input id="exam-count" type="hidden" name="count" value="{{ init_cnt }}">
+        <div class="preset-row" id="count-preset-row">
+          {% for n in (5, 10, 15, 20, 30, 50) %}
+            <button type="button" class="preset-btn {{ 'is-active' if init_cnt == n }}" data-cnt="{{ n }}">{{ n }}문제</button>
+          {% endfor %}
+        </div>
 
-    <div class="field" style="max-width:220px; margin-bottom:20px;">
-      <label for="exam-count">문제 수 (1~50)</label>
-      <input id="exam-count" type="number" name="count" min="1" max="50" value="{{ settings['exam_count'] if word_count >= settings['exam_count'] else word_count }}" required>
-    </div>
+        <h2 style="margin-top:20px;">2. 출제 범위</h2>
+        <div class="visual-tile-grid">
+          <label class="visual-tile">
+            <input type="radio" name="scope" value="all" checked>
+            <span class="vt-ico">📚</span><span class="vt-lbl">전체 단어</span>
+          </label>
+          <label class="visual-tile">
+            <input type="radio" name="scope" value="today">
+            <span class="vt-ico">📅</span><span class="vt-lbl">오늘 암기</span>
+          </label>
+          <label class="visual-tile">
+            <input type="radio" name="scope" value="starred">
+            <span class="vt-ico">⭐</span><span class="vt-lbl">별표 단어</span>
+          </label>
+          <label class="visual-tile">
+            <input type="radio" name="scope" value="wrong">
+            <span class="vt-ico">🎯</span><span class="vt-lbl">오답 집중</span>
+          </label>
+          <label class="visual-tile">
+            <input type="radio" name="scope" value="unseen">
+            <span class="vt-ico">🆕</span><span class="vt-lbl">미출제</span>
+          </label>
+        </div>
+      </div>
 
-    <div style="margin-bottom:20px;">
-      <h2>출제 방향</h2>
-      <div class="choice-group">
-        <label class="choice-pill"><input type="radio" name="direction" value="en_ko" {{ 'checked' if settings['exam_direction'] == 'en_ko' }}> 영→한</label>
-        <label class="choice-pill"><input type="radio" name="direction" value="ko_en" {{ 'checked' if settings['exam_direction'] == 'ko_en' }}> 한→영</label>
-        <label class="choice-pill"><input type="radio" name="direction" value="mixed" {{ 'checked' if settings['exam_direction'] == 'mixed' }}> 섞기</label>
+      <div class="exam-setup-block">
+        <h2>3. 출제 방향</h2>
+        <div class="visual-tile-grid">
+          <label class="visual-tile">
+            <input type="radio" name="direction" value="en_ko" {{ 'checked' if settings['exam_direction'] == 'en_ko' }}>
+            <span class="vt-ico">🇺🇸→🇰🇷</span><span class="vt-lbl">영 → 한</span>
+          </label>
+          <label class="visual-tile">
+            <input type="radio" name="direction" value="ko_en" {{ 'checked' if settings['exam_direction'] == 'ko_en' }}>
+            <span class="vt-ico">🇰🇷→🇺🇸</span><span class="vt-lbl">한 → 영</span>
+          </label>
+          <label class="visual-tile">
+            <input type="radio" name="direction" value="mixed" {{ 'checked' if settings['exam_direction'] == 'mixed' }}>
+            <span class="vt-ico">🔀</span><span class="vt-lbl">랜덤 섞기</span>
+          </label>
+        </div>
+
+        <h2 style="margin-top:20px;">4. 출제 형식</h2>
+        <div class="visual-tile-grid">
+          <label class="visual-tile">
+            <input type="checkbox" name="qtype" value="choice" {{ 'checked' if 'choice' in settings['exam_qtypes_list'] }}>
+            <span class="vt-ico">🔘</span><span class="vt-lbl">4지선다</span>
+          </label>
+          <label class="visual-tile">
+            <input type="checkbox" name="qtype" value="short" {{ 'checked' if 'short' in settings['exam_qtypes_list'] }}>
+            <span class="vt-ico">✍</span><span class="vt-lbl">단답형</span>
+          </label>
+          <label class="visual-tile">
+            <input type="checkbox" name="qtype" value="ox">
+            <span class="vt-ico">⭕</span><span class="vt-lbl">OX 퀴즈</span>
+          </label>
+        </div>
       </div>
     </div>
 
-    <div style="margin-bottom:20px;">
-      <h2>출제 형식</h2>
-      <div class="choice-group">
-        <label class="choice-pill"><input type="checkbox" name="qtype" value="short" {{ 'checked' if 'short' in settings['exam_qtypes_list'] }}> 단답형</label>
-        <label class="choice-pill"><input type="checkbox" name="qtype" value="choice" {{ 'checked' if 'choice' in settings['exam_qtypes_list'] }}> 4지선다</label>
-        <label class="choice-pill"><input type="checkbox" name="qtype" value="ox"> OX 퀴즈</label>
-      </div>
-      <p class="subtitle" style="margin:10px 0 0; font-size:.86rem;">보기가 4개 미만이면 해당 문항은 단답형으로 자동 출제됩니다. 기본값은 <a href="{{ url_for('settings.index') }}">설정</a>에서 바꿀 수 있습니다.</p>
+    <div class="exam-start-bar">
+      <a class="btn btn-outlined btn-sm" href="{{ url_for('settings.index') }}">기본값 변경</a>
+      <button type="submit" style="min-width:170px;">시험 시작 →</button>
     </div>
-
-    <div style="margin-bottom:24px;">
-      <h2>출제 범위</h2>
-      <div class="choice-group">
-        <label class="choice-pill"><input type="radio" name="scope" value="all" checked> 전체 단어</label>
-        <label class="choice-pill"><input type="radio" name="scope" value="starred"> 별표(★) 단어만</label>
-        <label class="choice-pill"><input type="radio" name="scope" value="wrong"> 틀렸던 단어만</label>
-      </div>
-    </div>
-
-    <button type="submit">시험 시작</button>
   </form>
+
+  <script>
+  document.addEventListener('DOMContentLoaded', function () {
+    var inp = document.getElementById('exam-count');
+    var btns = document.querySelectorAll('#count-preset-row .preset-btn');
+    btns.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        if (inp) inp.value = btn.dataset.cnt;
+        btns.forEach(function (b) { b.classList.remove('is-active'); });
+        btn.classList.add('is-active');
+      });
+    });
+  });
+  </script>
 {% endif %}
 {% endblock %}

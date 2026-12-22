@@ -5,7 +5,7 @@
 
 from flask import Flask, Response, abort, render_template, session
 
-from config import DB_PATH, MAX_CONTENT_LENGTH, SECRET_KEY
+from config import ADMIN_PASSWORD, ADMIN_USERNAME, DB_PATH, MAX_CONTENT_LENGTH, SECRET_KEY
 from db import close_request_db, get_db, init_db
 from routes.admin import bp as admin_bp
 from routes.auth import bp as auth_bp
@@ -16,7 +16,7 @@ from routes.settings import bp as settings_bp
 from routes.stats import bp as stats_bp
 from routes.study import bp as study_bp
 from routes.words import bp as words_bp
-from services import qr_service, stats_service
+from services import auth_service, qr_service, stats_service
 
 # 첫 화면 아래 외부 링크와 QR 코드. key 는 /home-qr/<key> 주소에 쓰인다 (허용된 키만 QR 을 만든다)
 HOME_LINKS = [
@@ -32,6 +32,11 @@ def create_app() -> Flask:
 
     # 처음 실행하면 테이블을 자동으로 만든다 (VOCA-NFR-003)
     init_db(DB_PATH)
+    conn = get_db(DB_PATH)
+    try:
+        auth_service.ensure_admin_account(conn, ADMIN_USERNAME, ADMIN_PASSWORD)
+    finally:
+        conn.close()
     app.teardown_appcontext(close_request_db)
 
     app.register_blueprint(auth_bp, url_prefix="/auth")
@@ -45,10 +50,7 @@ def create_app() -> Flask:
 
     @app.context_processor
     def inject_user():
-        return {
-            "current_user": current_user(),
-            "is_admin_mode": bool(session.get("admin_mode")),
-        }
+        return {"current_user": current_user()}
 
     @app.get("/")
     def index():

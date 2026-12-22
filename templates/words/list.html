@@ -45,12 +45,19 @@
 
 <section class="card">
   <h2>검색 및 목록</h2>
+  <div class="preset-row" style="margin-bottom:14px;">
+    <a class="preset-btn {{ 'is-active' if filter_by == 'all' }}" href="{{ url_for('words.list_words', q=q, filter='all') }}" style="display:inline-flex; align-items:center; text-decoration:none;">📚 전체</a>
+    <a class="preset-btn {{ 'is-active' if filter_by == 'starred' }}" href="{{ url_for('words.list_words', q=q, filter='starred') }}" style="display:inline-flex; align-items:center; text-decoration:none;">⭐ 별표</a>
+    <a class="preset-btn {{ 'is-active' if filter_by == 'wrong' }}" href="{{ url_for('words.list_words', q=q, filter='wrong') }}" style="display:inline-flex; align-items:center; text-decoration:none;">🎯 오답</a>
+    <a class="preset-btn {{ 'is-active' if filter_by == 'unstudied' }}" href="{{ url_for('words.list_words', q=q, filter='unstudied') }}" style="display:inline-flex; align-items:center; text-decoration:none;">🆕 미암기</a>
+  </div>
   <form class="form-row" method="get" action="{{ url_for('words.list_words') }}" style="margin-bottom:16px;">
+    <input type="hidden" name="filter" value="{{ filter_by }}">
     <div class="field">
       <input name="q" value="{{ q }}" placeholder="영단어 또는 뜻으로 검색">
     </div>
     <button type="submit">검색</button>
-    {% if q %}
+    {% if q or filter_by != 'all' %}
       <a class="btn btn-outlined" href="{{ url_for('words.list_words') }}">초기화</a>
     {% endif %}
     <a class="btn btn-tonal" href="{{ url_for('words.export_csv') }}">CSV 내보내기</a>
@@ -59,11 +66,12 @@
   <div class="table-wrap">
     <table>
       <thead>
-        <tr><th>별표</th><th>영단어</th><th>뜻</th><th>관리</th></tr>
+        <tr><th>순번</th><th>별표</th><th>영단어</th><th>뜻</th><th>발음</th><th>관리</th></tr>
       </thead>
       <tbody>
         {% for row in rows %}
         <tr>
+          <td class="nowrap"><span class="chip">#{{ '%03d'|format((page - 1) * per_page + loop.index) }}</span></td>
           <td>
             <form method="post" action="{{ url_for('words.toggle_star', word_id=row['id']) }}" style="margin:0;">
               <button type="submit" class="btn-outlined btn-sm" title="별표 토글" aria-label="별표 토글">{{ '★' if row['id'] in starred_ids else '☆' }}</button>
@@ -71,6 +79,7 @@
           </td>
           <td><strong>{{ row['en'] }}</strong></td>
           <td>{{ row['ko'] }}</td>
+          <td class="nowrap"><button type="button" class="btn-outlined btn-sm word-tts-btn" data-word="{{ row['en'] }}" title="발음 듣기">🔊</button></td>
           <td>
             <div class="inline-actions">
               <details>
@@ -92,7 +101,7 @@
           </td>
         </tr>
         {% else %}
-        <tr><td colspan="4" style="text-align:center; padding:24px; color:var(--md-on-surface-variant);">등록된 단어가 없습니다.</td></tr>
+        <tr><td colspan="6" style="text-align:center; padding:24px; color:var(--md-on-surface-variant);">조건에 맞는 단어가 없습니다.</td></tr>
         {% endfor %}
       </tbody>
     </table>
@@ -100,11 +109,11 @@
 
   <nav class="pager">
     {% if page > 1 %}
-      <a class="btn btn-outlined btn-sm" href="{{ url_for('words.list_words', q=q, page=page - 1) }}">이전</a>
+      <a class="btn btn-outlined btn-sm" href="{{ url_for('words.list_words', q=q, filter=filter_by, page=page - 1) }}">이전</a>
     {% endif %}
     <span class="chip">{{ page }} / {{ pages }}</span>
     {% if page < pages %}
-      <a class="btn btn-outlined btn-sm" href="{{ url_for('words.list_words', q=q, page=page + 1) }}">다음</a>
+      <a class="btn btn-outlined btn-sm" href="{{ url_for('words.list_words', q=q, filter=filter_by, page=page + 1) }}">다음</a>
     {% endif %}
   </nav>
 </section>
@@ -122,4 +131,13 @@
     </form>
   </details>
 </section>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  document.querySelectorAll('.word-tts-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      if (window.SmartVocaUI) window.SmartVocaUI.speak(btn.dataset.word || '', 'en-US');
+    });
+  });
+});
+</script>
 {% endblock %}

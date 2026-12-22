@@ -196,6 +196,31 @@ class ExamServiceTest(unittest.TestCase):
         res = es.grade(self.conn, aid, {it["id"]: it["expected"] for it in items}, now=self.now)
         self.assertEqual(res["correct"], 2)
 
+    def test_today_and_unseen_scopes(self):
+        from services import study_service as ss
+
+        ids = _add_words(
+            self.conn,
+            [("apple", "사과"), ("banana", "바나나"), ("grape", "포도"), ("pear", "배")],
+        )
+        # 1일차 배정 후 일부만 출제
+        ss.assign_today(self.conn, "2026-11-25", user_id=0)
+        aid_today = es.create_attempt(
+            self.conn, 2, "en_ko", ["short"], now=self.now, rng=random.Random(1), scope="today"
+        )
+        today_items = es.get_items(self.conn, aid_today)
+        self.assertEqual(len(today_items), 2)
+        es.grade(self.conn, aid_today, {it["id"]: it["expected"] for it in today_items}, now=self.now)
+
+        # unseen 범위는 방금 푼 2개 단어를 제외하고 나머지 2개만 출제해야 함
+        seen_word_ids = {it["word_id"] for it in today_items}
+        aid_unseen = es.create_attempt(
+            self.conn, 4, "en_ko", ["short"], now=self.now, rng=random.Random(2), scope="unseen"
+        )
+        unseen_items = es.get_items(self.conn, aid_unseen)
+        self.assertEqual(len(unseen_items), 2)
+        self.assertTrue(all(it["word_id"] not in seen_word_ids for it in unseen_items))
+
 
 if __name__ == "__main__":
     unittest.main()

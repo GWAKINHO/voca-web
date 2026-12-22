@@ -16,6 +16,12 @@ from services.settings_service import SettingsError
 bp = Blueprint("settings", __name__)
 
 
+@bp.before_request
+def _require_login():
+    if current_user() is None:
+        return redirect(url_for("auth.login_form", msg="로그인이 필요합니다."))
+
+
 def _parse_int(name: str, label: str) -> int:
     raw = request.form.get(name, "").strip()
     try:

@@ -3,13 +3,20 @@
 # 2026-11-25 - voca-web - 공개 사용자 순위표 및 읽기 전용 통계 라우트 (VOCA-FR-051~053)
 # 파일 위치: routes/ranking.py
 
-from flask import Blueprint, abort, render_template
+from flask import Blueprint, abort, redirect, render_template, url_for
 
 from db import request_db
+from routes.auth import current_user
 from services import ranking_service as rk
 
 # app.py 에서 url_prefix="/ranking" 로 등록한다. 읽기 전용 GET 라우트만 제공한다 (FR-053)
 bp = Blueprint("ranking", __name__)
+
+
+@bp.before_request
+def _require_login():
+    if current_user() is None:
+        return redirect(url_for("auth.login_form", msg="로그인이 필요합니다."))
 
 
 @bp.get("")

@@ -12,6 +12,8 @@ DB_PATH = os.environ.get("DB_PATH", os.path.join("data", "voca.db"))
 
 # 환경변수가 없으면 기동할 때 무작위로 만든다 (R-08, VOCA-NFR-004)
 SECRET_KEY = os.environ.get("SECRET_KEY") or secrets.token_hex(32)
+ADMIN_USERNAME = os.environ.get("ADMIN_USERNAME", "admin")
+ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "admin1234!")
 
 # 고정 오프셋 한국 시간. zoneinfo 는 쓰지 않는다 (아키텍처 A-6)
 KST = timezone(timedelta(hours=9))

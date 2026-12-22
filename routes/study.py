@@ -9,12 +9,18 @@ from flask import Blueprint, redirect, render_template, request, url_for
 
 from config import today_kst
 from db import request_db
-from routes.auth import current_user_id
+from routes.auth import current_user, current_user_id
 from services import study_service as ss
 from services import word_service as ws
 
 # app.py 에서 url_prefix="/study" 로 등록한다
 bp = Blueprint("study", __name__)
+
+
+@bp.before_request
+def _require_login():
+    if current_user() is None:
+        return redirect(url_for("auth.login_form", msg="로그인이 필요합니다."))
 
 
 @bp.get("")

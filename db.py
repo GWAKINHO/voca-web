@@ -17,6 +17,7 @@ CREATE TABLE IF NOT EXISTS users (
   username_key TEXT NOT NULL UNIQUE,
   password_hash TEXT NOT NULL,
   is_public INTEGER NOT NULL DEFAULT 0 CHECK (is_public IN (0, 1)),
+  is_admin INTEGER NOT NULL DEFAULT 0 CHECK (is_admin IN (0, 1)),
   security_question TEXT,
   security_answer_hash TEXT,
   created_at TEXT NOT NULL
@@ -192,6 +193,10 @@ def _migrate_to_v5(conn) -> None:
     """exam_item 의 qtype CHECK 제약에 'ox' 를 추가하고 users 에 보안질문 컬럼을 추가한다 (v5)."""
     user_cols = _table_columns(conn, "users")
     if user_cols:
+        if "is_admin" not in user_cols:
+            conn.execute(
+                "ALTER TABLE users ADD COLUMN is_admin INTEGER NOT NULL DEFAULT 0 CHECK (is_admin IN (0, 1))"
+            )
         if "security_question" not in user_cols:
             conn.execute("ALTER TABLE users ADD COLUMN security_question TEXT")
         if "security_answer_hash" not in user_cols:

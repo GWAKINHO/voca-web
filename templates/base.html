@@ -13,31 +13,30 @@
   <header class="top-bar">
     <div class="top-bar-inner">
       <a class="brand" href="{{ url_for('index') }}">SmartVoca</a>
+      {% if current_user %}
       <nav class="top-nav">
         <a href="{{ url_for('index') }}" class="{{ 'active' if request.endpoint == 'index' }}">홈</a>
-        <a href="{{ url_for('words.list_words') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('words.') }}">단어 목록</a>
         <a href="{{ url_for('study.today') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('study.') }}">오늘 암기</a>
         <a href="{{ url_for('exam.new_form') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('exam.') }}">시험</a>
         <a href="{{ url_for('stats.index') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('stats.') }}">통계</a>
         <a href="{{ url_for('ranking.index') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('ranking.') }}">순위표</a>
+        <a href="{{ url_for('words.list_words') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('words.') }}">단어 목록</a>
         <a href="{{ url_for('settings.index') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('settings.') }}">설정</a>
-        {% if is_admin_mode %}
+        {% if current_user['is_admin'] %}
           <a href="{{ url_for('admin.index') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('admin.') }}">관리자</a>
         {% endif %}
       </nav>
+      {% endif %}
       <div style="display:flex; align-items:center; gap:8px;">
         <button type="button" id="quick-theme-btn" class="theme-toggle-btn" title="테마 전환" aria-label="테마 전환">🌙</button>
-        <form method="post" action="{{ url_for('admin.toggle') }}" style="margin:0;">
-          <button type="submit" class="btn-outlined btn-sm" title="관리자/사용자 모드 전환">{{ '사용자' if is_admin_mode else '관리자' }}</button>
-        </form>
         {% if current_user %}
-          <span class="chip chip-primary">{{ current_user['username'] }}</span>
+          <span class="chip chip-primary">{{ current_user['username'] }}{% if current_user['is_admin'] %} · ADMIN{% endif %}</span>
           <form method="post" action="{{ url_for('auth.logout') }}" style="margin:0;">
             <button type="submit" class="btn-outlined btn-sm">로그아웃</button>
           </form>
         {% else %}
-          <a class="btn btn-tonal btn-sm" href="{{ url_for('auth.login_form') }}">로그인</a>
-          <a class="btn btn-outlined btn-sm" href="{{ url_for('auth.register_form') }}">회원가입</a>
+          <a class="btn btn-outlined btn-sm" href="{{ url_for('auth.login_form') }}">로그인</a>
+          <a class="btn btn-sm" href="{{ url_for('auth.register_form') }}">무료 시작</a>
         {% endif %}
       </div>
     </div>
@@ -47,14 +46,16 @@
       {% block content %}{% endblock %}
     </main>
   </div>
+  {% if current_user %}
   <nav class="mobile-tab-bar" aria-label="모바일 하단 내비게이션">
     <a href="{{ url_for('index') }}" class="{{ 'active' if request.endpoint == 'index' }}"><span class="tab-ico">🏠</span><span>홈</span></a>
-    <a href="{{ url_for('words.list_words') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('words.') }}"><span class="tab-ico">📚</span><span>단어</span></a>
     <a href="{{ url_for('study.today') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('study.') }}"><span class="tab-ico">🃏</span><span>암기</span></a>
     <a href="{{ url_for('exam.new_form') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('exam.') }}"><span class="tab-ico">📝</span><span>시험</span></a>
     <a href="{{ url_for('stats.index') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('stats.') }}"><span class="tab-ico">📊</span><span>통계</span></a>
+    <a href="{{ url_for('words.list_words') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('words.') }}"><span class="tab-ico">📚</span><span>단어</span></a>
     <a href="{{ url_for('settings.index') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('settings.') }}"><span class="tab-ico">⚙</span><span>설정</span></a>
   </nav>
+  {% endif %}
   <script src="{{ url_for('static', filename='app.js') }}" defer></script>
 </body>
 </html>

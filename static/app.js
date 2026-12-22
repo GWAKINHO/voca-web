@@ -139,6 +139,9 @@
 
   window.SmartVocaUI = {
     getTheme: function () { return getStored(KEYS.theme, "system"); },
+    getSystemTheme: function () {
+      return (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light";
+    },
     setTheme: applyTheme,
     getAccent: function () { return getStored(KEYS.accent, "blue"); },
     setAccent: applyAccent,
@@ -157,6 +160,12 @@
       btn.addEventListener("click", function () {
         applyTheme(isDarkActive() ? "light" : "dark");
       });
+    }
+    if (window.matchMedia) {
+      var mq = window.matchMedia("(prefers-color-scheme: dark)");
+      if (mq.addEventListener) {
+        mq.addEventListener("change", updateQuickThemeBtn);
+      }
     }
   });
 })();

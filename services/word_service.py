@@ -83,20 +83,43 @@ def _like_pattern(q: str) -> str:
     return f"%{escaped}%"
 
 
-def list_words(conn, q: str = "", page: int = 1, per_page: int = WORDS_PER_PAGE):
-    """단어 목록과 전체 개수를 돌려준다. 영단어 또는 뜻에 검색어가 들어 있으면 고른다 (VOCA-FR-004)."""
+def list_words(
+    conn,
+    q: str = "",
+    page: int = 1,
+    per_page: int = WORDS_PER_PAGE,
+    filter_by: str = "all",
+    user_id: int = 0,
+):
+    """단어 목록과 전체 개수를 돌려준다. 검색어(FR-004) 및 스마트 필터(starred/wrong/unstudied)를 지원한다."""
     page = max(1, page)
     offset = (page - 1) * per_page
     q = (q or "").strip()
+    clauses: list[str] = []
+    params: list = []
+
     if q:
         pattern = _like_pattern(q)
-        where = "WHERE en LIKE ? ESCAPE '\\' OR ko LIKE ? ESCAPE '\\'"
-        params = (pattern, pattern)
-    else:
-        where = ""
-        params = ()
+        clauses.append("(en LIKE ? ESCAPE '\\' OR ko LIKE ? ESCAPE '\\')")
+        params.extend([pattern, pattern])
+
+    if filter_by == "starred":
+        clauses.append("id IN (SELECT word_id FROM user_word_stars WHERE user_id = ?)")
+        params.append(user_id)
+    elif filter_by == "wrong":
+        clauses.append(
+            "id IN (SELECT DISTINCT ei.word_id FROM exam_item ei "
+            "JOIN exam_attempt ea ON ea.id = ei.attempt_id "
+            "WHERE ea.user_id = ? AND ei.word_id IS NOT NULL AND ei.is_correct = 0)"
+        )
+        params.append(user_id)
+    elif filter_by == "unstudied":
+        clauses.append("id NOT IN (SELECT word_id FROM study_log WHERE user_id = ?)")
+        params.append(user_id)
+
+    where = f"WHERE {' AND '.join(clauses)}" if clauses else ""
     total = conn.execute(
-        f"SELECT COUNT(*) FROM words {where}", params
+        f"SELECT COUNT(*) FROM words {where}", tuple(params)
     ).fetchone()[0]
     rows = conn.execute(
         f"SELECT id, en, ko FROM words {where} ORDER BY id LIMIT ? OFFSET ?",

@@ -85,7 +85,7 @@ def authenticate(conn, username: str, password: str) -> dict:
     if not key or not raw_pw:
         raise AuthError("아이디와 비밀번호를 모두 입력하세요.")
     row = conn.execute(
-        "SELECT id, username, password_hash, is_public, created_at "
+        "SELECT id, username, password_hash, is_public, is_admin, created_at "
         "FROM users WHERE username_key = ?",
         (key,),
     ).fetchone()
@@ -95,6 +95,7 @@ def authenticate(conn, username: str, password: str) -> dict:
         "id": row["id"],
         "username": row["username"],
         "is_public": bool(row["is_public"]),
+        "is_admin": bool(row["is_admin"]),
         "created_at": row["created_at"],
     }
 
@@ -104,7 +105,7 @@ def get_user(conn, user_id: int):
     if not user_id or user_id <= 0:
         return None
     row = conn.execute(
-        "SELECT id, username, is_public, created_at FROM users WHERE id = ?",
+        "SELECT id, username, is_public, is_admin, created_at FROM users WHERE id = ?",
         (user_id,),
     ).fetchone()
     if row is None:
@@ -113,8 +114,31 @@ def get_user(conn, user_id: int):
         "id": row["id"],
         "username": row["username"],
         "is_public": bool(row["is_public"]),
+        "is_admin": bool(row["is_admin"]),
         "created_at": row["created_at"],
     }
+
+
+def ensure_admin_account(conn, username: str, password: str) -> None:
+    """기본 관리자 계정이 없으면 생성하고, 있으면 is_admin 권한을 보장한다."""
+    clean_name = (username or "").strip()
+    if not clean_name or not password:
+        return
+    key = normalize_username(clean_name)
+    row = conn.execute(
+        "SELECT id, is_admin FROM users WHERE username_key = ?", (key,)
+    ).fetchone()
+    if row is None:
+        pw_hash = generate_password_hash(password, method="pbkdf2:sha256")
+        conn.execute(
+            "INSERT INTO users (username, username_key, password_hash, is_public, is_admin, created_at) "
+            "VALUES (?, ?, ?, 0, 1, ?)",
+            (clean_name, key, pw_hash, now_iso()),
+        )
+        conn.commit()
+    elif not row["is_admin"]:
+        conn.execute("UPDATE users SET is_admin = 1 WHERE id = ?", (row["id"],))
+        conn.commit()
 
 
 def set_public(conn, user_id: int, is_public: bool) -> bool:

@@ -35,10 +35,13 @@ class LoginGateTest(unittest.TestCase):
         self.assertEqual(response.status_code, 302)
         self.assertIn("/auth/login", response.headers["Location"])
 
-    def test_guest_can_view_shared_word_list(self):
-        self.assertEqual(self.client.get("/words").status_code, 200)
-
-    def test_anonymous_is_redirected_on_every_write_route(self):
+    def test_anonymous_is_redirected_on_main_pages_and_write_routes(self):
+        self._assert_login_redirect(self.client.get("/words"))
+        self._assert_login_redirect(self.client.get("/study"))
+        self._assert_login_redirect(self.client.get("/exam/new"))
+        self._assert_login_redirect(self.client.get("/stats"))
+        self._assert_login_redirect(self.client.get("/ranking"))
+        self._assert_login_redirect(self.client.get("/settings"))
         self._assert_login_redirect(self.client.post("/words", data={"en": "a", "ko": "b"}))
         self._assert_login_redirect(self.client.post("/words/1/edit", data={"en": "a", "ko": "b"}))
         self._assert_login_redirect(self.client.post("/words/1/delete"))
@@ -53,16 +56,18 @@ class LoginGateTest(unittest.TestCase):
             conn.close()  # Windows 에서 임시 DB 를 지우려면 연결을 먼저 닫아야 한다
         self.assertEqual(count, 0)
 
-    def test_guest_study_page_stays_open(self):
-        # 암기 화면은 게스트도 쓸 수 있어야 한다 (user_id 0 호환)
-        self.assertEqual(self.client.get("/study").status_code, 200)
+    def test_anonymous_can_view_landing_and_auth_pages(self):
+        self.assertEqual(self.client.get("/").status_code, 200)
+        self.assertEqual(self.client.get("/auth/login").status_code, 200)
+        self.assertEqual(self.client.get("/auth/register").status_code, 200)
 
-    def test_logged_in_user_can_open_words_page(self):
+    def test_logged_in_user_can_open_words_and_study_pages(self):
         self.client.post(
             "/auth/register",
             data={"username": "tester", "password": "pw12345!", "password_confirm": "pw12345!"},
         )
         self.assertEqual(self.client.get("/words").status_code, 200)
+        self.assertEqual(self.client.get("/study").status_code, 200)
 
 
 if __name__ == "__main__":

@@ -10,7 +10,7 @@ from flask import Blueprint, Response, jsonify, redirect, render_template, reque
 
 from config import WORDS_PER_PAGE
 from db import request_db
-from routes.auth import current_user_id, login_required
+from routes.auth import current_user, current_user_id, login_required
 from services import word_import as wi
 from services import word_service as ws
 from services.word_service import WordError
@@ -21,6 +21,12 @@ MAX_ERRORS_SHOWN = 20  # 가져오기 오류는 최대 이만큼만 화면에 �
 bp = Blueprint("words", __name__)
 
 
+@bp.before_request
+def _require_login():
+    if current_user() is None:
+        return redirect(url_for("auth.login_form", msg="로그인이 필요합니다."))
+
+
 def _back(msg="", err=""):
     """목록 화면으로 돌아간다. 검색어와 페이지는 유지하지 않는다 (단순함 우선)."""
     return redirect(url_for("words.list_words", msg=msg, err=err))
@@ -28,16 +34,24 @@ def _back(msg="", err=""):
 
 def _render_list(**extra):
     q = request.args.get("q", "").strip()
+    filter_by = request.args.get("filter", "all").strip()
+    if filter_by not in ("all", "starred", "wrong", "unstudied"):
+        filter_by = "all"
     page = max(1, request.args.get("page", default=1, type=int))
-    rows, total = ws.list_words(request_db(), q=q, page=page)
+    uid = current_user_id()
+    rows, total = ws.list_words(
+        request_db(), q=q, page=page, filter_by=filter_by, user_id=uid
+    )
     pages = max(1, -(-total // WORDS_PER_PAGE))  # 올림 나눗셈
-    starred_ids = ws.get_starred_ids(request_db(), user_id=current_user_id())
+    starred_ids = ws.get_starred_ids(request_db(), user_id=uid)
     context = dict(
         rows=rows,
         q=q,
+        filter_by=filter_by,
         page=page,
         pages=pages,
         total=total,
+        per_page=WORDS_PER_PAGE,
         starred_ids=starred_ids,
         msg=request.args.get("msg", ""),
         err=request.args.get("err", ""),

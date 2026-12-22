@@ -44,22 +44,25 @@
       <p class="flashcard-word" style="margin:0;">{{ card['en'] }}</p>
       <button type="button" id="tts-play-btn" class="tts-btn" title="발음 듣기 (R)" aria-label="발음 듣기">🔊</button>
       <button type="button" id="card-star-btn" class="tts-btn" data-url="{{ url_for('words.toggle_star', word_id=card['id']) }}" title="별표 토글" aria-label="별표 토글">{{ '★' if card['id'] in starred_ids else '☆' }}</button>
+      <button type="button" id="card-pass-btn" class="btn btn-outlined btn-sm" title="이미 아는 단어 빠르게 넘기기">✓ 아는 단어 (Pass)</button>
     </div>
     <div class="flashcard-slot">
       <p class="flashcard-meaning" id="card-meaning" style="{% if not show %}display:none;{% endif %}">{{ card['ko'] }}</p>
-      <p class="flashcard-tap-hint" id="tap-hint-text" style="{% if show %}display:none;{% endif %} margin:0;">카드를 클릭하면 뜻과 발음이 나옵니다</p>
+      <p class="flashcard-tap-hint" id="tap-hint-text" style="margin:0;">
+        {% if show %}한 번 더 클릭하면 다음 카드로 넘어갑니다{% else %}카드를 누르면 뜻과 발음이 나옵니다{% endif %}
+      </p>
     </div>
 
-    <form method="post" action="{{ url_for('study.next_card') }}" class="flashcard-next" id="next-card-form">
+    <form method="post" action="{{ url_for('study.next_card') }}" id="next-card-form" style="display:none;">
       <input type="hidden" name="word_id" value="{{ card['id'] }}">
       <input type="hidden" name="i" value="{{ i }}">
-      <button type="submit" class="btn">다음 카드</button>
     </form>
 
     <p class="kbd-hint">
-      <span class="kbd-key">카드 클릭 / Space</span> 뜻+발음 ·
-      <span class="kbd-key">→</span> 다음 카드 ·
-      <span class="kbd-key">R</span> 발음 듣기
+      <span class="kbd-key">1탭</span> 뜻+발음 ·
+      <span class="kbd-key">2탭</span> 다음 카드 ·
+      <span class="kbd-key">Space</span> / <span class="kbd-key">→</span> ·
+      <span class="kbd-key">R</span> 발음
     </p>
   </section>
 
@@ -99,25 +102,34 @@
     var nextForm = document.getElementById('next-card-form');
     var ttsBtn = document.getElementById('tts-play-btn');
     var starBtn = document.getElementById('card-star-btn');
+    var passBtn = document.getElementById('card-pass-btn');
     var modeCardBtn = document.getElementById('mode-card-btn');
     var modeListBtn = document.getElementById('mode-list-btn');
     var overviewBox = document.getElementById('overview-box');
     var toggleAllKoBtn = document.getElementById('toggle-all-ko-btn');
-    var ui = window.SmartVocaUI;
+    var revealed = {{ 'true' if show else 'false' }};
+    var submitting = false;
 
-    if (modeCardBtn && modeListBtn && overviewBox) {
-      modeCardBtn.addEventListener('click', function () {
-        box.style.display = '';
-        overviewBox.style.display = 'none';
-        modeCardBtn.classList.remove('btn-tonal');
-        modeListBtn.classList.add('btn-tonal');
-      });
-      modeListBtn.addEventListener('click', function () {
+    function getUI() { return window.SmartVocaUI || null; }
+
+    function setMode(mode) {
+      if (!overviewBox || !modeCardBtn || !modeListBtn) return;
+      if (mode === 'list') {
         box.style.display = 'none';
         overviewBox.style.display = '';
         modeListBtn.classList.remove('btn-tonal');
         modeCardBtn.classList.add('btn-tonal');
-      });
+      } else {
+        box.style.display = '';
+        overviewBox.style.display = 'none';
+        modeCardBtn.classList.remove('btn-tonal');
+        modeListBtn.classList.add('btn-tonal');
+      }
+    }
+
+    if (modeCardBtn && modeListBtn) {
+      modeCardBtn.addEventListener('click', function () { setMode('card'); });
+      modeListBtn.addEventListener('click', function () { setMode('list'); });
     }
     if (toggleAllKoBtn) {
       var koHidden = false;
@@ -131,11 +143,13 @@
     }
     document.querySelectorAll('.overview-tts').forEach(function (btn) {
       btn.addEventListener('click', function () {
-        if (ui) ui.speak(btn.dataset.word || '');
+        var ui = getUI();
+        if (ui) ui.speak(btn.dataset.word || '', 'en-US');
       });
     });
     if (starBtn) {
-      starBtn.addEventListener('click', function () {
+      starBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
         var url = starBtn.dataset.url;
         if (!url) return;
         fetch(url, { method: 'POST', headers: { 'X-Requested-With': 'fetch' } })
@@ -143,6 +157,7 @@
           .then(function (data) {
             if (typeof data.starred === 'boolean') {
               starBtn.textContent = data.starred ? '★' : '☆';
+              var ui = getUI();
               if (ui) ui.playSound('flip');
             }
           })
@@ -150,29 +165,50 @@
       });
     }
 
-    function toggleMeaning() {
-      if (!meaning) return;
-      var hidden = (meaning.style.display === 'none');
-      meaning.style.display = hidden ? '' : 'none';
-      if (tapHint) tapHint.style.display = hidden ? 'none' : '';
-      if (ui) {
-        ui.playSound('flip');
-        if (hidden) ui.speak(word);
+    function goNextCard() {
+      if (submitting || !nextForm) return;
+      submitting = true;
+      nextForm.submit();
+    }
+
+    if (passBtn) {
+      passBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var ui = getUI();
+        if (ui) ui.playSound('ok');
+        goNextCard();
+      });
+    }
+
+    function handleCardTap() {
+      var ui = getUI();
+      if (!revealed) {
+        revealed = true;
+        if (meaning) meaning.style.display = '';
+        if (tapHint) tapHint.textContent = '한 번 더 클릭하면 다음 카드로 넘어갑니다';
+        if (ui) {
+          ui.playSound('flip');
+          ui.speak(word, 'en-US');
+        }
+      } else {
+        goNextCard();
       }
     }
 
     box.addEventListener('click', function (e) {
       if (e.target.closest('button, a, form, input')) return;
-      toggleMeaning();
+      handleCardTap();
     });
     if (ttsBtn) {
       ttsBtn.addEventListener('click', function (e) {
         e.stopPropagation();
-        if (ui) ui.speak(word);
+        var ui = getUI();
+        if (ui) ui.speak(word, 'en-US');
       });
     }
-    if (ui && ui.isAutoTtsOn()) {
-      ui.speak(word);
+    var initUI = getUI();
+    if (initUI && initUI.isAutoTtsOn()) {
+      initUI.speak(word, 'en-US');
     }
 
     document.addEventListener('keydown', function (e) {
@@ -180,13 +216,14 @@
       if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
       if (e.code === 'Space') {
         e.preventDefault();
-        toggleMeaning();
+        handleCardTap();
       } else if (e.code === 'ArrowRight') {
         e.preventDefault();
-        if (nextForm) nextForm.submit();
+        goNextCard();
       } else if (e.key === 'r' || e.key === 'R') {
         e.preventDefault();
-        if (ui) ui.speak(word);
+        var ui = getUI();
+        if (ui) ui.speak(word, 'en-US');
       }
     });
   });

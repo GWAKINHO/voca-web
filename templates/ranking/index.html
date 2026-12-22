@@ -4,6 +4,20 @@
 <h1>공개 학습 순위표</h1>
 <p class="subtitle">통계 공개를 허용한 사용자들의 학습 진척 현황입니다. 비공개 계정은 표시되지 않으며 모든 통계는 읽기 전용입니다.</p>
 
+{% if ranking %}
+<div class="podium-grid">
+  {% for r in ranking[:3] %}
+  <a class="podium-card podium-{{ loop.index }}" href="{{ url_for('ranking.detail', target_user_id=r['id']) }}" style="text-decoration:none; color:inherit;">
+    <span style="font-size:1.5rem;">{{ '🥇' if loop.index == 1 else ('🥈' if loop.index == 2 else '🥉') }}</span>
+    <span class="avatar-circle">{{ r['username'][0]|upper }}</span>
+    <strong style="font-size:1.05rem;">{{ r['username'] }}{% if current_user and current_user['id'] == r['id'] %} <span class="chip chip-success">나</span>{% endif %}</strong>
+    <span class="chip chip-primary">{{ r['current_day'] }}일차 · 진도 {{ r['progress_percent'] }}%</span>
+    <span style="font-size:.84rem; color:var(--md-on-surface-variant);">평균 정답률 <strong>{{ r['avg_accuracy'] }}%</strong></span>
+  </a>
+  {% endfor %}
+</div>
+{% endif %}
+
 <section class="card">
   {% if ranking %}
     <div class="table-wrap">
@@ -16,10 +30,13 @@
           <tr>
             <td><span class="chip chip-primary">{{ loop.index }}</span></td>
             <td>
-              <strong>{{ r['username'] }}</strong>
-              {% if current_user and current_user['id'] == r['id'] %}
-                <span class="chip chip-success">나</span>
-              {% endif %}
+              <span style="display:inline-flex; align-items:center; gap:8px;">
+                <span class="avatar-circle" style="width:28px; height:28px; font-size:.78rem;">{{ r['username'][0]|upper }}</span>
+                <strong>{{ r['username'] }}</strong>
+                {% if current_user and current_user['id'] == r['id'] %}
+                  <span class="chip chip-success">나</span>
+                {% endif %}
+              </span>
             </td>
             <td>{{ r['current_day'] }}일차</td>
             <td style="min-width:150px;">

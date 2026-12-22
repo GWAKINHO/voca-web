@@ -5,7 +5,7 @@
 
 from functools import wraps
 
-from flask import Blueprint, g, jsonify, redirect, render_template, request, session, url_for
+from flask import Blueprint, abort, g, jsonify, redirect, render_template, request, session, url_for
 
 from db import request_db
 from services import auth_service as auth
@@ -45,6 +45,21 @@ def login_required(view):
     def wrapper(*args, **kwargs):
         if current_user() is None:
             return redirect(url_for("auth.login_form", msg="로그인이 필요합니다."))
+        return view(*args, **kwargs)
+
+    return wrapper
+
+
+def admin_required(view):
+    """관리자 권한이 있는 계정만 접근을 허용한다."""
+
+    @wraps(view)
+    def wrapper(*args, **kwargs):
+        user = current_user()
+        if user is None:
+            return redirect(url_for("auth.login_form", msg="관리자 로그인이 필요합니다."))
+        if not user.get("is_admin"):
+            abort(403)
         return view(*args, **kwargs)
 
     return wrapper

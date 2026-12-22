@@ -150,6 +150,23 @@ class WordServiceTest(unittest.TestCase):
         self.assertFalse(ws.toggle_star(self.conn, wid, user_id=1))
         self.assertEqual(ws.get_starred_ids(self.conn, user_id=1), set())
 
+    def test_list_words_smart_filters(self):
+        from services import study_service as ss
+
+        w1 = ws.add_word(self.conn, "apple", "사과")
+        w2 = ws.add_word(self.conn, "banana", "바나나")
+        ws.toggle_star(self.conn, w1, user_id=1)
+        day_no = ss.assign_today(self.conn, "2026-11-25", user_id=1)
+        ss.record_study(self.conn, w1, day_no, user_id=1)
+
+        starred_rows, starred_total = ws.list_words(self.conn, filter_by="starred", user_id=1)
+        self.assertEqual(starred_total, 1)
+        self.assertEqual(starred_rows[0]["id"], w1)
+
+        unstudied_rows, unstudied_total = ws.list_words(self.conn, filter_by="unstudied", user_id=1)
+        self.assertEqual(unstudied_total, 1)
+        self.assertEqual(unstudied_rows[0]["id"], w2)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -8,14 +8,21 @@ from datetime import datetime
 from flask import Blueprint, Response, abort, redirect, render_template, request, url_for
 
 from db import request_db
-from routes.auth import current_user_id
+from routes.auth import current_user, current_user_id
 from services import exam_service as es
 from services import qr_service
 from services import settings_service as ssvc
+from services import word_service as ws
 from services.exam_service import ExamError, NotFoundError
 
 # app.py 에서 url_prefix="/exam" 로 등록한다. 주소는 모두 url_for 로 만든다 (R-04)
 bp = Blueprint("exam", __name__)
+
+
+@bp.before_request
+def _require_login():
+    if current_user() is None:
+        return redirect(url_for("auth.login_form", msg="로그인이 필요합니다."))
 
 
 @bp.get("/new")
@@ -113,6 +120,7 @@ def result(attempt_id):
 
     items = es.get_items(conn, attempt_id, user_id=uid)
     wrong_items = [it for it in items if not it["is_correct"]]
+    starred_ids = ws.get_starred_ids(conn, user_id=uid)
     total = attempt["total"]
     correct = attempt["correct"] or 0
     percent = round(correct * 100 / total) if total else 0
@@ -124,6 +132,7 @@ def result(attempt_id):
         attempt=attempt,
         items=items,
         wrong_items=wrong_items,
+        starred_ids=starred_ids,
         percent=percent,
         show_qr=show_qr,
         qr_src=url_for("exam.result_qr", attempt_id=attempt_id) if show_qr else "",

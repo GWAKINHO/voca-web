@@ -10,69 +10,103 @@
 <div class="settings-grid">
 <form class="card settings-span-2" method="post" action="{{ url_for('settings.save') }}">
   <div class="settings-card-head">
-    <h2>암기 · 시험 기본 설정</h2>
-    <span class="chip chip-primary">DB 저장</span>
-  </div>
-  <div class="form-row" style="margin-bottom:18px;">
-    <div class="field">
-      <label for="daily-count">하루 학습량 (1~100개)</label>
-      <input id="daily-count" type="number" name="daily_count" min="1" max="100" value="{{ settings['daily_count'] }}" required>
-    </div>
-    <div class="field">
-      <label for="review-ratio">직전 일차 복습 비율 (0~100%)</label>
-      <input id="review-ratio" type="number" name="review_ratio" min="0" max="100" value="{{ settings['review_ratio'] }}" required>
-    </div>
-    <div class="field">
-      <label for="review-wrong">자주 틀린 단어 최대 복습 수 (0~20개)</label>
-      <input id="review-wrong" type="number" name="review_wrong_count" min="0" max="20" value="{{ settings['review_wrong_count'] }}" required>
-    </div>
-  </div>
-  <p class="subtitle" style="margin-bottom:22px; font-size:.88rem;">
-    현재 기준 직전 일차 복습 단어: <strong>{{ settings['review_prev_count'] }}개</strong> (새로 배정되는 일차부터 하루 학습량이 적용됩니다)
-  </p>
-
-  <h2>시험 기본값</h2>
-  <div class="field" style="max-width:220px; margin-bottom:18px;">
-    <label for="exam-count">기본 문제 수 (1~50)</label>
-    <input id="exam-count" type="number" name="exam_count" min="1" max="50" value="{{ settings['exam_count'] }}" required>
-  </div>
-
-  <div style="margin-bottom:18px;">
-    <label class="field-label">기본 출제 방향</label>
-    <div class="choice-group">
-      <label class="choice-pill"><input type="radio" name="exam_direction" value="en_ko" {{ 'checked' if settings['exam_direction'] == 'en_ko' }}> 영→한</label>
-      <label class="choice-pill"><input type="radio" name="exam_direction" value="ko_en" {{ 'checked' if settings['exam_direction'] == 'ko_en' }}> 한→영</label>
-      <label class="choice-pill"><input type="radio" name="exam_direction" value="mixed" {{ 'checked' if settings['exam_direction'] == 'mixed' }}> 섞기</label>
+    <h2>⚙ 학습 목표 · 시험 기본값</h2>
+    <div class="preset-row" style="margin-top:0;">
+      <button type="button" class="preset-btn settings-preset" data-daily="10" data-ratio="50" data-wrong="3" data-exam="10">🌱 가볍게</button>
+      <button type="button" class="preset-btn settings-preset" data-daily="20" data-ratio="50" data-wrong="5" data-exam="15">📘 표준</button>
+      <button type="button" class="preset-btn settings-preset" data-daily="30" data-ratio="60" data-wrong="8" data-exam="20">🔥 집중</button>
     </div>
   </div>
 
-  <div style="margin-bottom:24px;">
-    <label class="field-label">기본 출제 형식</label>
-    <div class="choice-group">
-      <label class="choice-pill"><input type="checkbox" name="exam_qtypes" value="short" {{ 'checked' if 'short' in settings['exam_qtypes_list'] }}> 단답형</label>
-      <label class="choice-pill"><input type="checkbox" name="exam_qtypes" value="choice" {{ 'checked' if 'choice' in settings['exam_qtypes_list'] }}> 4지선다</label>
+  <div class="settings-subgrid" style="margin-bottom:18px;">
+    <div class="slider-card">
+      <div class="slider-head">
+        <label for="daily-count">📅 하루 학습량</label>
+        <span class="slider-val" id="val-daily-count">{{ settings['daily_count'] }}개</span>
+      </div>
+      <input id="daily-count" type="range" name="daily_count" min="1" max="100" value="{{ settings['daily_count'] }}">
+    </div>
+
+    <div class="slider-card">
+      <div class="slider-head">
+        <label for="review-ratio">🔁 직전 복습 비율</label>
+        <span class="slider-val" id="val-review-ratio">{{ settings['review_ratio'] }}%</span>
+      </div>
+      <input id="review-ratio" type="range" name="review_ratio" min="0" max="100" step="5" value="{{ settings['review_ratio'] }}">
+    </div>
+
+    <div class="slider-card">
+      <div class="slider-head">
+        <label for="review-wrong">🎯 오답 복습 최대</label>
+        <span class="slider-val" id="val-review-wrong">{{ settings['review_wrong_count'] }}개</span>
+      </div>
+      <input id="review-wrong" type="range" name="review_wrong_count" min="0" max="20" value="{{ settings['review_wrong_count'] }}">
+    </div>
+
+    <div class="slider-card">
+      <div class="slider-head">
+        <label for="exam-count">📝 시험 기본 문제 수</label>
+        <span class="slider-val" id="val-exam-count">{{ settings['exam_count'] }}문제</span>
+      </div>
+      <input id="exam-count" type="range" name="exam_count" min="1" max="50" value="{{ settings['exam_count'] }}">
     </div>
   </div>
 
-  <div style="display:flex; gap:10px; flex-wrap:wrap;">
-    <button type="submit">설정 저장</button>
+  <div class="settings-subgrid">
+    <div>
+      <label class="field-label">기본 출제 방향</label>
+      <div class="visual-tile-grid">
+        <label class="visual-tile">
+          <input type="radio" name="exam_direction" value="en_ko" {{ 'checked' if settings['exam_direction'] == 'en_ko' }}>
+          <span class="vt-ico">🇺🇸→🇰🇷</span><span class="vt-lbl">영→한</span>
+        </label>
+        <label class="visual-tile">
+          <input type="radio" name="exam_direction" value="ko_en" {{ 'checked' if settings['exam_direction'] == 'ko_en' }}>
+          <span class="vt-ico">🇰🇷→🇺🇸</span><span class="vt-lbl">한→영</span>
+        </label>
+        <label class="visual-tile">
+          <input type="radio" name="exam_direction" value="mixed" {{ 'checked' if settings['exam_direction'] == 'mixed' }}>
+          <span class="vt-ico">🔀</span><span class="vt-lbl">섞기</span>
+        </label>
+      </div>
+    </div>
+
+    <div>
+      <label class="field-label">기본 출제 형식</label>
+      <div class="visual-tile-grid">
+        <label class="visual-tile">
+          <input type="checkbox" name="exam_qtypes" value="short" {{ 'checked' if 'short' in settings['exam_qtypes_list'] }}>
+          <span class="vt-ico">✍</span><span class="vt-lbl">단답형</span>
+        </label>
+        <label class="visual-tile">
+          <input type="checkbox" name="exam_qtypes" value="choice" {{ 'checked' if 'choice' in settings['exam_qtypes_list'] }}>
+          <span class="vt-ico">🔘</span><span class="vt-lbl">4지선다</span>
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <div class="settings-footer-bar">
+    <button type="submit" style="min-width:150px;">설정 저장</button>
   </div>
 </form>
 
-<section class="card">
-  <div class="settings-card-head">
-    <h2>학습 통계 공개 설정</h2>
-    <span class="chip">프라이버시</span>
+<section class="card settings-card-flex">
+  <div>
+    <div class="settings-card-head">
+      <h2>🔒 학습 통계 공개 설정</h2>
+      <span class="chip">프라이버시</span>
+    </div>
+    {% if current_user %}
+      <p class="subtitle" style="margin-bottom:14px;">
+        현재 상태:
+        {% if current_user['is_public'] %}
+          <span class="chip chip-success">공개</span> (순위표에서 다른 사용자가 내 통계를 읽기 전용으로 볼 수 있습니다)
+        {% else %}
+          <span class="chip">비공개</span> (다른 사용자에게 내 통계가 표시되지 않습니다)
+        {% endif %}
+      </p>
   </div>
-  {% if current_user %}
-    <p class="subtitle" style="margin-bottom:14px;">
-      현재 상태:
-      {% if current_user['is_public'] %}
-        <span class="chip chip-success">공개</span> (순위표에서 다른 사용자가 내 통계를 읽기 전용으로 볼 수 있습니다)
-      {% else %}
-        <span class="chip">비공개</span> (다른 사용자에게 내 통계가 표시되지 않습니다)
-      {% endif %}
-    </p>
     <form method="post" action="{{ url_for('settings.update_privacy') }}">
       <div class="choice-group" style="margin-bottom:16px;">
         <label class="choice-pill"><input type="radio" name="is_public" value="1" {{ 'checked' if current_user['is_public'] }}> 공개</label>
@@ -82,16 +116,19 @@
     </form>
   {% else %}
     <p class="subtitle" style="margin-bottom:12px;">로그인한 계정만 학습 통계 공개/비공개 설정을 사용할 수 있습니다.</p>
-    <a class="btn btn-tonal btn-sm" href="{{ url_for('auth.login_form') }}">로그인하러 가기</a>
+  </div>
+    <div><a class="btn btn-tonal btn-sm" href="{{ url_for('auth.login_form') }}">로그인하러 가기</a></div>
   {% endif %}
 </section>
 
-<section class="card">
-  <div class="settings-card-head">
-    <h2>기본값 복원</h2>
-    <span class="chip">초기화</span>
+<section class="card settings-card-flex">
+  <div>
+    <div class="settings-card-head">
+      <h2>↺ 기본값 복원</h2>
+      <span class="chip">초기화</span>
+    </div>
+    <p class="subtitle" style="margin-bottom:14px;">하루 10개 · 복습 50%(5개) · 오답 복습 3개 · 시험 10문제(영→한, 단답+4지선다)로 되돌립니다.</p>
   </div>
-  <p class="subtitle" style="margin-bottom:14px;">하루 10개 · 복습 50%(5개) · 오답 복습 3개 · 시험 10문제(영→한, 단답+4지선다)로 되돌립니다.</p>
   <form method="post" action="{{ url_for('settings.reset') }}">
     <button type="submit" class="btn-outlined">기본값으로 복원</button>
   </form>
@@ -99,30 +136,34 @@
 
 {% if current_user %}
 <section class="card card-danger settings-span-2">
-  <h2 class="err">회원 탈퇴</h2>
-  <p class="subtitle" style="margin-bottom:14px;">탈퇴 시 계정 정보와 내 암기·시험·설정·별표 이력이 즉시 영구 삭제됩니다.</p>
-  <form class="form-row" method="post" action="{{ url_for('auth.delete_account') }}">
-    <div class="field" style="max-width:260px;">
-      <label for="del-pw">비밀번호 확인</label>
-      <input id="del-pw" type="password" name="password" required placeholder="현재 비밀번호 입력">
+  <div class="danger-split">
+    <div>
+      <h2 class="err" style="margin-bottom:6px;">⚠ 회원 탈퇴</h2>
+      <p class="subtitle" style="margin:0;">탈퇴 시 계정 정보와 내 암기·시험·설정·별표 이력이 즉시 영구 삭제되며 복구할 수 없습니다.</p>
     </div>
-    <button type="submit" class="btn-danger">즉시 탈퇴</button>
-  </form>
+    <form class="form-row" method="post" action="{{ url_for('auth.delete_account') }}" style="justify-content:flex-end;">
+      <div class="field" style="min-width:200px;">
+        <label for="del-pw">비밀번호 확인</label>
+        <input id="del-pw" type="password" name="password" required placeholder="현재 비밀번호 입력">
+      </div>
+      <button type="submit" class="btn-danger">즉시 탈퇴</button>
+    </form>
+  </div>
 </section>
 {% endif %}
 
 <section class="card settings-span-2" id="ui-prefs-card">
   <div class="settings-card-head">
-    <h2>화면 · 테마 · 소리 설정</h2>
+    <h2>🎨 화면 · 테마 · 소리 설정</h2>
     <span class="chip chip-success">즉시 반영</span>
   </div>
   <p class="subtitle" style="margin-bottom:16px;">이 기기 브라우저에 즉시 저장되며 새로고침 후에도 유지됩니다.</p>
 
   <div class="settings-grid" style="gap:16px;">
     <div>
-      <label class="field-label">화면 테마</label>
+      <label class="field-label">화면 테마 <span id="os-theme-badge" class="chip" style="margin-left:6px;"></span></label>
       <div class="choice-group">
-        <label class="choice-pill"><input type="radio" name="ui_theme" value="system"> 시스템</label>
+        <label class="choice-pill"><input type="radio" name="ui_theme" value="system"> 시스템 (OS 따름)</label>
         <label class="choice-pill"><input type="radio" name="ui_theme" value="light"> 라이트</label>
         <label class="choice-pill"><input type="radio" name="ui_theme" value="dark"> 다크</label>
       </div>
@@ -130,11 +171,11 @@
 
     <div>
       <label class="field-label">포인트 컬러</label>
-      <div class="choice-group">
-        <label class="choice-pill"><input type="radio" name="ui_accent" value="blue"><span class="swatch-dot" style="background:#3b5bdb;"></span> 블루</label>
-        <label class="choice-pill"><input type="radio" name="ui_accent" value="green"><span class="swatch-dot" style="background:#1b7f4b;"></span> 그린</label>
-        <label class="choice-pill"><input type="radio" name="ui_accent" value="purple"><span class="swatch-dot" style="background:#6d28d9;"></span> 퍼플</label>
-        <label class="choice-pill"><input type="radio" name="ui_accent" value="rose"><span class="swatch-dot" style="background:#be123c;"></span> 로즈</label>
+      <div class="accent-grid">
+        <label class="accent-tile accent-blue"><input type="radio" name="ui_accent" value="blue">블루</label>
+        <label class="accent-tile accent-green"><input type="radio" name="ui_accent" value="green">그린</label>
+        <label class="accent-tile accent-purple"><input type="radio" name="ui_accent" value="purple">퍼플</label>
+        <label class="accent-tile accent-rose"><input type="radio" name="ui_accent" value="rose">로즈</label>
       </div>
     </div>
 
@@ -174,6 +215,10 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   bindRadio('ui_theme', ui.getTheme(), function (v) { ui.setTheme(v); });
+  var osBadge = document.getElementById('os-theme-badge');
+  if (osBadge && ui.getSystemTheme) {
+    osBadge.textContent = '현재 OS: ' + (ui.getSystemTheme() === 'dark' ? '다크' : '라이트');
+  }
   bindRadio('ui_accent', ui.getAccent(), function (v) { ui.setAccent(v); });
   bindRadio('ui_sound', ui.isSoundOn() ? 'on' : 'off', function (v) { ui.setSound(v === 'on'); });
   bindRadio('ui_auto_tts', ui.isAutoTtsOn() ? 'on' : 'off', function (v) { ui.setAutoTts(v === 'on'); });
@@ -184,6 +229,36 @@ document.addEventListener('DOMContentLoaded', function () {
       ui.playSound('ok');
     });
   }
+
+  function bindSlider(inputId, valId, suffix) {
+    var inp = document.getElementById(inputId);
+    var lbl = document.getElementById(valId);
+    if (!inp || !lbl) return;
+    inp.addEventListener('input', function () {
+      lbl.textContent = inp.value + suffix;
+    });
+  }
+  bindSlider('daily-count', 'val-daily-count', '개');
+  bindSlider('review-ratio', 'val-review-ratio', '%');
+  bindSlider('review-wrong', 'val-review-wrong', '개');
+  bindSlider('exam-count', 'val-exam-count', '문제');
+
+  document.querySelectorAll('.settings-preset').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var pairs = [
+        ['daily-count', 'val-daily-count', btn.dataset.daily, '개'],
+        ['review-ratio', 'val-review-ratio', btn.dataset.ratio, '%'],
+        ['review-wrong', 'val-review-wrong', btn.dataset.wrong, '개'],
+        ['exam-count', 'val-exam-count', btn.dataset.exam, '문제']
+      ];
+      pairs.forEach(function (p) {
+        var inp = document.getElementById(p[0]);
+        var lbl = document.getElementById(p[1]);
+        if (inp) inp.value = p[2];
+        if (lbl) lbl.textContent = p[2] + p[3];
+      });
+    });
+  });
 });
 </script>
 {% endblock %}

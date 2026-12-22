@@ -142,13 +142,17 @@ class NextDayRouteTest(unittest.TestCase):
             p.start()
         self.app = app_module.create_app()
         self.client = self.app.test_client()
+        self.client.post(
+            "/auth/register",
+            data={"username": "nextday_user", "password": "pw1234", "password_confirm": "pw1234"},
+        )
 
     def tearDown(self):
         for p in self.patches:
             p.stop()
         self.tmp.cleanup()
 
-    def test_next_day_button_starts_new_day_for_guest(self):
+    def test_next_day_button_starts_new_day_for_user(self):
         conn = db_module.get_db(db_module.DB_PATH)
         try:
             _add_words(conn, 25)

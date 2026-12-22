@@ -1,10 +1,10 @@
 {% extends "base.html" %}
 {% block title %}SmartVoca 단어장{% endblock %}
 {% block content %}
+{% if dashboard %}
 <h1>SmartVoca 단어장</h1>
 <p class="subtitle">영단어를 체계적으로 암기하고, 가중치 시험과 통계로 학습 진척을 확인하세요.</p>
 
-{% if dashboard %}
 <section class="card">
   <div class="dash-header">
     <div>
@@ -28,7 +28,7 @@
       <div class="stat-label">{{ dashboard['progress']['studied_words'] }} / {{ dashboard['progress']['total_words'] }} 단어</div>
     </div>
     <div class="stat-box">
-      <div class="stat-label">연속 학습일 (Streak)</div>
+      <div class="stat-label">🔥 연속 학습일</div>
       <div class="stat-value">{{ dashboard['streak'] }}일</div>
     </div>
     <div class="stat-box">
@@ -77,49 +77,199 @@
   </div>
 </section>
 {% else %}
-<section class="card demo-quiz-card" id="demo-quiz-section">
-  <div class="dash-header">
+<section class="hero-banner hero-full">
+  <div class="hero-split">
+    <div class="hero-copy">
+      <span class="hero-badge">AI · 가중치 기반 스마트 영단어장</span>
+      <h1>출근길 5분, 카페 10분.<br>외운 만큼 쌓이는 영단어 루틴</h1>
+      <p class="hero-sub">원탭 암기, 오프라인 발음, 약점 시험, 12주 학습 잔디까지 한 곳에서 시작하세요.</p>
+      <div class="hero-cta">
+        <a class="btn hero-btn-primary" href="{{ url_for('auth.register_form') }}">무료로 시작하기</a>
+        <a class="btn hero-btn-ghost" href="{{ url_for('auth.login_form') }}">로그인</a>
+      </div>
+    </div>
+    <div class="hero-art">
+      <img class="showcase-photo" style="height:420px; max-height:420px; max-width:520px;" src="{{ url_for('static', filename='landing-lifestyle.jpg') }}" alt="카페에서 여유롭게 영단어를 학습하는 모습">
+    </div>
+  </div>
+</section>
+
+<div class="marquee-wrap" aria-hidden="true">
+  <div class="marquee-track">
+    {% for _ in range(2) %}
+      <span class="marquee-chip"><em>#001</em> abandon · 버리다</span>
+      <span class="marquee-chip"><em>#002</em> benevolent · 자애로운</span>
+      <span class="marquee-chip"><em>#003</em> concise · 간결한</span>
+      <span class="marquee-chip"><em>#004</em> diligent · 성실한</span>
+      <span class="marquee-chip"><em>#005</em> empathy · 공감</span>
+      <span class="marquee-chip"><em>#006</em> resilient · 회복력 있는</span>
+      <span class="marquee-chip"><em>#007</em> vibrant · 활기찬</span>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- Showcase 01: 오프라인 TTS & 원탭 암기 -->
+<section class="showcase-section is-tinted">
+  <div class="showcase-grid is-reverse">
     <div>
-      <span class="chip chip-primary">미리 체험하기</span>
-      <h2 style="margin:8px 0 0;">로그인 없이 5문제 바로 풀어보기</h2>
+      <span class="story-eyebrow">01 · OFFLINE TTS &amp; ONE-TAP</span>
+      <h2 class="showcase-title">누르면 바로 들리고,<br>한 번 더 누르면 넘어갑니다</h2>
+      <p class="showcase-desc">작은 버튼을 찾을 필요 없이 카드 어디든 한 번 탭하면 뜻과 발음이 동시에, 두 번째 탭에 다음 카드로 넘어갑니다.</p>
+      <div class="wave-bars" aria-hidden="true">
+        <span style="font-size:.95rem; font-weight:800; color:var(--md-on-primary-container); margin-right:6px;">🔊 en-US</span>
+        <span class="wave-bar"></span><span class="wave-bar"></span><span class="wave-bar"></span>
+        <span class="wave-bar"></span><span class="wave-bar"></span><span class="wave-bar"></span>
+      </div>
     </div>
-    <span class="chip" id="demo-progress">1 / 5</span>
-  </div>
-  <div id="demo-quiz-body">
-    <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin:8px 0 4px;">
-      <strong id="demo-word" style="font-size:1.45rem; color:var(--md-primary);">abandon</strong>
-      <button type="button" id="demo-tts-btn" class="tts-btn" title="발음 듣기" aria-label="발음 듣기">🔊</button>
+    <div class="mockup-panel is-clickable" id="showcase-tts-card" style="text-align:center;" title="클릭하면 영단어 발음이 재생됩니다">
+      <span class="chip chip-primary" style="margin:0 auto;">오늘 암기 · 1일차</span>
+      <p style="font-size:3.1rem; font-weight:800; margin:24px 0 8px; color:var(--md-on-surface);">resilient 🔊</p>
+      <p style="font-size:1.5rem; font-weight:700; color:var(--md-primary); margin:0 0 18px;">회복력 있는, 탄력적인</p>
+      <p id="showcase-tts-hint" style="font-size:.9rem; font-weight:700; color:var(--md-on-surface-variant); margin:0 0 20px;">👆 카드를 눌러 직접 발음을 들어보세요</p>
+      <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap;">
+        <span class="chip">👆 한 번 누르면 뜻·발음</span>
+        <span class="chip">⏭ 두 번 누르면 다음 카드</span>
+        <span class="chip chip-success">✓ 아는 단어 바로 넘기기</span>
+      </div>
     </div>
-    <div class="demo-options" id="demo-options"></div>
-    <p id="demo-feedback" style="margin:10px 0 0; font-size:.9rem; font-weight:600; min-height:22px;"></p>
   </div>
-  <div id="demo-quiz-done" style="display:none; text-align:center; padding:12px 0;">
-    <p id="demo-score-text" style="font-size:1.15rem; font-weight:800; margin:0 0 12px;"></p>
-    <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap;">
-      <a class="btn" href="{{ url_for('auth.register_form') }}">무료 회원가입하고 시작하기</a>
-      <button type="button" id="demo-retry-btn" class="btn btn-tonal">다시 체험하기</button>
+</section>
+
+<!-- Showcase 02: 오답 가중치 & 맞춤 시험 -->
+<section class="showcase-section">
+  <div class="showcase-grid">
+    <div class="mockup-panel">
+      <div class="donut-layout" style="justify-content:center; gap:28px;">
+        <div class="donut-wrap">
+          <svg class="donut-svg" viewBox="0 0 120 120" aria-hidden="true">
+            <circle class="donut-track" cx="60" cy="60" r="52"></circle>
+            <circle class="donut-fill is-good" cx="60" cy="60" r="52" stroke-dasharray="326.73" stroke-dashoffset="26.14"></circle>
+          </svg>
+          <div class="donut-center">
+            <span class="donut-pct">92%</span>
+            <span class="donut-sub">정답률</span>
+          </div>
+        </div>
+        <div style="flex:1; min-width:220px; display:flex; flex-direction:column; gap:12px;">
+          <span class="chip chip-primary" style="width:fit-content;">가중치 맞춤 출제</span>
+          <div class="story-kpi" style="padding:14px 16px;"><strong>5종 출제 범위</strong><span>전체 · 오늘 · 별표 · 오답 · 미출제</span></div>
+          <div class="story-kpi" style="padding:14px 16px;"><strong>오답 즉시 발음</strong><span>실수한 단어 영단어 TTS 재생</span></div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <span class="story-eyebrow">02 · SMART EXAM</span>
+      <h2 class="showcase-title">틀린 단어를 잊지 않도록,<br>약점만 골라 시험 봅니다</h2>
+      <p class="showcase-desc">4지선다·단답형·OX 퀴즈에 3단계 힌트와 결과 도넛 차트까지. 틀린 단어는 바로 별표로 저장해 복습합니다.</p>
+    </div>
+  </div>
+</section>
+
+<!-- Showcase 03: 12주 잔디 & 어휘 성장 -->
+<section class="showcase-section is-tinted">
+  <div class="showcase-grid is-reverse">
+    <div>
+      <span class="story-eyebrow">03 · 12-WEEK GRASS</span>
+      <h2 class="showcase-title">매일 쌓이는 12주 학습 잔디,<br>눈으로 확인하는 어휘 성장</h2>
+      <p class="showcase-desc">연속 학습일과 12주 학습 잔디 출석 달력, 하루 10단어가 1년 뒤 3,650단어가 되는 성장을 직관적으로 확인하세요.</p>
+    </div>
+    <div class="mockup-panel">
+      <div class="growth-bars" style="margin-bottom:22px; padding:24px 16px 16px;">
+        <div class="growth-col"><strong>10개</strong><div class="growth-bar" style="height:48px;"></div><span>Day 1</span></div>
+        <div class="growth-col"><strong>300개</strong><div class="growth-bar" style="height:105px;"></div><span>1개월</span></div>
+        <div class="growth-col"><strong>3,650개</strong><div class="growth-bar" style="height:175px;"></div><span>1년 후</span></div>
+      </div>
+      <div class="heatmap-grid" style="margin:0 auto;" aria-hidden="true">
+        {% for i in range(84) %}
+          <div class="heatmap-cell hm-{{ (i * 3 + 1) % 5 }}"></div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Showcase 04: 갤럭시 스마트폰 프레임 모바일 앱 UX -->
+<section class="showcase-section is-dark">
+  <div class="showcase-grid">
+    <div class="phone-frame" aria-hidden="true">
+      <div class="phone-punchhole"></div>
+      <div class="phone-screen">
+        <div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+            <strong style="font-size:.95rem; color:var(--md-primary);">SmartVoca</strong>
+            <span class="chip chip-primary" style="font-size:.72rem;">3일차 · 12 / 20</span>
+          </div>
+          <div class="progress-track" style="height:6px; margin-bottom:18px;">
+            <div class="progress-fill" style="width:60%;"></div>
+          </div>
+          <div style="background:var(--md-surface-card); border:1px solid var(--md-outline-variant); border-radius:20px; padding:44px 16px; text-align:center; box-shadow:var(--md-shadow-1);">
+            <div style="font-size:1.75rem; font-weight:800;">empathy</div>
+            <div style="font-size:1.05rem; font-weight:700; color:var(--md-primary); margin-top:10px;">공감, 감정이입</div>
+            <div style="margin-top:20px; display:flex; justify-content:center; gap:8px;">
+              <span class="chip">🔊 발음</span>
+              <span class="chip">★ 별표</span>
+              <span class="chip chip-success">✓ Pass</span>
+            </div>
+          </div>
+          <p style="text-align:center; font-size:.76rem; color:var(--md-on-surface-variant); margin:16px 0 0;">한 번 더 누르면 다음 카드로 넘어갑니다</p>
+        </div>
+        <div class="phone-tabbar">
+          <span class="is-on">🏠 홈</span>
+          <span>🃏 암기</span>
+          <span>📝 시험</span>
+          <span>📊 통계</span>
+          <span>⚙ 설정</span>
+        </div>
+      </div>
+    </div>
+    <div>
+      <span class="story-eyebrow">04 · MOBILE APP UX</span>
+      <h2 class="showcase-title">내 손안의 단어장,<br>모바일에서도 앱처럼 쾌적하게</h2>
+      <p class="showcase-desc">스마트폰 화면에 맞춘 하단 탭바와 큼직한 터치 영역으로 언제 어디서나 앱을 쓰는 듯한 학습 경험을 제공합니다.</p>
+      <a class="btn hero-btn-primary" href="{{ url_for('auth.register_form') }}">지금 무료로 시작하기 →</a>
+    </div>
+  </div>
+</section>
+
+<!-- Showcase 05: 5문제 바로 체험하기 -->
+<section class="showcase-section demo-quiz-card" id="demo-quiz-section">
+  <div class="demo-center-wrap">
+    <div style="display:flex; flex-direction:column; align-items:center; gap:8px; margin-bottom:18px;">
+      <span class="story-eyebrow" style="margin:0;">05 · TRY NOW</span>
+      <h2 class="showcase-title" style="font-size:2rem; margin:0;">로그인 없이 5문제 바로 풀어보기</h2>
+      <span class="chip chip-primary" id="demo-progress">1 / 5</span>
+    </div>
+    <div id="demo-quiz-body">
+      <div style="display:inline-flex; align-items:center; justify-content:center; gap:12px; flex-wrap:wrap; margin:8px 0 6px;">
+        <strong id="demo-word" style="font-size:2.6rem; color:var(--md-primary); letter-spacing:-.02em;">abandon</strong>
+        <button type="button" id="demo-tts-btn" class="tts-btn" title="발음 듣기" aria-label="발음 듣기">🔊</button>
+      </div>
+      <div class="demo-options" id="demo-options"></div>
+      <p id="demo-feedback" style="margin:16px 0 0; font-size:1rem; font-weight:700; min-height:24px;"></p>
+    </div>
+    <div id="demo-quiz-done" style="display:none; text-align:center; padding:20px 0;">
+      <p id="demo-score-text" style="font-size:1.35rem; font-weight:800; margin:0 0 18px;"></p>
+      <div style="display:flex; justify-content:center; gap:12px; flex-wrap:wrap;">
+        <a class="btn" href="{{ url_for('auth.register_form') }}">무료 회원가입하고 시작하기</a>
+        <button type="button" id="demo-retry-btn" class="btn btn-tonal">다시 체험하기</button>
+      </div>
     </div>
   </div>
 </section>
 {% endif %}
 
-<div class="card-grid">
-  <a class="feature-card" href="{{ url_for('words.list_words') }}">
-    <span class="chip chip-primary">단어 관리</span>
-    <span class="fc-title">단어 목록 관리</span>
-    <span class="fc-desc">영단어 등록·수정·삭제·검색 및 CSV 일괄 가져오기</span>
-    <svg class="fc-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v15H6.5A2.5 2.5 0 0 0 4 19.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>
-  </a>
+{% if dashboard %}
+<div class="card-grid home-logged-grid">
   <a class="feature-card" href="{{ url_for('study.today') }}">
     <span class="chip chip-primary">일일 학습</span>
     <span class="fc-title">오늘 암기</span>
-    <span class="fc-desc">하루 목표량 자동 배정, 플래시카드 암기 및 오답 복습</span>
+    <span class="fc-desc">하루 목표량 자동 배정, 원탭 암기 및 발음 복습</span>
     <svg class="fc-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 9h10M7 13h6"/></svg>
   </a>
   <a class="feature-card" href="{{ url_for('exam.new_form') }}">
     <span class="chip chip-primary">실력 점검</span>
     <span class="fc-title">단어 시험</span>
-    <span class="fc-desc">가중치 출제, 단답형·4지선다 풀이 및 자동 채점</span>
+    <span class="fc-desc">가중치 출제, 단답형·4지선다·OX 풀이 및 자동 채점</span>
     <svg class="fc-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 12l3 3 5-6"/></svg>
   </a>
   <a class="feature-card" href="{{ url_for('stats.index') }}">
@@ -134,39 +284,67 @@
     <span class="fc-desc">공개를 허용한 다른 사용자의 학습 진척 통계를 읽기 전용으로 확인</span>
     <svg class="fc-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/></svg>
   </a>
+  <a class="feature-card" href="{{ url_for('words.list_words') }}">
+    <span class="chip chip-primary">단어 관리</span>
+    <span class="fc-title">단어 목록 관리</span>
+    <span class="fc-desc">영단어 등록·수정·삭제·검색 및 CSV 일괄 가져오기/내보내기</span>
+    <svg class="fc-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v15H6.5A2.5 2.5 0 0 0 4 19.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>
+  </a>
   <a class="feature-card" href="{{ url_for('settings.index') }}">
     <span class="chip chip-primary">맞춤 학습</span>
     <span class="fc-title">학습 설정</span>
-    <span class="fc-desc">하루 학습량, 복습 비율, 시험 기본값을 저장해 유지</span>
+    <span class="fc-desc">하루 학습량, 복습 비율, 테마와 시험 기본값을 저장해 유지</span>
     <svg class="fc-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h8M16 6h4M4 12h4M12 12h8M4 18h10M18 18h2"/><circle cx="14" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="16" cy="18" r="2"/></svg>
   </a>
 </div>
+{% endif %}
 
-<section class="card" style="margin-top:22px;">
-  <h2>자주 묻는 질문 (FAQ)</h2>
-  <div class="faq-list">
-    <details class="faq-item">
-      <summary>로그인하지 않고도 사용할 수 있나요?</summary>
-      <p>네, 게스트로 오늘 암기·시험·통계·설정을 체험할 수 있습니다. 다만 단어 직접 등록/수정과 계정별 학습 이력·순위표 공개 기능은 로그인 후 이용할 수 있습니다.</p>
-    </details>
-    <details class="faq-item">
-      <summary>오늘 암기에는 어떤 단어가 나오나요?</summary>
-      <p>설정한 하루 학습량만큼 새 단어가 배정되며, 2일차부터는 직전 일차 복습 단어와 시험에서 자주 틀린 단어가 자동으로 섞여 출제됩니다.</p>
-    </details>
-    <details class="faq-item">
-      <summary>인터넷이 끊겨도 발음 듣기(TTS)가 되나요?</summary>
-      <p>네. 브라우저 내장 Web Speech API를 사용하므로 별도 API 키나 외부 네트워크 없이도 영단어 발음을 들을 수 있습니다.</p>
-    </details>
-    <details class="faq-item">
-      <summary>기존에 쓰던 단어장 CSV 파일도 올릴 수 있나요?</summary>
-      <p>네, 단어 목록 관리 페이지에서 <code>영단어,뜻</code> 형식의 UTF-8 CSV 파일을 업로드하면 중복 단어를 건너뛰고 일괄 등록됩니다.</p>
-    </details>
-    <details class="faq-item">
-      <summary>다크모드나 포인트 컬러는 저장되나요?</summary>
-      <p>설정 페이지나 상단 바의 달/해 아이콘으로 변경한 테마와 효과음 설정은 브라우저에 저장되어 다음 접속 시에도 그대로 유지됩니다.</p>
-    </details>
+<section class="card" style="margin-top:26px;">
+  <span class="story-eyebrow">06 · FAQ</span>
+  <h2 style="font-size:1.55rem; margin:4px 0 18px;">자주 묻는 질문</h2>
+  <div class="faq-card-grid">
+    <article class="faq-num-card">
+      <div class="faq-num-head"><span class="faq-num-badge">01</span><h3>회원가입 후 어떤 기능을 쓸 수 있나요?</h3></div>
+      <p>단어장 등록·CSV 가져오기, 원탭 암기, 3종 시험, 12주 학습 잔디 대시보드와 순위표까지 모두 무료로 이용할 수 있습니다.</p>
+    </article>
+    <article class="faq-num-card">
+      <div class="faq-num-head"><span class="faq-num-badge">02</span><h3>오늘 암기에는 어떤 단어가 나오나요?</h3></div>
+      <p>하루 학습량만큼 새 단어가 배정되며, 직전 일차 복습 단어와 시험에서 자주 틀린 단어가 자동으로 섞여 출제됩니다.</p>
+    </article>
+    <article class="faq-num-card">
+      <div class="faq-num-head"><span class="faq-num-badge">03</span><h3>인터넷이 끊겨도 발음 듣기(TTS)가 되나요?</h3></div>
+      <p>네. 브라우저 내장 음성 엔진을 사용하므로 별도 API 키 없이 오프라인에서도 재생됩니다. <button type="button" id="showcase-offline-tts" class="btn-tonal btn-sm" style="margin-left:6px;">🔊 발음 테스트</button><span id="showcase-offline-hint" style="margin-left:6px; font-size:.82rem; color:var(--md-primary);"></span></p>
+    </article>
+    <article class="faq-num-card">
+      <div class="faq-num-head"><span class="faq-num-badge">04</span><h3>기존 단어장 CSV 파일도 올릴 수 있나요?</h3></div>
+      <p>네, <code>영단어,뜻</code> 형식의 UTF-8 CSV 파일을 업로드하면 중복 단어를 건너뛰고 일괄 등록됩니다. 내보내기도 지원합니다.</p>
+    </article>
+    <article class="faq-num-card is-wide">
+      <div class="faq-num-head"><span class="faq-num-badge">05</span><h3>다크모드나 포인트 컬러는 저장되나요?</h3></div>
+      <p style="margin-bottom:10px;">변경한 테마와 4종 포인트 컬러는 브라우저에 저장되어 다음 접속 시에도 유지됩니다. 아래 버튼으로 바로 체험해 보세요.</p>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+        <button type="button" class="preset-btn demo-theme-btn" data-theme="light">☀ 라이트</button>
+        <button type="button" class="preset-btn demo-theme-btn" data-theme="dark">🌙 다크</button>
+        <button type="button" class="preset-btn demo-theme-btn" data-theme="system">💻 시스템</button>
+        <button type="button" class="accent-tile accent-blue demo-accent-btn" data-accent="blue" style="min-width:64px; min-height:36px;">블루</button>
+        <button type="button" class="accent-tile accent-green demo-accent-btn" data-accent="green" style="min-width:64px; min-height:36px;">그린</button>
+        <button type="button" class="accent-tile accent-purple demo-accent-btn" data-accent="purple" style="min-width:64px; min-height:36px;">퍼플</button>
+        <button type="button" class="accent-tile accent-rose demo-accent-btn" data-accent="rose" style="min-width:64px; min-height:36px;">로즈</button>
+      </div>
+    </article>
   </div>
 </section>
+
+{% if not dashboard %}
+<section class="final-cta-dark">
+  <h2>부담감에 포기했던 영단어,<br>오늘 가볍게 시작해 볼까요?</h2>
+  <p>무료 회원가입 후 나만의 단어장·원탭 암기·약점 집중 시험·12주 학습 잔디를 바로 만나보세요.</p>
+  <div class="hero-cta">
+    <a class="btn hero-btn-primary" href="{{ url_for('auth.register_form') }}">무료로 시작하기</a>
+    <a class="btn hero-btn-ghost" href="{{ url_for('auth.login_form') }}">로그인</a>
+  </div>
+</section>
+{% endif %}
 
 <div class="home-footer">
   {% for key, label, url in home_links %}
@@ -264,11 +442,11 @@ document.addEventListener('DOMContentLoaded', function () {
         } else {
           b.classList.add('is-wrong');
           b.textContent = opt.text + ' (' + opt.pair + ')';
-          elFb.textContent = '다른 단어입니다! "' + opt.text + '" = ' + opt.pair + ' · 정답: ' + q.ko;
+          elFb.textContent = '선택한 단어: "' + opt.text + '" = ' + opt.pair + ' · 정답: ' + q.ko;
           elFb.className = 'err';
           if (ui) {
             ui.playSound('err');
-            ui.speak('다른 단어입니다.', 'ko-KR');
+            ui.speak(opt.pair, 'en-US');
           }
         }
         setTimeout(function () {
@@ -299,6 +477,49 @@ document.addEventListener('DOMContentLoaded', function () {
       render();
     });
   }
+  var ttsCard = document.getElementById('showcase-tts-card');
+  var ttsCardHint = document.getElementById('showcase-tts-hint');
+  if (ttsCard) {
+    ttsCard.addEventListener('click', function () {
+      var curUI = window.SmartVocaUI;
+      if (curUI) {
+        curUI.playSound('flip');
+        curUI.speak('resilient', 'en-US');
+      }
+      if (ttsCardHint) ttsCardHint.textContent = '🔊 "resilient" 발음이 재생되었습니다!';
+    });
+  }
+  var heroLive = document.getElementById('hero-live-card');
+  var heroHint = document.getElementById('hero-live-hint');
+  if (heroLive) {
+    heroLive.addEventListener('click', function () {
+      var curUI = window.SmartVocaUI;
+      if (curUI) { curUI.playSound('flip'); curUI.speak('eloquent', 'en-US'); }
+      if (heroHint) heroHint.textContent = '🔊 "eloquent" 발음이 재생되었습니다!';
+    });
+  }
+
+  var offlineBtn = document.getElementById('showcase-offline-tts');
+  var offlineHint = document.getElementById('showcase-offline-hint');
+  if (offlineBtn) {
+    offlineBtn.addEventListener('click', function () {
+      var curUI = window.SmartVocaUI;
+      if (curUI) { curUI.playSound('ok'); curUI.speak('Welcome to SmartVoca!', 'en-US'); }
+      if (offlineHint) offlineHint.textContent = '🔊 오프라인 음성 엔진으로 재생 완료!';
+    });
+  }
+
+  document.querySelectorAll('.demo-theme-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      if (window.SmartVocaUI) window.SmartVocaUI.setTheme(btn.dataset.theme);
+    });
+  });
+  document.querySelectorAll('.demo-accent-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      if (window.SmartVocaUI) window.SmartVocaUI.setAccent(btn.dataset.accent);
+    });
+  });
+
   if (elOpts) render();
 });
 </script>
