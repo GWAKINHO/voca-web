@@ -57,13 +57,21 @@ class HomeRoutineTest(unittest.TestCase):
         for key in ("home", "study", "exam", "stats", "ranking", "words", "settings"):
             self.assertIn(f'data-nav-section="{key}"', html)
             self.assertIn(f'data-nav-target="{key}"', html)
-        # 이슈 #74: 상단 탭 슬라이딩 인디케이터 + 1·2·3·5 1화면 맞춤 + 4·6·7 원형 화살표 펼치기
+        # 이슈 #74·#75: 상단 탭 슬라이딩 인디케이터 + 1·3·5 1화면 맞춤 + 2단계 컴팩트 + 4·6·7 원형 화살표 펼치기
         self.assertIn("top-nav-indicator", html)
-        for vp_id in ("sec-home", "sec-study", "sec-exam", "sec-ranking"):
+        for vp_id in ("sec-home", "sec-exam", "sec-ranking"):
             self.assertIn(f'class="home-section is-viewport-fit" id="{vp_id}"', html)
+        self.assertIn('class="home-section" id="sec-study"', html)
         for col_id in ("sec-stats", "sec-words", "sec-settings"):
             self.assertIn(f'class="home-section is-collapsible" id="{col_id}"', html)
         self.assertEqual(html.count("expand-circle-btn"), 3)
+        # 5단계 아바타 원 제거, 6단계 2+4+2 확대 클래스, 7단계 단차 정렬 클래스 확인
+        self.assertNotIn("avatar-circle", html)
+        self.assertIn("words-tool-wide", html)
+        self.assertIn("words-filter-wide", html)
+        self.assertIn("words-search-wide", html)
+        self.assertIn("prefs-label-row", html)
+        self.assertIn("prefs-tile-eq", html)
         # 단어 0개 시 샘플 20단어 버튼 안내 및 Space 키 충돌 방지 확인
         self.assertIn("필수 20단어 샘플 넣고 시작하기", html)
         self.assertIn('name="next" value="home_study"', html)
@@ -92,9 +100,12 @@ class HomeRoutineTest(unittest.TestCase):
         self.assertIn("#sec-settings", s_res.headers["Location"])
 
         html = self.client.get("/").get_data(as_text=True)
-        # 2단 플래시카드 위젯 확인
+        # 2단 플래시카드 위젯 확인 (예문·SVG 스피커·확대 액션 버튼 포함)
         self.assertIn("home-flashcard-box", html)
         self.assertIn("abandon", html)
+        self.assertIn("Never abandon your dreams", html)
+        self.assertIn("tts-svg-btn", html)
+        self.assertIn("study-act-btn", html)
         self.assertIn("🔁 다시 보기", html)
         self.assertIn("✓ Pass", html)
         self.assertIn("hs-star-btn", html)
@@ -112,6 +123,8 @@ class HomeRoutineTest(unittest.TestCase):
         self.assertEqual(st_data["state"], "card")
         self.assertEqual(st_data["day_no"], 1)
         self.assertEqual(st_data["total"], 10)
+        self.assertTrue(st_data["card"]["example_en"])
+        self.assertTrue(st_data["card"]["example_ko"])
         first_id = st_data["card"]["id"]
 
         # 🔁 다시 보기(fetch) -> total 이 11로 증가하고 다음 카드로 이동

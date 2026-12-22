@@ -1468,16 +1468,6 @@ input[type="range"] {
   #sec-home .dash-two-col {
     flex: 1 1 auto;
   }
-  #sec-study .home-flashcard {
-    flex: 1 1 auto;
-    min-height: 360px;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-  }
-  #sec-study .flashcard-word {
-    font-size: 3rem;
-  }
   #sec-exam #home-exam-form {
     flex: 1 1 auto;
     display: flex;
@@ -1571,6 +1561,186 @@ input[type="range"] {
   transform: rotate(180deg);
 }
 
+/* ===== Issue #75: Study Compact + Example + SVG Speaker + Action Buttons, Words Wide Toolbar, Prefs Alignment ===== */
+#sec-study .home-flashcard {
+  padding: 28px 24px 22px;
+}
+#sec-study .flashcard-word {
+  font-size: 2.55rem;
+}
+.home-flashcard-slot {
+  min-height: 112px;
+  gap: 10px;
+  margin: 14px 0 10px;
+}
+.tts-svg-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  min-height: 48px;
+  padding: 0;
+  border-radius: 50%;
+  background: var(--md-primary);
+  color: var(--md-on-primary);
+  border: 2px solid color-mix(in srgb, var(--md-primary) 85%, #ffffff);
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--md-primary) 28%, transparent);
+  cursor: pointer;
+  transition: transform .14s ease, filter .15s ease, box-shadow .15s ease;
+}
+.tts-svg-btn svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.tts-svg-btn:hover {
+  transform: scale(1.06);
+  filter: brightness(1.08);
+}
+.flashcard-meaning-lg {
+  font-size: 1.65rem;
+  font-weight: 800;
+  color: var(--md-primary);
+  margin: 0;
+}
+.flashcard-example {
+  max-width: 640px;
+  width: 100%;
+  margin: 4px auto 0;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: var(--md-surface-card);
+  border: 1px solid var(--md-outline-variant);
+  text-align: center;
+}
+.flashcard-ex-row {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.flashcard-ex-en {
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: var(--md-on-surface);
+}
+.flashcard-ex-ko {
+  margin: 4px 0 0;
+  font-size: .92rem;
+  color: var(--md-on-surface-variant);
+}
+.tts-mini-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  min-height: 32px;
+  padding: 0;
+  border-radius: 50%;
+  background: var(--md-primary-container);
+  color: var(--md-on-primary-container);
+  border: 1px solid color-mix(in srgb, var(--md-primary) 28%, transparent);
+  cursor: pointer;
+}
+.tts-mini-btn svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.flashcard-action-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+}
+.study-act-btn {
+  min-height: 46px;
+  padding: 0 22px;
+  font-size: 1rem;
+  font-weight: 700;
+}
+.star-pill-btn.is-starred {
+  background: color-mix(in srgb, #f59e0b 18%, var(--md-surface-card)) !important;
+  border-color: #f59e0b !important;
+  color: #b45309 !important;
+}
+:root[data-theme="dark"] .star-pill-btn.is-starred {
+  color: #fcd34d !important;
+}
+
+/* 6단계 단어 목록 2+4+2 역할별 균형 가로 확대 */
+.words-tool-wide {
+  min-width: 78px !important;
+  min-height: 48px !important;
+  font-size: 1.7rem !important;
+}
+.words-filter-wide {
+  min-width: 78px !important;
+  min-height: 48px !important;
+  font-size: 1.6rem !important;
+}
+.words-search-wide {
+  min-width: 66px !important;
+  min-height: 46px !important;
+  font-size: 1.48rem !important;
+}
+
+/* 7단계 화면 테마 · 포인트 컬러 단차 칼정렬 & 버튼 크기 통일 */
+.prefs-aligned-grid {
+  align-items: start;
+}
+.prefs-col {
+  display: flex;
+  flex-direction: column;
+}
+.prefs-label-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-height: 30px;
+  margin-bottom: 8px;
+}
+.prefs-label-row .field-label {
+  margin: 0;
+  line-height: 1.2;
+}
+.prefs-col .theme-tile-grid,
+.prefs-col .accent-grid {
+  margin-top: 0 !important;
+}
+.prefs-tile-eq {
+  height: 76px !important;
+  min-height: 76px !important;
+  padding: 10px 8px !important;
+  box-sizing: border-box;
+}
+.prefs-col .accent-tile.prefs-tile-eq {
+  font-size: .95rem;
+}
+.prefs-col .visual-tile.prefs-tile-eq .vt-ico {
+  font-size: 1.3rem;
+}
+.prefs-col .visual-tile.prefs-tile-eq .vt-lbl {
+  font-size: .88rem;
+}
+.prefs-col .visual-tile.prefs-tile-eq .vt-sub {
+  font-size: .7rem;
+}
+
 /* ===== Mobile Overrides (<=640px) — Always Last ===== */
 @media (max-width: 640px) {
   .cello-dock-tab {
@@ -1622,4 +1792,7 @@ input[type="range"] {
   .theme-tile-grid { grid-template-columns: 1fr !important; }
   .danger-split { grid-template-columns: 1fr !important; }
   .home-flashcard { padding: 22px 14px; }
+  .words-tool-wide, .words-filter-wide { min-width: 64px !important; }
+  .words-search-wide { min-width: 54px !important; }
+  .study-act-btn { min-height: 42px; padding: 0 16px; font-size: .94rem; }
 }

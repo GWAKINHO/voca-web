@@ -229,10 +229,14 @@
         var limitH = getCollapsedHeight();
 
         if (!isExpanded) {
-          body.style.maxHeight = limitH + "px";
+          body.style.transition = "none";
+          body.style.maxHeight = body.getBoundingClientRect().height + "px";
           void body.offsetHeight;
-          sec.classList.add("is-expanded");
-          body.style.maxHeight = body.scrollHeight + "px";
+          body.style.transition = "";
+          window.requestAnimationFrame(function () {
+            sec.classList.add("is-expanded");
+            body.style.maxHeight = body.scrollHeight + "px";
+          });
           btn.setAttribute("aria-expanded", "true");
           btn.setAttribute("aria-label", "접기");
           btn.title = "접기";
@@ -245,13 +249,20 @@
           };
           body.addEventListener("transitionend", onOpenEnd);
         } else {
-          body.style.maxHeight = body.scrollHeight + "px";
+          var currentH = body.scrollHeight;
+          body.style.transition = "none";
+          body.style.maxHeight = currentH + "px";
           void body.offsetHeight;
-          sec.classList.remove("is-expanded");
-          body.style.maxHeight = limitH + "px";
+          body.style.transition = "";
           btn.setAttribute("aria-expanded", "false");
           btn.setAttribute("aria-label", expandLabel);
           btn.title = expandLabel;
+          window.requestAnimationFrame(function () {
+            window.requestAnimationFrame(function () {
+              sec.classList.remove("is-expanded");
+              body.style.maxHeight = limitH + "px";
+            });
+          });
           if (scrollEl) {
             var cRect = scrollEl.getBoundingClientRect();
             var sRect = sec.getBoundingClientRect();

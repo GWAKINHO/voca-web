@@ -73,10 +73,14 @@ def build_study_state(conn, uid, index=0):
         }
 
     starred_ids = ws.get_starred_ids(conn, user_id=uid)
+    cur = dict(cards[i])
+    ex = ss.get_example(cur["en"], cur["ko"])
+    cur["example_en"] = ex["en"]
+    cur["example_ko"] = ex["ko"]
     return {
         "state": "card",
         "day_no": day_no,
-        "card": cards[i],
+        "card": cur,
         "cards": cards,
         "base_cards": base_cards,
         "starred_ids": starred_ids,
@@ -103,6 +107,8 @@ def _study_state_payload(conn, uid, st):
                 "id": card["id"],
                 "en": card["en"],
                 "ko": card["ko"],
+                "example_en": card["example_en"],
+                "example_ko": card["example_ko"],
                 "starred": card["id"] in st["starred_ids"],
                 "star_url": url_for("words.toggle_star", word_id=card["id"]),
             }

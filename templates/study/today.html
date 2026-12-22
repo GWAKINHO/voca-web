@@ -45,19 +45,32 @@
     <div class="progress-fill" style="width:{{ ((i + 1) * 100 // total) if total else 0 }}%;"></div>
   </div>
 
-  <section class="card flashcard flashcard-clickable" id="flashcard-box" data-word="{{ card['en'] }}">
+  <section class="card flashcard flashcard-clickable" id="flashcard-box" data-word="{{ card['en'] }}" data-example-en="{{ card['example_en'] }}">
     <div class="flashcard-word-row">
       <p class="flashcard-word" style="margin:0;">{{ card['en'] }}</p>
-      <button type="button" id="tts-play-btn" class="tts-btn" title="발음 듣기 (R)" aria-label="발음 듣기">🔊</button>
-      <button type="button" id="card-star-btn" class="tts-btn star-btn {{ 'is-starred' if card['id'] in starred_ids }}" data-url="{{ url_for('words.toggle_star', word_id=card['id']) }}" title="별표 토글" aria-label="별표 토글">⭐</button>
-      <button type="button" id="card-again-btn" class="btn btn-tonal btn-sm" title="헷갈리는 단어 — 오늘 끝에서 한 번 더 복습">🔁 다시 보기</button>
-      <button type="button" id="card-pass-btn" class="btn btn-outlined btn-sm" title="이미 아는 단어 빠르게 넘기기">✓ 아는 단어 (Pass)</button>
+      <button type="button" id="tts-play-btn" class="tts-svg-btn" title="단어 발음 듣기 (R)" aria-label="단어 발음 듣기">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.8 5.8a9 9 0 0 1 0 12.4"/></svg>
+      </button>
     </div>
-    <div class="flashcard-slot">
-      <p class="flashcard-meaning" id="card-meaning" style="{% if not show %}display:none;{% endif %}">{{ card['ko'] }}</p>
+    <div class="flashcard-slot home-flashcard-slot">
+      <p class="flashcard-meaning flashcard-meaning-lg" id="card-meaning" style="{% if not show %}display:none;{% endif %}">{{ card['ko'] }}</p>
+      <div class="flashcard-example" id="card-example-box" style="{% if not show %}display:none;{% endif %}">
+        <div class="flashcard-ex-row">
+          <span class="flashcard-ex-en">{{ card['example_en'] }}</span>
+          <button type="button" id="card-ex-tts-btn" class="tts-mini-btn" title="예문 발음 듣기" aria-label="예문 발음 듣기">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>
+          </button>
+        </div>
+        <p class="flashcard-ex-ko">{{ card['example_ko'] }}</p>
+      </div>
       <p class="flashcard-tap-hint" id="tap-hint-text" style="margin:0;">
-        {% if show %}한 번 더 클릭하면 다음 카드로 넘어갑니다{% else %}카드를 누르면 뜻과 발음이 나옵니다{% endif %}
+        {% if show %}한 번 더 클릭하면 다음 카드로 넘어갑니다{% else %}카드를 누르면 뜻·예문·발음이 나옵니다{% endif %}
       </p>
+    </div>
+    <div class="flashcard-action-bar">
+      <button type="button" id="card-star-btn" class="btn btn-outlined study-act-btn star-pill-btn {{ 'is-starred' if card['id'] in starred_ids }}" data-url="{{ url_for('words.toggle_star', word_id=card['id']) }}" title="별표 토글" aria-label="별표 토글">⭐ 별표</button>
+      <button type="button" id="card-again-btn" class="btn btn-tonal study-act-btn" title="헷갈리는 단어 — 오늘 끝에서 한 번 더 복습">🔁 다시 보기</button>
+      <button type="button" id="card-pass-btn" class="btn study-act-btn" title="이미 아는 단어 빠르게 넘기기">✓ Pass</button>
     </div>
 
     <form method="post" action="{{ url_for('study.next_card') }}" id="next-card-form" style="display:none;">
@@ -108,7 +121,10 @@
     var box = document.getElementById('flashcard-box');
     if (!box) return;
     var word = box.dataset.word || '';
+    var exampleEn = box.dataset.exampleEn || '';
     var meaning = document.getElementById('card-meaning');
+    var exampleBox = document.getElementById('card-example-box');
+    var exTtsBtn = document.getElementById('card-ex-tts-btn');
     var tapHint = document.getElementById('tap-hint-text');
     var nextForm = document.getElementById('next-card-form');
     var againForm = document.getElementById('again-card-form');
@@ -212,6 +228,7 @@
       if (!revealed) {
         revealed = true;
         if (meaning) meaning.style.display = '';
+        if (exampleBox) exampleBox.style.display = '';
         if (tapHint) tapHint.textContent = '한 번 더 클릭하면 다음 카드로 넘어갑니다';
         if (ui) {
           ui.playSound('flip');
@@ -231,6 +248,13 @@
         e.stopPropagation();
         var ui = getUI();
         if (ui) ui.speak(word, 'en-US');
+      });
+    }
+    if (exTtsBtn) {
+      exTtsBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var ui = getUI();
+        if (ui && exampleEn) ui.speak(exampleEn, 'en-US');
       });
     }
     var initUI = getUI();

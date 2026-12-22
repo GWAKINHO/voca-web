@@ -198,21 +198,24 @@
   </div>
   <p class="subtitle" style="margin-bottom:16px;">이 기기 브라우저에 즉시 저장되며 새로고침 후에도 유지됩니다.</p>
 
-  <div class="settings-grid" style="gap:18px;">
-    <div>
-      <label class="field-label">화면 테마 <span id="os-theme-badge" class="chip" style="margin-left:6px;"></span></label>
+  <div class="settings-grid prefs-aligned-grid" style="gap:18px;">
+    <div class="prefs-col">
+      <div class="prefs-label-row">
+        <label class="field-label">화면 테마</label>
+        <span id="os-theme-badge" class="chip"></span>
+      </div>
       <div class="visual-tile-grid theme-tile-grid">
-        <label class="visual-tile visual-tile-lg" title="PC/스마트폰의 다크·라이트 설정을 자동으로 따릅니다">
+        <label class="visual-tile prefs-tile-eq" title="PC/스마트폰의 다크·라이트 설정을 자동으로 따릅니다">
           <input type="radio" name="ui_theme" value="system">
           <span class="vt-ico">💻</span><span class="vt-lbl">시스템</span>
-          <span class="vt-sub">기기 OS 자동 연동</span>
+          <span class="vt-sub">OS 자동 연동</span>
         </label>
-        <label class="visual-tile visual-tile-lg">
+        <label class="visual-tile prefs-tile-eq">
           <input type="radio" name="ui_theme" value="light">
           <span class="vt-ico">☀️</span><span class="vt-lbl">라이트</span>
           <span class="vt-sub">밝은 화면</span>
         </label>
-        <label class="visual-tile visual-tile-lg">
+        <label class="visual-tile prefs-tile-eq">
           <input type="radio" name="ui_theme" value="dark">
           <span class="vt-ico">🌙</span><span class="vt-lbl">다크</span>
           <span class="vt-sub">어두운 화면</span>
@@ -220,13 +223,16 @@
       </div>
     </div>
 
-    <div>
-      <label class="field-label">포인트 컬러 (메뉴바 · 잔디 · 차트 · 버튼 전체 통일)</label>
+    <div class="prefs-col">
+      <div class="prefs-label-row">
+        <label class="field-label">포인트 컬러</label>
+        <span class="chip">메뉴바 · 잔디 · 차트 통일</span>
+      </div>
       <div class="accent-grid">
-        <label class="accent-tile accent-blue"><input type="radio" name="ui_accent" value="blue">블루</label>
-        <label class="accent-tile accent-green"><input type="radio" name="ui_accent" value="green">그린</label>
-        <label class="accent-tile accent-purple"><input type="radio" name="ui_accent" value="purple">퍼플</label>
-        <label class="accent-tile accent-rose"><input type="radio" name="ui_accent" value="rose">로즈</label>
+        <label class="accent-tile accent-blue prefs-tile-eq"><input type="radio" name="ui_accent" value="blue">블루</label>
+        <label class="accent-tile accent-green prefs-tile-eq"><input type="radio" name="ui_accent" value="green">그린</label>
+        <label class="accent-tile accent-purple prefs-tile-eq"><input type="radio" name="ui_accent" value="purple">퍼플</label>
+        <label class="accent-tile accent-rose prefs-tile-eq"><input type="radio" name="ui_accent" value="rose">로즈</label>
       </div>
     </div>
 

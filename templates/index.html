@@ -385,7 +385,7 @@
 {% if dashboard %}
 {% set from_home = true %}
 <!-- 2단 · 오늘 암기 바로 하기 -->
-<div class="home-section is-viewport-fit" id="sec-study" data-nav-section="study">
+<div class="home-section" id="sec-study" data-nav-section="study">
 <section class="card home-routine-section" id="home-study">
   <div class="dash-header">
     <div>
@@ -427,6 +427,7 @@
       tabindex="0"
       data-word-id="{{ home_study['card']['id'] if home_study['card'] else '' }}"
       data-word="{{ home_study['card']['en'] if home_study['card'] else '' }}"
+      data-example-en="{{ home_study['card']['example_en'] if home_study['card'] else '' }}"
       data-index="{{ home_study['i'] }}"
       data-next-url="{{ url_for('study.next_card') }}"
       data-again-url="{{ url_for('study.review_again') }}"
@@ -436,24 +437,37 @@
     >
       <div class="flashcard-word-row">
         <p class="flashcard-word" id="hs-word" style="margin:0;">{{ home_study['card']['en'] if home_study['card'] else '' }}</p>
-        <button type="button" id="hs-tts-btn" class="tts-btn" title="발음 듣기" aria-label="발음 듣기">🔊</button>
+        <button type="button" id="hs-tts-btn" class="tts-svg-btn" title="단어 발음 듣기" aria-label="단어 발음 듣기">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.8 5.8a9 9 0 0 1 0 12.4"/></svg>
+        </button>
+      </div>
+      <div class="flashcard-slot home-flashcard-slot">
+        <p class="flashcard-meaning flashcard-meaning-lg" id="hs-meaning" style="display:none;">{{ home_study['card']['ko'] if home_study['card'] else '' }}</p>
+        <div class="flashcard-example" id="hs-example-box" style="display:none;">
+          <div class="flashcard-ex-row">
+            <span class="flashcard-ex-en" id="hs-ex-en">{{ home_study['card']['example_en'] if home_study['card'] else '' }}</span>
+            <button type="button" id="hs-ex-tts-btn" class="tts-mini-btn" title="예문 발음 듣기" aria-label="예문 발음 듣기">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>
+            </button>
+          </div>
+          <p class="flashcard-ex-ko" id="hs-ex-ko">{{ home_study['card']['example_ko'] if home_study['card'] else '' }}</p>
+        </div>
+        <p class="flashcard-tap-hint" id="hs-tap-hint" style="margin:0;">카드를 누르면 뜻·예문·발음이 나옵니다</p>
+      </div>
+      <div class="flashcard-action-bar">
         <button
           type="button"
           id="hs-star-btn"
-          class="tts-btn star-btn {{ 'is-starred' if home_study['card'] and home_study['card']['id'] in home_study['starred_ids'] }}"
+          class="btn btn-outlined study-act-btn star-pill-btn {{ 'is-starred' if home_study['card'] and home_study['card']['id'] in home_study['starred_ids'] }}"
           data-url="{{ url_for('words.toggle_star', word_id=home_study['card']['id']) if home_study['card'] else '' }}"
           title="별표 토글"
           aria-label="별표 토글"
-        >⭐</button>
-        <button type="button" id="hs-again-btn" class="btn btn-tonal btn-sm" title="헷갈리는 단어 — 오늘 끝에서 한 번 더 복습">🔁 다시 보기</button>
-        <button type="button" id="hs-pass-btn" class="btn btn-outlined btn-sm" title="이미 아는 단어 빠르게 넘기기">✓ Pass</button>
-      </div>
-      <div class="flashcard-slot">
-        <p class="flashcard-meaning" id="hs-meaning" style="display:none;">{{ home_study['card']['ko'] if home_study['card'] else '' }}</p>
-        <p class="flashcard-tap-hint" id="hs-tap-hint" style="margin:0;">카드를 누르면 뜻과 발음이 나옵니다</p>
+        >⭐ 별표</button>
+        <button type="button" id="hs-again-btn" class="btn btn-tonal study-act-btn" title="헷갈리는 단어 — 오늘 끝에서 한 번 더 복습">🔁 다시 보기</button>
+        <button type="button" id="hs-pass-btn" class="btn study-act-btn" title="이미 아는 단어 빠르게 넘기기">✓ Pass</button>
       </div>
       <p class="kbd-hint">
-        <span class="kbd-key">👆</span> 뜻·발음 ·
+        <span class="kbd-key">👆</span> 뜻·예문·발음 ·
         <span class="kbd-key">👆👆</span> 다음 카드 ·
         <span class="kbd-key">🔁</span> 다시 보기 ·
         <span class="kbd-key">✓</span> Pass
@@ -809,6 +823,10 @@ document.addEventListener('DOMContentLoaded', function () {
   if (box) {
     var wordEl = document.getElementById('hs-word');
     var meaningEl = document.getElementById('hs-meaning');
+    var exampleBox = document.getElementById('hs-example-box');
+    var exEnEl = document.getElementById('hs-ex-en');
+    var exKoEl = document.getElementById('hs-ex-ko');
+    var exTtsBtn = document.getElementById('hs-ex-tts-btn');
     var tapHintEl = document.getElementById('hs-tap-hint');
     var ttsBtn = document.getElementById('hs-tts-btn');
     var starBtn = document.getElementById('hs-star-btn');
@@ -827,6 +845,7 @@ document.addEventListener('DOMContentLoaded', function () {
     var busy = false;
     var curWordId = box.dataset.wordId || '';
     var curWord = box.dataset.word || '';
+    var curExampleEn = box.dataset.exampleEn || '';
     var curIndex = parseInt(box.dataset.index || '0', 10) || 0;
 
     function getUI() { return window.SmartVocaUI || null; }
@@ -879,9 +898,11 @@ document.addEventListener('DOMContentLoaded', function () {
         box.style.display = '';
         curWordId = String(data.card.id);
         curWord = data.card.en || '';
+        curExampleEn = data.card.example_en || '';
         curIndex = data.i || 0;
         box.dataset.wordId = curWordId;
         box.dataset.word = curWord;
+        box.dataset.exampleEn = curExampleEn;
         box.dataset.index = String(curIndex);
         revealed = false;
 
@@ -890,7 +911,10 @@ document.addEventListener('DOMContentLoaded', function () {
           meaningEl.textContent = data.card.ko || '';
           meaningEl.style.display = 'none';
         }
-        if (tapHintEl) tapHintEl.textContent = '카드를 누르면 뜻과 발음이 나옵니다';
+        if (exEnEl) exEnEl.textContent = curExampleEn;
+        if (exKoEl) exKoEl.textContent = data.card.example_ko || '';
+        if (exampleBox) exampleBox.style.display = 'none';
+        if (tapHintEl) tapHintEl.textContent = '카드를 누르면 뜻·예문·발음이 나옵니다';
         if (starBtn) {
           starBtn.dataset.url = data.card.star_url || '';
           starBtn.classList.toggle('is-starred', !!data.card.starred);
@@ -926,6 +950,7 @@ document.addEventListener('DOMContentLoaded', function () {
       if (!revealed) {
         revealed = true;
         if (meaningEl) meaningEl.style.display = '';
+        if (exampleBox) exampleBox.style.display = '';
         if (tapHintEl) tapHintEl.textContent = '한 번 더 클릭하면 다음 카드로 넘어갑니다';
         if (ui) {
           ui.playSound('flip');
@@ -962,6 +987,14 @@ document.addEventListener('DOMContentLoaded', function () {
         e.stopPropagation();
         var ui = getUI();
         if (ui) ui.speak(curWord, 'en-US');
+      });
+    }
+
+    if (exTtsBtn) {
+      exTtsBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var ui = getUI();
+        if (ui && curExampleEn) ui.speak(curExampleEn, 'en-US');
       });
     }
 
