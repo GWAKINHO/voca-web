@@ -43,7 +43,7 @@
     <div class="flashcard-word-row">
       <p class="flashcard-word" style="margin:0;">{{ card['en'] }}</p>
       <button type="button" id="tts-play-btn" class="tts-btn" title="발음 듣기 (R)" aria-label="발음 듣기">🔊</button>
-      <button type="button" id="card-star-btn" class="tts-btn" data-url="{{ url_for('words.toggle_star', word_id=card['id']) }}" title="별표 토글" aria-label="별표 토글">{{ '★' if card['id'] in starred_ids else '☆' }}</button>
+      <button type="button" id="card-star-btn" class="tts-btn star-btn {{ 'is-starred' if card['id'] in starred_ids }}" data-url="{{ url_for('words.toggle_star', word_id=card['id']) }}" title="별표 토글" aria-label="별표 토글">{{ '★' if card['id'] in starred_ids else '☆' }}</button>
       <button type="button" id="card-pass-btn" class="btn btn-outlined btn-sm" title="이미 아는 단어 빠르게 넘기기">✓ 아는 단어 (Pass)</button>
     </div>
     <div class="flashcard-slot">
@@ -73,10 +73,10 @@
     <div class="cello-scope" data-cellophane-scope="today">
       <aside class="cello-dock" role="region" aria-label="셀로판지 암기 필터">
         <button type="button" class="cello-dock-tab" data-cello-dock-tab aria-expanded="false" title="셀로판지 열기/접기">
-          <span class="cello-tab-state">OFF</span>
+          <span class="cello-tab-state">ON</span>
         </button>
         <div class="cello-dock-panel">
-          <button type="button" class="cello-btn cello-toggle-btn" data-cello-toggle>🟥 OFF</button>
+          <button type="button" class="cello-btn cello-toggle-btn" data-cello-toggle>🟥 ON</button>
           <button type="button" class="cello-btn cello-target-single" data-cello-target-toggle title="뜻/단어 전환">뜻</button>
           <div class="cello-grid-3">
             <button type="button" class="cello-swatch is-red" data-cello-color="red" title="적색" aria-label="적색"></button>
@@ -173,6 +173,7 @@
           .then(function (data) {
             if (typeof data.starred === 'boolean') {
               starBtn.textContent = data.starred ? '★' : '☆';
+              starBtn.classList.toggle('is-starred', data.starred);
               var ui = getUI();
               if (ui) ui.playSound('flip');
             }

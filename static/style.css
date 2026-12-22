@@ -1070,3 +1070,14 @@ input[type="range"] {
   font-size: .72rem; font-weight: 800; letter-spacing: .02em;
   pointer-events: none;
 }
+
+.star-btn {
+  font-size: 1.25rem !important;
+  font-weight: 900 !important;
+  line-height: 1 !important;
+  text-shadow: 0 0 .6px currentColor;
+}
+.star-btn.is-starred {
+  color: #f59e0b !important;
+  border-color: #f59e0b !important;
+}

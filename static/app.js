@@ -226,11 +226,11 @@
       if (dockTab) {
         dockTab.setAttribute("aria-expanded", state.dockOpen ? "true" : "false");
         var tabState = dockTab.querySelector(".cello-tab-state");
-        if (tabState) tabState.textContent = state.on ? "ON" : "OFF";
+        if (tabState) tabState.textContent = state.on ? "OFF" : "ON";
       }
       if (toggleBtn) {
         var colorEmoji = { red: "🟥", green: "🟩", blue: "🟦" }[state.color] || "🟥";
-        toggleBtn.textContent = state.on ? (colorEmoji + " ON") : (colorEmoji + " OFF");
+        toggleBtn.textContent = state.on ? (colorEmoji + " OFF") : (colorEmoji + " ON");
         toggleBtn.classList.toggle("is-active", state.on);
         toggleBtn.setAttribute("aria-pressed", state.on ? "true" : "false");
       }
