@@ -248,17 +248,20 @@
     }
 
     function syncSheetMask() {
-      scope.querySelectorAll(".is-under-sheet").forEach(function (el) {
-        el.classList.remove("is-under-sheet");
-      });
-      if (!state.on || !sheet || !sheet.classList.contains("is-visible")) return;
+      var active = state.on && sheet && sheet.classList.contains("is-visible");
+      if (!active) {
+        scope.querySelectorAll(".is-under-sheet").forEach(function (el) {
+          el.classList.remove("is-under-sheet");
+        });
+        return;
+      }
       var sRect = sheet.getBoundingClientRect();
+      var topEdge = sRect.top + 6;
+      var botEdge = sRect.bottom - 6;
       getTargetCells().forEach(function (cell) {
         var r = cell.getBoundingClientRect();
-        var cy = (r.top + r.bottom) / 2;
-        if (cy >= sRect.top && cy <= sRect.bottom) {
-          cell.classList.add("is-under-sheet");
-        }
+        var covered = (r.bottom > topEdge && r.top < botEdge);
+        cell.classList.toggle("is-under-sheet", covered);
       });
     }
 
@@ -417,14 +420,9 @@
       syncSheetToScroll();
       syncDockToScroll();
     }
-    var scrollRaf = 0;
     function onAnyScroll() {
-      if (scrollRaf) return;
-      scrollRaf = window.requestAnimationFrame(function () {
-        scrollRaf = 0;
-        syncSheetToScroll();
-        syncDockToScroll();
-      });
+      syncSheetToScroll();
+      syncDockToScroll();
     }
     if (scrollEl) scrollEl.addEventListener("scroll", onAnyScroll, { passive: true });
     window.addEventListener("scroll", onAnyScroll, { passive: true });

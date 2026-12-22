@@ -1054,7 +1054,6 @@ input[type="range"] {
 .cello-scope.cello-active.cello-target-en .cello-en strong {
   color: var(--cello-ink);
   font-weight: 700;
-  transition: color .14s ease, filter .14s ease, opacity .14s ease;
 }
 
 /* 진하게: 시트 아래로 들어간 대상 셀 100% 가림 */
