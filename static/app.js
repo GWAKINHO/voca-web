@@ -146,7 +146,6 @@
     var sheet = scope.querySelector(".cello-sheet");
     var dock = scope.querySelector(".cello-dock");
     var dockTab = scope.querySelector("[data-cello-dock-tab]");
-    var dockClose = scope.querySelector("[data-cello-dock-close]");
     var toggleBtn = scope.querySelector("[data-cello-toggle]");
     var colorBtns = scope.querySelectorAll("[data-cello-color]");
     var targetToggleBtn = scope.querySelector("[data-cello-target-toggle]");
@@ -266,12 +265,6 @@
     if (dockTab) {
       dockTab.addEventListener("click", function () {
         state.dockOpen = !state.dockOpen;
-        render();
-      });
-    }
-    if (dockClose) {
-      dockClose.addEventListener("click", function () {
-        state.dockOpen = false;
         render();
       });
     }

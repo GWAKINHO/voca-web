@@ -986,14 +986,6 @@ input[type="range"] {
   box-shadow: -8px 8px 28px rgba(0, 0, 0, .16);
 }
 .cello-dock.is-open .cello-dock-panel { display: flex; }
-.cello-dock-head {
-  display: flex; align-items: center; gap: 6px;
-}
-.cello-dock-close {
-  padding: 0 9px; border-radius: 10px; font-size: .82rem; font-weight: 800;
-  background: var(--md-surface-variant); color: var(--md-on-surface-variant);
-  border: none; cursor: pointer; min-height: 36px; flex-shrink: 0;
-}
 .cello-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 .cello-btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 5px;
@@ -1005,7 +997,7 @@ input[type="range"] {
 .cello-btn.is-active {
   background: var(--cello-ink); color: #ffffff; border-color: var(--cello-ink);
 }
-.cello-toggle-btn { flex: 1; font-size: .86rem; min-height: 36px; }
+.cello-toggle-btn { width: 100%; font-size: .86rem; min-height: 36px; }
 .cello-target-single { width: 100%; }
 .cello-swatch {
   height: 34px; border-radius: 10px; border: 2px solid transparent;
