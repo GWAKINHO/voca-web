@@ -197,22 +197,37 @@
       sheet.style.width = Math.max(90, width) + "px";
     }
 
+    var scrollEl = scope.closest(".main-scroll") || document.querySelector(".main-scroll");
+
     function syncDockToScroll() {
       if (!dock) return;
-      var winH = window.innerHeight || 800;
-      var docH = document.documentElement.scrollHeight || winH;
       var dockH = dock.offsetHeight || 150;
-      var minTop = 84;
-      var maxTop = Math.max(minTop, winH - dockH - 24);
-      var maxScroll = docH - winH;
+      var topBound, bottomBound, scrollTop, maxScroll, sbWidth = 0;
+      if (scrollEl && scrollEl.scrollHeight > scrollEl.clientHeight) {
+        var rect = scrollEl.getBoundingClientRect();
+        topBound = rect.top + 8;
+        bottomBound = rect.bottom - 12;
+        scrollTop = scrollEl.scrollTop;
+        maxScroll = scrollEl.scrollHeight - scrollEl.clientHeight;
+        sbWidth = Math.max(0, scrollEl.offsetWidth - scrollEl.clientWidth);
+      } else {
+        var winH = window.innerHeight || 800;
+        topBound = 84;
+        bottomBound = winH - 24;
+        scrollTop = window.scrollY || 0;
+        maxScroll = (document.documentElement.scrollHeight || winH) - winH;
+      }
+      var minTop = Math.round(topBound);
+      var maxTop = Math.max(minTop, Math.round(bottomBound - dockH));
       var nextTop;
       if (maxScroll <= 0) {
         nextTop = Math.round((minTop + maxTop) / 2);
       } else {
-        var ratio = Math.max(0, Math.min(1, window.scrollY / maxScroll));
+        var ratio = Math.max(0, Math.min(1, scrollTop / maxScroll));
         nextTop = Math.round(minTop + ratio * (maxTop - minTop));
       }
       dock.style.top = nextTop + "px";
+      dock.style.right = sbWidth + "px";
     }
 
     function syncSheetMask() {
@@ -372,13 +387,15 @@
       syncDockToScroll();
     }
     var scrollRaf = 0;
-    window.addEventListener("scroll", function () {
+    function onAnyScroll() {
       if (scrollRaf) return;
       scrollRaf = window.requestAnimationFrame(function () {
         scrollRaf = 0;
         syncDockToScroll();
       });
-    }, { passive: true });
+    }
+    if (scrollEl) scrollEl.addEventListener("scroll", onAnyScroll, { passive: true });
+    window.addEventListener("scroll", onAnyScroll, { passive: true });
     window.addEventListener("resize", onLayoutChange);
     var tableWrap = stage.querySelector(".table-wrap");
     if (tableWrap) tableWrap.addEventListener("scroll", onLayoutChange);
