@@ -956,13 +956,12 @@ input[type="range"] {
 }
 .cello-dock-tab {
   display: flex; flex-direction: column; align-items: center; justify-content: center;
-  gap: 6px; padding: 14px 10px;
+  padding: 48px 10px; min-height: 150px; min-width: 46px;
   border-radius: 16px 0 0 16px;
   background: var(--cello-tab-bg); color: var(--cello-ink);
   border: 2px solid var(--cello-ink); border-right: none;
   box-shadow: -4px 4px 18px rgba(0, 0, 0, .14);
-  cursor: pointer; font-size: .78rem; font-weight: 800; line-height: 1.2;
-  min-width: 44px;
+  cursor: pointer; font-size: .88rem; font-weight: 900; line-height: 1;
   transition: background .15s ease, border-color .15s ease, color .15s ease;
 }
 .cello-dock-tab:hover { filter: brightness(.97); }
@@ -970,13 +969,8 @@ input[type="range"] {
   background: var(--cello-ink); color: #ffffff;
   border-color: var(--cello-ink);
 }
-.cello-tab-label { writing-mode: vertical-rl; letter-spacing: .08em; }
 .cello-tab-state {
-  font-size: .64rem; font-weight: 800; padding: 2px 5px; border-radius: 999px;
-  background: rgba(0, 0, 0, .08); color: inherit;
-}
-.cello-dock.is-on .cello-tab-state {
-  background: rgba(255, 255, 255, .24); color: #ffffff;
+  font-size: .82rem; font-weight: 900; letter-spacing: .04em; color: inherit;
 }
 .cello-dock-panel {
   display: none; flex-direction: column; gap: 8px;
