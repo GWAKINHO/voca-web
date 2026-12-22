@@ -43,7 +43,7 @@
     <div class="flashcard-word-row">
       <p class="flashcard-word" style="margin:0;">{{ card['en'] }}</p>
       <button type="button" id="tts-play-btn" class="tts-btn" title="발음 듣기 (R)" aria-label="발음 듣기">🔊</button>
-      <button type="button" id="card-star-btn" class="tts-btn star-btn {{ 'is-starred' if card['id'] in starred_ids }}" data-url="{{ url_for('words.toggle_star', word_id=card['id']) }}" title="별표 토글" aria-label="별표 토글">{{ '★' if card['id'] in starred_ids else '☆' }}</button>
+      <button type="button" id="card-star-btn" class="tts-btn star-btn {{ 'is-starred' if card['id'] in starred_ids }}" data-url="{{ url_for('words.toggle_star', word_id=card['id']) }}" title="별표 토글" aria-label="별표 토글">⭐</button>
       <button type="button" id="card-pass-btn" class="btn btn-outlined btn-sm" title="이미 아는 단어 빠르게 넘기기">✓ 아는 단어 (Pass)</button>
     </div>
     <div class="flashcard-slot">
@@ -173,7 +173,6 @@
           .then(function (r) { return r.json(); })
           .then(function (data) {
             if (typeof data.starred === 'boolean') {
-              starBtn.textContent = data.starred ? '★' : '☆';
               starBtn.classList.toggle('is-starred', data.starred);
               var ui = getUI();
               if (ui) ui.playSound('flip');

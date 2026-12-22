@@ -95,7 +95,7 @@
               <td class="col-center col-seq nowrap">{{ (page - 1) * per_page + loop.index }}</td>
               <td class="col-center col-star">
                 <form method="post" action="{{ url_for('words.toggle_star', word_id=row['id']) }}" class="star-form">
-                  <button type="submit" class="btn-outlined btn-sm star-btn {{ 'is-starred' if row['id'] in starred_ids }}" title="별표 토글" aria-label="별표 토글">{{ '★' if row['id'] in starred_ids else '☆' }}</button>
+                  <button type="submit" class="btn-outlined btn-sm star-btn {{ 'is-starred' if row['id'] in starred_ids }}" title="별표 토글" aria-label="별표 토글">⭐</button>
                 </form>
               </td>
               <td class="cello-en"><strong>{{ row['en'] }}</strong></td>

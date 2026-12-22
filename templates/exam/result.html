@@ -68,7 +68,7 @@
                 {% set speak_txt = item['prompt'].split(' = ')[0] if item['direction'] == 'en_ko' else item['expected'] %}
                 <button type="button" class="btn-outlined btn-sm result-tts-btn" data-word="{{ speak_txt }}" title="발음 듣기">🔊</button>
                 {% if item['word_id'] is not none %}
-                  <button type="button" class="btn-outlined btn-sm result-star-btn star-btn {{ 'is-starred' if item['word_id'] in starred_ids }}" data-url="{{ url_for('words.toggle_star', word_id=item['word_id']) }}" title="별표 저장">{{ '★' if item['word_id'] in starred_ids else '☆' }}</button>
+                  <button type="button" class="btn-outlined btn-sm result-star-btn star-btn {{ 'is-starred' if item['word_id'] in starred_ids }}" data-url="{{ url_for('words.toggle_star', word_id=item['word_id']) }}" title="별표 저장">⭐</button>
                 {% endif %}
               </div>
             </td>
@@ -93,7 +93,6 @@
           .then(function (r) { return r.json(); })
           .then(function (data) {
             if (typeof data.starred === 'boolean') {
-              btn.textContent = data.starred ? '★' : '☆';
               btn.classList.toggle('is-starred', data.starred);
               if (window.SmartVocaUI) window.SmartVocaUI.playSound('flip');
             }
