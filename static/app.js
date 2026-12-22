@@ -264,7 +264,15 @@
 
     if (dockTab) {
       dockTab.addEventListener("click", function () {
-        state.dockOpen = !state.dockOpen;
+        if (state.on) {
+          state.on = false;
+          state.dockOpen = false;
+          setStored(KEYS.celloOn, "off");
+        } else {
+          state.on = true;
+          state.dockOpen = true;
+          setStored(KEYS.celloOn, "on");
+        }
         render();
       });
     }
