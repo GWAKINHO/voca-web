@@ -400,10 +400,15 @@ details summary::-webkit-details-marker { display: none; }
 .demo-opt.is-correct { background: var(--md-success-container); color: var(--md-on-success-container); border-color: var(--md-success); }
 .demo-opt.is-wrong { background: var(--md-error-container); color: var(--md-on-error-container); border-color: var(--md-error); }
 
-.faq-list { display: flex; flex-direction: column; gap: 8px; }
-.faq-item { border: 1px solid var(--md-outline-variant); border-radius: 14px; padding: 12px 16px; background: var(--md-surface); }
-.faq-item summary { display: flex; justify-content: space-between; align-items: center; color: var(--md-on-surface); }
-.faq-item p { margin: 10px 0 0; font-size: .9rem; color: var(--md-on-surface-variant); }
+.faq-list { display: flex; flex-direction: column; gap: 10px; }
+.faq-item { border: 1px solid var(--md-outline-variant); border-radius: 14px; padding: 13px 16px; background: var(--md-surface); transition: border-color .15s ease; }
+.faq-item[open] { border-color: color-mix(in srgb, var(--md-primary) 42%, var(--md-outline-variant)); }
+.faq-item summary { display: flex; justify-content: space-between; align-items: center; gap: 12px; color: var(--md-on-surface); }
+.faq-q { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; font-size: .96rem; }
+.faq-chevron { font-size: 1.05rem; color: var(--md-on-surface-variant); transition: transform .2s ease; flex-shrink: 0; }
+.faq-item[open] .faq-chevron { transform: rotate(180deg); color: var(--md-primary); }
+.faq-item p { margin: 10px 0 0; font-size: .92rem; color: var(--md-on-surface-variant); line-height: 1.6; }
+.home-faq-card { margin-top: 28px; }
 
 /* Issue #28~#32: Wide Dashboard, Home Footer, Mobile Bottom Tab Bar, Settings Header, One-Tap Flashcard */
 .home-footer { margin-top: 24px; display: flex; justify-content: flex-end; gap: 24px; flex-wrap: wrap; }
@@ -965,76 +970,54 @@ input[type="range"] {
   .demo-center-wrap .demo-opt { min-height: 52px; font-size: .98rem; }
 }
 
-/* ===== Accessible 4-Color Cellophane Dock & Column-Aligned Sheet ===== */
-.cello-dock {
-  position: fixed; right: 0; top: 84px;
-  z-index: 60; display: flex; align-items: stretch;
+/* ===== Accessible 3-Color Non-Interfering Cellophane Filter (#73, #61) ===== */
+.words-list-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
 }
-.cello-dock-tab {
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
-  padding: 48px 10px; min-height: 150px; min-width: 46px;
-  border-radius: 16px 0 0 16px;
-  background: var(--cello-tab-bg); color: var(--cello-ink);
-  border: 2px solid var(--cello-ink); border-right: none;
-  box-shadow: -4px 4px 18px rgba(0, 0, 0, .14);
-  cursor: pointer; font-size: .88rem; font-weight: 900; line-height: 1;
-  transition: background .15s ease, border-color .15s ease, color .15s ease;
+.words-list-head h2 { margin: 0; }
+
+.cello-header-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: var(--cello-tab-bg);
+  color: var(--cello-ink);
+  border: 1.5px solid var(--cello-ink);
+  font-weight: 800;
+  font-size: .86rem;
+  transition: background .15s ease, color .15s ease, border-color .15s ease, transform .1s ease;
 }
-.cello-dock-tab:hover { filter: brightness(.97); }
-.cello-dock.is-on .cello-dock-tab {
-  background: var(--cello-ink); color: #ffffff;
+.cello-header-toggle.is-on {
+  background: var(--cello-ink);
+  color: #ffffff;
   border-color: var(--cello-ink);
 }
 .cello-tab-state {
-  font-size: .82rem; font-weight: 900; letter-spacing: .04em; color: inherit;
-}
-.cello-dock-panel {
-  display: flex; flex-direction: column; gap: 8px;
-  width: 0; padding: 12px 0; overflow: hidden; opacity: 0;
-  pointer-events: none;
-  background: var(--md-surface-card); color: var(--md-on-surface);
-  border: 0 solid var(--md-outline-variant);
-  box-shadow: -8px 8px 28px rgba(0, 0, 0, .16);
-  transition: width .18s ease, padding .18s ease, opacity .16s ease;
-}
-.cello-dock.is-open .cello-dock-panel {
-  width: 168px; padding: 12px; opacity: 1; pointer-events: auto;
-  border-width: 1px 0 1px 1px;
-}
-.cello-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-.cello-btn {
-  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
-  padding: 6px 8px; border-radius: 10px; font-size: .82rem; font-weight: 800;
-  background: var(--md-surface); color: var(--md-on-surface-variant);
-  border: 1px solid var(--md-outline-variant); cursor: pointer; min-height: 34px;
-}
-.cello-btn:hover { background: var(--md-surface-variant); }
-.cello-btn.is-active {
-  background: var(--cello-ink); color: #ffffff; border-color: var(--cello-ink);
-}
-.cello-toggle-btn { width: 100%; font-size: .86rem; min-height: 36px; }
-.cello-target-single { width: 100%; }
-.cello-swatch {
-  height: 34px; border-radius: 10px; border: 2px solid transparent;
-  cursor: pointer; position: relative; transition: transform .12s ease, box-shadow .12s ease;
-}
-.cello-swatch.is-red { background: #ef4444; }
-.cello-swatch.is-green { background: #10b981; }
-.cello-swatch.is-blue { background: #2563eb; }
-.cello-swatch:hover { transform: scale(1.04); }
-.cello-swatch.is-active {
-  border-color: var(--md-on-surface);
-  box-shadow: 0 0 0 2px var(--md-surface-card) inset;
+  font-size: .84rem;
+  font-weight: 900;
+  color: inherit;
 }
 .cello-dot {
   width: 11px; height: 11px; border-radius: 50%; display: inline-block;
-  border: 1.5px solid rgba(255, 255, 255, .85); flex-shrink: 0;
+  border: 1.5px solid rgba(255, 255, 255, .9); flex-shrink: 0;
 }
 .cello-dot.is-red { background: #ef4444; }
 .cello-dot.is-green { background: #10b981; }
 .cello-dot.is-blue { background: #2563eb; }
 
-.cello-stage { position: relative; }
+.cello-stage {
+  position: relative;
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
 
 .cello-scope {
   --cello-ink: #dc2626;
@@ -1043,7 +1026,7 @@ input[type="range"] {
   --cello-sheet-border: #dc2626;
 }
 .cello-scope.cello-opacity-light {
-  --cello-sheet-bg: rgba(239, 68, 68, .56);
+  --cello-sheet-bg: rgba(239, 68, 68, .52);
 }
 .cello-scope.cello-color-green {
   --cello-ink: #059669;
@@ -1052,7 +1035,7 @@ input[type="range"] {
   --cello-sheet-border: #059669;
 }
 .cello-scope.cello-color-green.cello-opacity-light {
-  --cello-sheet-bg: rgba(16, 185, 129, .56);
+  --cello-sheet-bg: rgba(16, 185, 129, .52);
 }
 .cello-scope.cello-color-blue {
   --cello-ink: #2563eb;
@@ -1061,10 +1044,10 @@ input[type="range"] {
   --cello-sheet-border: #1d4ed8;
 }
 .cello-scope.cello-color-blue.cello-opacity-light {
-  --cello-sheet-bg: rgba(37, 99, 235, .56);
+  --cello-sheet-bg: rgba(37, 99, 235, .52);
 }
 
-/* 2번: 셀로판지 켜지면 가림 대상 글자색을 셀로판 색상으로 동기화 */
+/* 셀로판지 켜지면 가림 대상 글자색을 셀로판 색상으로 동기화 */
 .cello-scope.cello-active.cello-target-ko .cello-ko,
 .cello-scope.cello-active.cello-target-en .cello-en,
 .cello-scope.cello-active.cello-target-en .cello-en strong {
@@ -1088,31 +1071,188 @@ input[type="range"] {
   filter: blur(3.5px);
 }
 
-/* 1번: 선택한 열(뜻 또는 영단어) 너비에만 딱 맞춰 위아래로 드래그하는 셀로판 시트 */
+/* 선택한 열(뜻 또는 영단어) 너비에 맞춘 셀로판 시트 + 비간섭 외곽 컨트롤 */
 .cello-sheet {
   position: absolute; z-index: 18;
   border-radius: 14px;
   background: var(--cello-sheet-bg);
   border: 2px solid var(--cello-sheet-border);
-  box-shadow: 0 10px 26px rgba(0, 0, 0, .2);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, .18);
   backdrop-filter: blur(1.5px);
   cursor: grab; touch-action: none; user-select: none;
-  display: flex; flex-direction: column; align-items: center; justify-content: space-between;
-  padding: 5px 0;
   opacity: 0; visibility: hidden; pointer-events: none;
-  transform: scaleX(.08); transform-origin: right center;
-  transition: opacity .18s ease, transform .18s ease, visibility .18s ease, background .14s ease;
+  transform: scaleY(.92); transform-origin: top center;
+  transition: opacity .18s ease, transform .18s ease, visibility .18s ease, background .14s ease, height .16s ease;
 }
 .cello-sheet.is-visible {
   opacity: 1; visibility: visible; pointer-events: auto;
-  transform: scaleX(1);
+  transform: scaleY(1);
 }
-.cello-sheet.is-dragging { cursor: grabbing; box-shadow: 0 14px 32px rgba(0, 0, 0, .28); }
-.cello-sheet-arrow {
-  width: 34px; height: 17px;
-  fill: rgba(255, 255, 255, .94);
-  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .35));
+.cello-sheet.is-dragging {
+  cursor: grabbing;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, .28);
+  transition: opacity .18s ease, visibility .18s ease, background .14s ease;
+}
+.cello-scope.cello-peek .cello-sheet {
+  background: color-mix(in srgb, var(--cello-ink) 8%, transparent);
+  border-style: dashed;
+  backdrop-filter: none;
+}
+
+/* 상·하 외곽 원형 화살표 (흐린 단어와 겹치지 않도록 테두리 바깥 배치) */
+.cello-edge-arrow {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 32px;
+  height: 32px;
+  min-height: 32px;
+  padding: 0;
+  border-radius: 50%;
+  background: var(--md-surface-card);
+  color: var(--cello-ink);
+  border: 2px solid var(--cello-ink);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, .18);
+  font-size: .78rem;
+  font-weight: 900;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 22;
+  transition: transform .12s ease, background .14s ease, color .14s ease, opacity .14s ease;
+}
+.cello-edge-arrow.is-up { top: -17px; }
+.cello-edge-arrow.is-down { bottom: -17px; }
+.cello-edge-arrow:hover:not(:disabled) {
+  background: var(--cello-ink);
+  color: #ffffff;
+  transform: translateX(-50%) scale(1.08);
+  filter: none;
+}
+.cello-edge-arrow:disabled {
+  opacity: .38;
+  cursor: default;
+}
+
+.cello-row-badge {
+  position: absolute;
+  top: -13px;
+  right: 8px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: .72rem;
+  font-weight: 800;
+  background: var(--md-surface-card);
+  color: var(--cello-ink);
+  border: 1.5px solid var(--cello-ink);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .12);
   pointer-events: none;
+  z-index: 21;
+}
+
+/* 우측 외곽 원형 트리거 + 9개 원형 이모지 팬아웃 메뉴 */
+.cello-radial-anchor {
+  position: absolute;
+  right: -21px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 26;
+}
+.cello-radial-trigger {
+  width: 40px;
+  height: 40px;
+  min-height: 40px;
+  padding: 0;
+  border-radius: 50%;
+  background: var(--md-surface-card);
+  color: var(--cello-ink);
+  border: 2px solid var(--cello-ink);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .2);
+  font-size: 1.08rem;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform .15s ease, background .15s ease, color .15s ease;
+}
+.cello-radial-trigger:hover {
+  transform: scale(1.08);
+  filter: none;
+}
+.cello-radial-anchor.is-open .cello-radial-trigger {
+  background: var(--cello-ink);
+  color: #ffffff;
+}
+
+.cello-radial-menu {
+  position: absolute;
+  left: calc(100% + 10px);
+  top: 50%;
+  transform: translateY(-50%) scale(.72);
+  transform-origin: left center;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  padding: 10px;
+  border-radius: 22px;
+  background: var(--md-surface-card);
+  border: 1.5px solid color-mix(in srgb, var(--cello-ink) 45%, var(--md-outline-variant));
+  box-shadow: 0 14px 36px rgba(0, 0, 0, .24);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity .18s ease, transform .22s cubic-bezier(.22, 1, .36, 1), visibility .18s ease;
+}
+.cello-radial-anchor.open-left .cello-radial-menu {
+  left: auto;
+  right: calc(100% + 10px);
+  transform-origin: right center;
+}
+.cello-radial-anchor.is-open .cello-radial-menu {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(-50%) scale(1);
+}
+
+.cello-orb {
+  width: 52px;
+  height: 52px;
+  min-height: 52px;
+  padding: 2px;
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  background: var(--md-surface);
+  color: var(--md-on-surface);
+  border: 1.5px solid var(--md-outline-variant);
+  cursor: pointer;
+  transition: transform .12s ease, background .14s ease, border-color .14s ease, color .14s ease;
+}
+.cello-orb:hover {
+  transform: scale(1.08);
+  border-color: var(--cello-ink);
+  filter: none;
+}
+.cello-orb.is-active {
+  background: var(--cello-ink);
+  color: #ffffff;
+  border-color: var(--cello-ink);
+}
+.cello-orb-ico {
+  font-size: 1.05rem;
+  line-height: 1.05;
+}
+.cello-orb-lbl {
+  font-size: .66rem;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -.02em;
 }
 
 .star-btn {
@@ -1494,6 +1634,10 @@ input[type="range"] {
   overflow: hidden;
   transition: max-height .45s cubic-bezier(.22, 1, .36, 1);
 }
+.home-section.is-collapsible.no-overflow .collapsible-body,
+.home-section.is-collapsible.is-expanded.is-overflow-visible .collapsible-body {
+  overflow: visible;
+}
 .home-section.is-collapsible:not(.is-expanded):not(.no-overflow) .collapsible-body::after {
   content: "";
   position: absolute;
@@ -1743,10 +1887,15 @@ input[type="range"] {
 
 /* ===== Mobile Overrides (<=640px) — Always Last ===== */
 @media (max-width: 640px) {
-  .cello-dock-tab {
-    padding: 26px 7px; min-height: 104px; min-width: 38px; font-size: .76rem;
-  }
-  .cello-dock.is-open .cello-dock-panel { width: 150px; padding: 10px; }
+  .cello-edge-arrow { width: 28px; height: 28px; min-height: 28px; font-size: .72rem; }
+  .cello-edge-arrow.is-up { top: -15px; }
+  .cello-edge-arrow.is-down { bottom: -15px; }
+  .cello-radial-anchor { right: -17px; }
+  .cello-radial-trigger { width: 34px; height: 34px; min-height: 34px; font-size: .95rem; }
+  .cello-radial-menu { gap: 6px; padding: 8px; border-radius: 18px; }
+  .cello-orb { width: 44px; height: 44px; min-height: 44px; }
+  .cello-orb-ico { font-size: .95rem; }
+  .cello-orb-lbl { font-size: .62rem; }
   .words-tools-row { gap: 8px; }
   .admin-tabs { overflow-x: auto; flex-wrap: nowrap; padding-bottom: 4px; }
   .admin-tab { white-space: nowrap; flex-shrink: 0; }

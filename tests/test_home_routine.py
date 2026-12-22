@@ -34,14 +34,19 @@ class HomeRoutineTest(unittest.TestCase):
             p.stop()
         self.tmp.cleanup()
 
-    def test_logged_in_home_has_seven_scrollspy_sections_without_faq_or_cellophane(self):
+    def test_logged_in_home_has_seven_scrollspy_sections_with_cellophane_and_faq(self):
         html = self.client.get("/").get_data(as_text=True)
-        # 중복 6개 기능 카드 · 압축 FAQ · 셀로판지 제거 확인
+        # 중복 6개 기능 카드 제거 확인
         self.assertNotIn("home-logged-grid", html)
         self.assertNotIn("feature-card", html)
-        self.assertNotIn("자주 묻는 질문", html)
-        self.assertNotIn("data-cellophane-scope", html)
-        # 7개 원페이지 섹션 순서 및 Scroll Spy 속성 확인
+        # 이슈 #73·#61: 원페이지 단어 목록 셀로판지(외곽 화살표 + 9버튼 이모지) 및 하단 아코디언 FAQ 복원 확인
+        self.assertIn('data-cellophane-scope="words"', html)
+        self.assertIn("cello-edge-arrow", html)
+        self.assertIn("cello-radial-menu", html)
+        self.assertIn('id="home-faq"', html)
+        self.assertIn("자주 묻는 질문", html)
+        self.assertEqual(html.count('<details class="faq-item">'), 5)
+        # 7개 원페이지 섹션 순서 및 Scroll Spy 속성 확인 (FAQ 는 7단 아래, 푸터 위 배치)
         self.assertIn("data-home-scrollspy", html)
         section_ids = [
             'id="sec-home"',
@@ -51,6 +56,8 @@ class HomeRoutineTest(unittest.TestCase):
             'id="sec-ranking"',
             'id="sec-words"',
             'id="sec-settings"',
+            'id="home-faq"',
+            'class="home-footer"',
         ]
         positions = [html.index(sid) for sid in section_ids]
         self.assertEqual(positions, sorted(positions))

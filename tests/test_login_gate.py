@@ -81,21 +81,44 @@ class LoginGateTest(unittest.TestCase):
             data={"username": "faq_user", "password": "pw12345!", "password_confirm": "pw12345!"},
         )
         user_html = self.client.get("/").get_data(as_text=True)
-        # 이슈 #72: 로그인 후 압축 FAQ 임시 제거 (#73 백로그)
+        # 이슈 #73: 로그인 후에는 대형 쇼케이스 대신 7단 하단 접이식 아코디언 FAQ 복원
         self.assertNotIn("06 · FAQ 01", user_html)
-        self.assertNotIn("자주 묻는 질문", user_html)
+        self.assertIn('id="home-faq"', user_html)
+        self.assertIn("자주 묻는 질문", user_html)
+        self.assertEqual(user_html.count('<details class="faq-item">'), 5)
+        self.assertIn("showcase-offline-tts", user_html)
+        self.assertIn("demo-theme-btn", user_html)
 
-    def test_cellophane_temporarily_removed_everywhere(self):
+    def test_cellophane_restored_on_words_with_korean_labels_and_outer_controls(self):
         self.client.post(
             "/auth/register",
             data={"username": "cello_user", "password": "pw12345!", "password_confirm": "pw12345!"},
         )
         self.client.post("/words", data={"en": "resilient", "ko": "회복력 있는"})
 
-        for path in ("/", "/words", "/study"):
+        for path in ("/", "/words"):
             html = self.client.get(path).get_data(as_text=True)
-            self.assertNotIn("data-cellophane-scope", html)
-            self.assertNotIn("cello-dock-tab", html)
+            self.assertIn('data-cellophane-scope="words"', html)
+            self.assertIn("data-cello-dock-tab", html)
+            self.assertIn("data-cello-radial-toggle", html)
+            self.assertIn('data-cello-step="shrink"', html)
+            self.assertIn('data-cello-step="grow"', html)
+            self.assertIn("data-cello-opacity-toggle", html)
+            self.assertIn("data-cello-target-toggle", html)
+            self.assertIn("data-cello-peek-toggle", html)
+            for color in ("red", "green", "blue"):
+                self.assertIn(f'data-cello-color="{color}"', html)
+            for sz in ("s", "m", "l"):
+                self.assertIn(f'data-cello-size="{sz}"', html)
+            # 이슈 #61: 한글 라벨 확인
+            for lbl in ("열기", "진하게", "뜻", "엿보기", "소", "중", "대"):
+                self.assertIn(lbl, html)
+            # 기존 고정 우측 도크(cello-dock) 제거 확인
+            self.assertNotIn('class="cello-dock"', html)
+
+        # /study 한눈에 보기는 기존 🙈 토글 유지 (셀로판 스코프 미적용)
+        study_html = self.client.get("/study").get_data(as_text=True)
+        self.assertNotIn("data-cellophane-scope", study_html)
 
     def test_listening_exam_and_ox_settings(self):
         self.client.post(
