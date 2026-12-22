@@ -92,6 +92,7 @@ class LoginGateTest(unittest.TestCase):
         for path in ("/words", "/study"):
             html = self.client.get(path).get_data(as_text=True)
             self.assertIn("data-cellophane-scope", html)
+            self.assertIn("cello-dock-tab", html)
             for label in ("레드", "그린", "블루", "다크", "드래그 시트"):
                 self.assertIn(label, html)
 

@@ -144,11 +144,12 @@
   function initCellophaneScope(scope) {
     var stage = scope.querySelector(".cello-stage");
     var sheet = scope.querySelector(".cello-sheet");
-    var handle = scope.querySelector("[data-cello-handle]");
+    var dock = scope.querySelector(".cello-dock");
+    var dockTab = scope.querySelector("[data-cello-dock-tab]");
+    var dockClose = scope.querySelector("[data-cello-dock-close]");
     var toggleBtn = scope.querySelector("[data-cello-toggle]");
     var colorBtns = scope.querySelectorAll("[data-cello-color]");
     var targetBtns = scope.querySelectorAll("[data-cello-target]");
-    var modeBtns = scope.querySelectorAll("[data-cello-mode]");
     var sizeBtns = scope.querySelectorAll("[data-cello-height]");
     if (!stage) return;
 
@@ -156,29 +157,36 @@
       on: getStored(KEYS.celloOn, "off") === "on",
       color: getStored(KEYS.celloColor, "red"),
       target: getStored(KEYS.celloTarget, "ko"),
-      mode: getStored(KEYS.celloMode, "mask"),
-      sheetTop: 42,
+      dockOpen: false,
+      sheetTop: 44,
       sheetHeight: 200
     };
     if (["red", "green", "blue", "dark"].indexOf(state.color) === -1) state.color = "red";
     if (["ko", "en"].indexOf(state.target) === -1) state.target = "ko";
-    if (["mask", "sheet"].indexOf(state.mode) === -1) state.mode = "mask";
 
     function getTargetCells() {
       return scope.querySelectorAll(state.target === "en" ? ".cello-en" : ".cello-ko");
     }
 
-    function clearCellStates() {
-      scope.querySelectorAll(".cello-en, .cello-ko").forEach(function (el) {
-        el.classList.remove("is-peek", "is-under-sheet");
-      });
+    function alignSheetToColumn() {
+      if (!sheet || sheet.hidden) return;
+      var cells = getTargetCells();
+      var ref = cells.length ? cells[0] : scope.querySelector(state.target === "en" ? ".cello-th-en" : ".cello-th-ko");
+      if (!ref) return;
+      var stageRect = stage.getBoundingClientRect();
+      var refRect = ref.getBoundingClientRect();
+      if (!stageRect.width || !refRect.width) return;
+      var left = Math.max(0, refRect.left - stageRect.left - 4);
+      var width = Math.min(stageRect.width - left, refRect.width + 8);
+      sheet.style.left = left + "px";
+      sheet.style.width = Math.max(90, width) + "px";
     }
 
     function syncSheetMask() {
       scope.querySelectorAll(".is-under-sheet").forEach(function (el) {
         el.classList.remove("is-under-sheet");
       });
-      if (!state.on || state.mode !== "sheet" || !sheet || sheet.hidden) return;
+      if (!state.on || !sheet || sheet.hidden) return;
       var sRect = sheet.getBoundingClientRect();
       getTargetCells().forEach(function (cell) {
         var r = cell.getBoundingClientRect();
@@ -195,9 +203,18 @@
       scope.classList.add("cello-color-" + state.color);
       scope.classList.remove("cello-target-ko", "cello-target-en");
       scope.classList.add("cello-target-" + state.target);
-      scope.classList.remove("cello-mode-mask", "cello-mode-sheet");
-      scope.classList.add("cello-mode-" + state.mode);
 
+      if (dock) {
+        dock.classList.toggle("is-open", state.dockOpen);
+        dock.classList.toggle("is-on", state.on);
+      }
+      if (dockTab) {
+        dockTab.setAttribute("aria-expanded", state.dockOpen ? "true" : "false");
+        var tabDot = dockTab.querySelector(".cello-dot");
+        if (tabDot) tabDot.className = "cello-dot is-" + state.color;
+        var tabState = dockTab.querySelector(".cello-tab-state");
+        if (tabState) tabState.textContent = state.on ? "ON" : "OFF";
+      }
       if (toggleBtn) {
         var colorEmoji = { red: "🟥", green: "🟩", blue: "🟦", dark: "⬛" }[state.color] || "🟥";
         toggleBtn.textContent = state.on ? (colorEmoji + " 셀로판지 끄기") : (colorEmoji + " 셀로판지 켜기");
@@ -214,33 +231,41 @@
         btn.classList.toggle("is-active", active);
         btn.setAttribute("aria-pressed", active ? "true" : "false");
       });
-      modeBtns.forEach(function (btn) {
-        var active = btn.dataset.celloMode === state.mode;
-        btn.classList.toggle("is-active", active);
-        btn.setAttribute("aria-pressed", active ? "true" : "false");
-      });
       sizeBtns.forEach(function (btn) {
         btn.classList.toggle("is-active", Number(btn.dataset.celloHeight) === state.sheetHeight);
       });
 
       if (sheet) {
-        var showSheet = state.on && state.mode === "sheet";
+        var hasCells = getTargetCells().length > 0;
+        var showSheet = state.on && hasCells;
         sheet.hidden = !showSheet;
         if (showSheet) {
           var maxTop = Math.max(0, stage.clientHeight - state.sheetHeight);
           if (state.sheetTop > maxTop) state.sheetTop = maxTop;
           sheet.style.top = state.sheetTop + "px";
           sheet.style.height = state.sheetHeight + "px";
+          alignSheetToColumn();
         }
       }
       syncSheetMask();
     }
 
+    if (dockTab) {
+      dockTab.addEventListener("click", function () {
+        state.dockOpen = !state.dockOpen;
+        render();
+      });
+    }
+    if (dockClose) {
+      dockClose.addEventListener("click", function () {
+        state.dockOpen = false;
+        render();
+      });
+    }
     if (toggleBtn) {
       toggleBtn.addEventListener("click", function () {
         state.on = !state.on;
         setStored(KEYS.celloOn, state.on ? "on" : "off");
-        clearCellStates();
         render();
       });
     }
@@ -259,19 +284,10 @@
       btn.addEventListener("click", function () {
         state.target = btn.dataset.celloTarget || "ko";
         setStored(KEYS.celloTarget, state.target);
-        clearCellStates();
-        render();
-      });
-    });
-    modeBtns.forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        state.mode = btn.dataset.celloMode || "mask";
-        setStored(KEYS.celloMode, state.mode);
         if (!state.on) {
           state.on = true;
           setStored(KEYS.celloOn, "on");
         }
-        clearCellStates();
         render();
       });
     });
@@ -283,28 +299,20 @@
       });
     });
 
-    stage.addEventListener("click", function (e) {
-      if (!state.on || state.mode !== "mask") return;
-      var cell = e.target.closest(".cello-ko, .cello-en");
-      if (!cell) return;
-      var isTarget = (state.target === "en" && cell.classList.contains("cello-en")) ||
-        (state.target === "ko" && cell.classList.contains("cello-ko"));
-      if (isTarget) cell.classList.toggle("is-peek");
-    });
-
-    if (handle && sheet) {
+    if (sheet) {
       var dragging = false;
       var startY = 0;
       var startTop = 0;
-      handle.addEventListener("pointerdown", function (e) {
+      sheet.addEventListener("pointerdown", function (e) {
         if (e.target.closest("button")) return;
         dragging = true;
+        sheet.classList.add("is-dragging");
         startY = e.clientY;
         startTop = state.sheetTop;
-        if (handle.setPointerCapture) handle.setPointerCapture(e.pointerId);
+        if (sheet.setPointerCapture) sheet.setPointerCapture(e.pointerId);
         e.preventDefault();
       });
-      handle.addEventListener("pointermove", function (e) {
+      sheet.addEventListener("pointermove", function (e) {
         if (!dragging) return;
         var maxTop = Math.max(0, stage.clientHeight - state.sheetHeight);
         var nextTop = Math.max(0, Math.min(maxTop, startTop + (e.clientY - startY)));
@@ -312,14 +320,21 @@
         sheet.style.top = nextTop + "px";
         syncSheetMask();
       });
-      function stopDrag() { dragging = false; }
-      handle.addEventListener("pointerup", stopDrag);
-      handle.addEventListener("pointercancel", stopDrag);
+      function stopDrag() {
+        dragging = false;
+        sheet.classList.remove("is-dragging");
+      }
+      sheet.addEventListener("pointerup", stopDrag);
+      sheet.addEventListener("pointercancel", stopDrag);
     }
 
-    window.addEventListener("resize", syncSheetMask);
+    function onLayoutChange() {
+      alignSheetToColumn();
+      syncSheetMask();
+    }
+    window.addEventListener("resize", onLayoutChange);
     var tableWrap = stage.querySelector(".table-wrap");
-    if (tableWrap) tableWrap.addEventListener("scroll", syncSheetMask);
+    if (tableWrap) tableWrap.addEventListener("scroll", onLayoutChange);
 
     scope._celloSync = render;
     render();

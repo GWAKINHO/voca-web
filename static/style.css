@@ -949,24 +949,67 @@ input[type="range"] {
   .demo-center-wrap .demo-opt { min-height: 52px; font-size: .98rem; }
 }
 
-/* ===== Accessible 4-Color Cellophane Memory Filter (C-Option) ===== */
-.cello-bar {
-  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-  gap: 10px; padding: 12px 14px; margin-bottom: 14px;
-  border-radius: 16px; background: var(--md-surface);
-  border: 1px solid var(--md-outline-variant);
+/* ===== Accessible 4-Color Cellophane Dock & Column-Aligned Sheet ===== */
+.cello-dock {
+  position: fixed; right: 0; top: 50%; transform: translateY(-50%);
+  z-index: 60; display: flex; align-items: stretch;
 }
-.cello-group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.cello-dock-tab {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 6px; padding: 14px 10px;
+  border-radius: 16px 0 0 16px;
+  background: var(--md-surface-card); color: var(--md-on-surface);
+  border: 1px solid var(--md-outline-variant); border-right: none;
+  box-shadow: -4px 4px 18px rgba(0, 0, 0, .12);
+  cursor: pointer; font-size: .78rem; font-weight: 800; line-height: 1.2;
+  min-width: 44px;
+}
+.cello-dock-tab:hover { background: var(--md-surface-variant); }
+.cello-dock.is-on .cello-dock-tab {
+  border-color: var(--md-primary);
+  box-shadow: -4px 4px 20px rgba(37, 99, 235, .2);
+}
+.cello-tab-label { writing-mode: vertical-rl; letter-spacing: .08em; }
+.cello-tab-state {
+  font-size: .64rem; font-weight: 800; padding: 2px 5px; border-radius: 999px;
+  background: var(--md-surface-variant); color: var(--md-on-surface-variant);
+}
+.cello-dock.is-on .cello-tab-state {
+  background: var(--md-primary); color: var(--md-on-primary);
+}
+.cello-dock-panel {
+  display: none; flex-direction: column; gap: 10px;
+  width: 214px; padding: 14px;
+  background: var(--md-surface-card); color: var(--md-on-surface);
+  border: 1px solid var(--md-outline-variant); border-right: none;
+  box-shadow: -8px 8px 28px rgba(0, 0, 0, .16);
+}
+.cello-dock.is-open .cello-dock-panel { display: flex; }
+.cello-dock-head {
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: .86rem; font-weight: 800;
+}
+.cello-dock-close {
+  padding: 2px 7px; border-radius: 8px; font-size: .76rem; font-weight: 700;
+  background: var(--md-surface-variant); color: var(--md-on-surface-variant);
+  border: none; cursor: pointer; min-height: 26px;
+}
+.cello-dock-label {
+  font-size: .74rem; font-weight: 700; color: var(--md-on-surface-variant); margin-bottom: 4px;
+}
+.cello-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.cello-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 .cello-btn {
-  display: inline-flex; align-items: center; gap: 6px;
-  padding: 6px 11px; border-radius: 999px; font-size: .82rem; font-weight: 700;
-  background: var(--md-surface-card); color: var(--md-on-surface-variant);
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  padding: 6px 8px; border-radius: 10px; font-size: .8rem; font-weight: 700;
+  background: var(--md-surface); color: var(--md-on-surface-variant);
   border: 1px solid var(--md-outline-variant); cursor: pointer; min-height: 34px;
 }
 .cello-btn:hover { background: var(--md-surface-variant); }
 .cello-btn.is-active {
   background: var(--md-primary); color: var(--md-on-primary); border-color: var(--md-primary);
 }
+.cello-toggle-btn { width: 100%; }
 .cello-dot {
   width: 11px; height: 11px; border-radius: 50%; display: inline-block;
   border: 1px solid rgba(0, 0, 0, .2); flex-shrink: 0;
@@ -974,82 +1017,68 @@ input[type="range"] {
 .cello-dot.is-red { background: #ef4444; }
 .cello-dot.is-green { background: #10b981; }
 .cello-dot.is-blue { background: #2563eb; }
-.cello-dot.is-dark { background: #18181b; border-color: rgba(255, 255, 255, .4); }
+.cello-dot.is-dark { background: #18181b; border-color: rgba(255, 255, 255, .45); }
 
 .cello-stage { position: relative; }
 
-.cello-scope.cello-active {
-  --cello-bg: rgba(239, 68, 68, .86);
-  --cello-border: #dc2626;
-  --cello-sheet-bg: rgba(239, 68, 68, .48);
-  --cello-sheet-border: rgba(220, 38, 38, .88);
+.cello-scope {
+  --cello-ink: #dc2626;
+  --cello-sheet-bg: rgba(239, 68, 68, .72);
+  --cello-sheet-border: #dc2626;
 }
 .cello-scope.cello-color-green {
-  --cello-bg: rgba(16, 185, 129, .86);
-  --cello-border: #059669;
-  --cello-sheet-bg: rgba(16, 185, 129, .46);
-  --cello-sheet-border: rgba(5, 150, 105, .88);
+  --cello-ink: #059669;
+  --cello-sheet-bg: rgba(16, 185, 129, .72);
+  --cello-sheet-border: #059669;
 }
 .cello-scope.cello-color-blue {
-  --cello-bg: rgba(37, 99, 235, .88);
-  --cello-border: #1d4ed8;
-  --cello-sheet-bg: rgba(37, 99, 235, .48);
-  --cello-sheet-border: rgba(29, 78, 216, .9);
+  --cello-ink: #2563eb;
+  --cello-sheet-bg: rgba(37, 99, 235, .74);
+  --cello-sheet-border: #1d4ed8;
 }
 .cello-scope.cello-color-dark {
-  --cello-bg: repeating-linear-gradient(
+  --cello-ink: var(--md-on-surface);
+  --cello-sheet-bg: repeating-linear-gradient(
     -45deg,
-    #18181b 0px, #18181b 8px,
-    #27272a 8px, #27272a 16px
+    rgba(24, 24, 27, .88) 0px, rgba(24, 24, 27, .88) 8px,
+    rgba(39, 39, 42, .88) 8px, rgba(39, 39, 42, .88) 16px
   );
-  --cello-border: #3f3f46;
-  --cello-sheet-bg: rgba(24, 24, 27, .68);
-  --cello-sheet-border: rgba(82, 82, 91, .95);
+  --cello-sheet-border: #52525b;
 }
 
-.cello-scope.cello-active.cello-mode-mask.cello-target-ko .cello-ko,
-.cello-scope.cello-active.cello-mode-mask.cello-target-en .cello-en,
-.cello-scope.cello-active.cello-mode-sheet .is-under-sheet {
+/* 2번: 셀로판지 켜지면 가림 대상 글자색을 셀로판 색상으로 동기화 */
+.cello-scope.cello-active.cello-target-ko .cello-ko,
+.cello-scope.cello-active.cello-target-en .cello-en,
+.cello-scope.cello-active.cello-target-en .cello-en strong {
+  color: var(--cello-ink);
+  font-weight: 700;
+  transition: color .14s ease;
+}
+
+/* 시트 아래로 들어간 대상 셀은 색각 이상 여부와 무관하게 100% 가림 */
+.cello-scope.cello-active .is-under-sheet,
+.cello-scope.cello-active .is-under-sheet strong {
   color: transparent !important;
   text-shadow: none !important;
-  background: var(--cello-bg);
-  border-radius: 8px;
-  cursor: pointer;
   user-select: none;
-  box-shadow: inset 0 0 0 1px var(--cello-border);
-  transition: color .14s ease, background .14s ease;
-}
-.cello-scope.cello-active.cello-mode-mask.cello-target-ko .cello-ko:hover,
-.cello-scope.cello-active.cello-mode-mask.cello-target-en .cello-en:hover,
-.cello-scope.cello-active.cello-mode-mask.cello-target-ko .cello-ko.is-peek,
-.cello-scope.cello-active.cello-mode-mask.cello-target-en .cello-en.is-peek {
-  color: var(--md-on-surface) !important;
-  background: var(--md-surface-variant);
-  box-shadow: inset 0 0 0 1px var(--md-outline);
 }
 
+/* 1번: 선택한 열(뜻 또는 영단어) 너비에만 딱 맞춰 위아래로 드래그하는 셀로판 시트 */
 .cello-sheet {
-  position: absolute; left: 0; right: 0; z-index: 15;
+  position: absolute; z-index: 18;
   border-radius: 14px;
   background: var(--cello-sheet-bg);
   border: 2px solid var(--cello-sheet-border);
-  box-shadow: 0 10px 28px rgba(0, 0, 0, .18);
-  backdrop-filter: blur(2px);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, .2);
+  backdrop-filter: blur(1.5px);
+  cursor: grab; touch-action: none; user-select: none;
+  display: flex; align-items: flex-start; justify-content: center;
+  padding-top: 6px;
+}
+.cello-sheet.is-dragging { cursor: grabbing; box-shadow: 0 14px 32px rgba(0, 0, 0, .28); }
+.cello-sheet-pill {
+  padding: 2px 10px; border-radius: 999px;
+  background: rgba(0, 0, 0, .34); color: #ffffff;
+  font-size: .72rem; font-weight: 800; letter-spacing: .02em;
   pointer-events: none;
 }
-.cello-sheet-handle {
-  pointer-events: auto;
-  display: flex; align-items: center; justify-content: space-between; gap: 8px;
-  padding: 6px 12px;
-  background: var(--cello-sheet-border); color: #ffffff;
-  font-size: .78rem; font-weight: 800;
-  border-radius: 11px 11px 0 0;
-  cursor: ns-resize; touch-action: none; user-select: none;
-}
-.cello-sheet-size { display: inline-flex; gap: 4px; }
-.cello-size-btn {
-  padding: 2px 7px; border-radius: 6px; font-size: .72rem; font-weight: 800;
-  background: rgba(255, 255, 255, .2); color: #ffffff; border: 1px solid rgba(255, 255, 255, .35);
-  cursor: pointer; min-height: 22px;
-}
-.cello-size-btn.is-active { background: #ffffff; color: #111827; }

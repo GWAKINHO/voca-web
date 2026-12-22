@@ -64,28 +64,49 @@
   </form>
 
   <div class="cello-scope" data-cellophane-scope="words">
-    <div class="cello-bar" role="region" aria-label="셀로판지 암기 필터">
-      <div class="cello-group">
+    <aside class="cello-dock" role="region" aria-label="셀로판지 암기 필터">
+      <button type="button" class="cello-dock-tab" data-cello-dock-tab aria-expanded="false" title="셀로판지 암기 필터 열기/접기">
+        <span class="cello-dot is-red"></span>
+        <span class="cello-tab-label">셀로판</span>
+        <span class="cello-tab-state">OFF</span>
+      </button>
+      <div class="cello-dock-panel">
+        <div class="cello-dock-head">
+          <span>셀로판지 암기</span>
+          <button type="button" class="cello-dock-close" data-cello-dock-close>접기</button>
+        </div>
         <button type="button" class="cello-btn cello-toggle-btn" data-cello-toggle>🟥 셀로판지 켜기</button>
-        <button type="button" class="cello-btn cello-target-btn" data-cello-target="ko">뜻 가리기</button>
-        <button type="button" class="cello-btn cello-target-btn" data-cello-target="en">영단어 가리기</button>
+        <div>
+          <div class="cello-dock-label">가릴 열 (글자색 자동 동기화)</div>
+          <div class="cello-grid-2">
+            <button type="button" class="cello-btn" data-cello-target="ko">뜻 가리기</button>
+            <button type="button" class="cello-btn" data-cello-target="en">영단어</button>
+          </div>
+        </div>
+        <div>
+          <div class="cello-dock-label">셀로판지 색상 (색각 이상 대응)</div>
+          <div class="cello-grid-2">
+            <button type="button" class="cello-btn" data-cello-color="red" title="레드 셀로판 (기본)"><span class="cello-dot is-red"></span>레드</button>
+            <button type="button" class="cello-btn" data-cello-color="green" title="그린 셀로판"><span class="cello-dot is-green"></span>그린</button>
+            <button type="button" class="cello-btn" data-cello-color="blue" title="블루 셀로판 (적색맹·녹색맹 대응)"><span class="cello-dot is-blue"></span>블루</button>
+            <button type="button" class="cello-btn" data-cello-color="dark" title="다크 블라인드 (청색맹·전색맹 대응)"><span class="cello-dot is-dark"></span>다크</button>
+          </div>
+        </div>
+        <div>
+          <div class="cello-dock-label">드래그 시트 크기</div>
+          <div class="cello-grid-3">
+            <button type="button" class="cello-btn" data-cello-height="140">S</button>
+            <button type="button" class="cello-btn" data-cello-height="200">M</button>
+            <button type="button" class="cello-btn" data-cello-height="300">L</button>
+          </div>
+        </div>
       </div>
-      <div class="cello-group" role="group" aria-label="셀로판지 색상 선택">
-        <button type="button" class="cello-btn cello-color-btn" data-cello-color="red" title="레드 셀로판 (기본)"><span class="cello-dot is-red"></span>레드</button>
-        <button type="button" class="cello-btn cello-color-btn" data-cello-color="green" title="그린 셀로판"><span class="cello-dot is-green"></span>그린</button>
-        <button type="button" class="cello-btn cello-color-btn" data-cello-color="blue" title="블루 셀로판 (적색맹·녹색맹 대응)"><span class="cello-dot is-blue"></span>블루</button>
-        <button type="button" class="cello-btn cello-color-btn" data-cello-color="dark" title="다크 블라인드 (청색맹·전색맹 대응)"><span class="cello-dot is-dark"></span>다크</button>
-      </div>
-      <div class="cello-group" role="group" aria-label="조작 방식">
-        <button type="button" class="cello-btn cello-mode-btn" data-cello-mode="mask" title="전체 덮고 궁금한 줄만 탭/호버">행별 가림</button>
-        <button type="button" class="cello-btn cello-mode-btn" data-cello-mode="sheet" title="실제 셀로판지처럼 위아래로 드래그">드래그 시트</button>
-      </div>
-    </div>
+    </aside>
     <div class="cello-stage">
       <div class="table-wrap">
         <table>
           <thead>
-            <tr><th>순번</th><th>별표</th><th>영단어</th><th>뜻</th><th>발음</th><th>관리</th></tr>
+            <tr><th>순번</th><th>별표</th><th class="cello-th-en">영단어</th><th class="cello-th-ko">뜻</th><th>발음</th><th>관리</th></tr>
           </thead>
           <tbody>
             {% for row in rows %}
@@ -126,14 +147,7 @@
         </table>
       </div>
       <div class="cello-sheet" hidden aria-hidden="true">
-        <div class="cello-sheet-handle" data-cello-handle>
-          <span>⠿ 드래그해서 가릴 영역을 이동하세요</span>
-          <span class="cello-sheet-size">
-            <button type="button" class="cello-size-btn" data-cello-height="160" title="좁게">S</button>
-            <button type="button" class="cello-size-btn" data-cello-height="220" title="보통">M</button>
-            <button type="button" class="cello-size-btn" data-cello-height="320" title="넓게">L</button>
-          </span>
-        </div>
+        <span class="cello-sheet-pill">⠿ 위아래 드래그</span>
       </div>
     </div>
   </div>
