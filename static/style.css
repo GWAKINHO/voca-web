@@ -958,28 +958,29 @@ input[type="range"] {
   display: flex; flex-direction: column; align-items: center; justify-content: center;
   gap: 6px; padding: 14px 10px;
   border-radius: 16px 0 0 16px;
-  background: var(--md-surface-card); color: var(--md-on-surface);
-  border: 1px solid var(--md-outline-variant); border-right: none;
-  box-shadow: -4px 4px 18px rgba(0, 0, 0, .12);
+  background: var(--cello-tab-bg); color: var(--cello-ink);
+  border: 2px solid var(--cello-ink); border-right: none;
+  box-shadow: -4px 4px 18px rgba(0, 0, 0, .14);
   cursor: pointer; font-size: .78rem; font-weight: 800; line-height: 1.2;
   min-width: 44px;
+  transition: background .15s ease, border-color .15s ease, color .15s ease;
 }
-.cello-dock-tab:hover { background: var(--md-surface-variant); }
+.cello-dock-tab:hover { filter: brightness(.97); }
 .cello-dock.is-on .cello-dock-tab {
-  border-color: var(--md-primary);
-  box-shadow: -4px 4px 20px rgba(37, 99, 235, .2);
+  background: var(--cello-ink); color: #ffffff;
+  border-color: var(--cello-ink);
 }
 .cello-tab-label { writing-mode: vertical-rl; letter-spacing: .08em; }
 .cello-tab-state {
   font-size: .64rem; font-weight: 800; padding: 2px 5px; border-radius: 999px;
-  background: var(--md-surface-variant); color: var(--md-on-surface-variant);
+  background: rgba(0, 0, 0, .08); color: inherit;
 }
 .cello-dock.is-on .cello-tab-state {
-  background: var(--md-primary); color: var(--md-on-primary);
+  background: rgba(255, 255, 255, .24); color: #ffffff;
 }
 .cello-dock-panel {
   display: none; flex-direction: column; gap: 10px;
-  width: 214px; padding: 14px;
+  width: 204px; padding: 14px;
   background: var(--md-surface-card); color: var(--md-on-surface);
   border: 1px solid var(--md-outline-variant); border-right: none;
   box-shadow: -8px 8px 28px rgba(0, 0, 0, .16);
@@ -995,55 +996,60 @@ input[type="range"] {
   border: none; cursor: pointer; min-height: 26px;
 }
 .cello-dock-label {
-  font-size: .74rem; font-weight: 700; color: var(--md-on-surface-variant); margin-bottom: 4px;
+  font-size: .74rem; font-weight: 700; color: var(--md-on-surface-variant); margin-bottom: 5px;
 }
 .cello-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .cello-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 .cello-btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 5px;
-  padding: 6px 8px; border-radius: 10px; font-size: .8rem; font-weight: 700;
+  padding: 6px 8px; border-radius: 10px; font-size: .82rem; font-weight: 800;
   background: var(--md-surface); color: var(--md-on-surface-variant);
   border: 1px solid var(--md-outline-variant); cursor: pointer; min-height: 34px;
 }
 .cello-btn:hover { background: var(--md-surface-variant); }
 .cello-btn.is-active {
-  background: var(--md-primary); color: var(--md-on-primary); border-color: var(--md-primary);
+  background: var(--cello-ink); color: #ffffff; border-color: var(--cello-ink);
 }
-.cello-toggle-btn { width: 100%; }
+.cello-toggle-btn { width: 100%; font-size: .9rem; min-height: 38px; }
+.cello-swatch {
+  height: 34px; border-radius: 10px; border: 2px solid transparent;
+  cursor: pointer; position: relative; transition: transform .12s ease, box-shadow .12s ease;
+}
+.cello-swatch.is-red { background: #ef4444; }
+.cello-swatch.is-green { background: #10b981; }
+.cello-swatch.is-blue { background: #2563eb; }
+.cello-swatch:hover { transform: scale(1.04); }
+.cello-swatch.is-active {
+  border-color: var(--md-on-surface);
+  box-shadow: 0 0 0 2px var(--md-surface-card) inset;
+}
 .cello-dot {
   width: 11px; height: 11px; border-radius: 50%; display: inline-block;
-  border: 1px solid rgba(0, 0, 0, .2); flex-shrink: 0;
+  border: 1.5px solid rgba(255, 255, 255, .85); flex-shrink: 0;
 }
 .cello-dot.is-red { background: #ef4444; }
 .cello-dot.is-green { background: #10b981; }
 .cello-dot.is-blue { background: #2563eb; }
-.cello-dot.is-dark { background: #18181b; border-color: rgba(255, 255, 255, .45); }
 
 .cello-stage { position: relative; }
 
 .cello-scope {
   --cello-ink: #dc2626;
-  --cello-sheet-bg: rgba(239, 68, 68, .72);
+  --cello-tab-bg: color-mix(in srgb, #ef4444 12%, var(--md-surface-card));
+  --cello-sheet-bg: rgba(239, 68, 68, .88);
   --cello-sheet-border: #dc2626;
 }
 .cello-scope.cello-color-green {
   --cello-ink: #059669;
-  --cello-sheet-bg: rgba(16, 185, 129, .72);
+  --cello-tab-bg: color-mix(in srgb, #10b981 12%, var(--md-surface-card));
+  --cello-sheet-bg: rgba(16, 185, 129, .88);
   --cello-sheet-border: #059669;
 }
 .cello-scope.cello-color-blue {
   --cello-ink: #2563eb;
-  --cello-sheet-bg: rgba(37, 99, 235, .74);
+  --cello-tab-bg: color-mix(in srgb, #2563eb 12%, var(--md-surface-card));
+  --cello-sheet-bg: rgba(37, 99, 235, .88);
   --cello-sheet-border: #1d4ed8;
-}
-.cello-scope.cello-color-dark {
-  --cello-ink: var(--md-on-surface);
-  --cello-sheet-bg: repeating-linear-gradient(
-    -45deg,
-    rgba(24, 24, 27, .88) 0px, rgba(24, 24, 27, .88) 8px,
-    rgba(39, 39, 42, .88) 8px, rgba(39, 39, 42, .88) 16px
-  );
-  --cello-sheet-border: #52525b;
 }
 
 /* 2번: 셀로판지 켜지면 가림 대상 글자색을 셀로판 색상으로 동기화 */

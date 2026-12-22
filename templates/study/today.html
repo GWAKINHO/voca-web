@@ -79,32 +79,31 @@
         </button>
         <div class="cello-dock-panel">
           <div class="cello-dock-head">
-            <span>셀로판지 암기</span>
+            <span>셀로판</span>
             <button type="button" class="cello-dock-close" data-cello-dock-close>접기</button>
           </div>
-          <button type="button" class="cello-btn cello-toggle-btn" data-cello-toggle>🟥 셀로판지 켜기</button>
+          <button type="button" class="cello-btn cello-toggle-btn" data-cello-toggle>🟥 OFF</button>
           <div>
-            <div class="cello-dock-label">가릴 열 (글자색 자동 동기화)</div>
+            <div class="cello-dock-label">가릴 열</div>
             <div class="cello-grid-2">
-              <button type="button" class="cello-btn" data-cello-target="ko">뜻 가리기</button>
-              <button type="button" class="cello-btn" data-cello-target="en">영단어</button>
+              <button type="button" class="cello-btn" data-cello-target="ko">뜻</button>
+              <button type="button" class="cello-btn" data-cello-target="en">단어</button>
             </div>
           </div>
           <div>
-            <div class="cello-dock-label">셀로판지 색상 (색각 이상 대응)</div>
-            <div class="cello-grid-2">
-              <button type="button" class="cello-btn" data-cello-color="red" title="레드 셀로판 (기본)"><span class="cello-dot is-red"></span>레드</button>
-              <button type="button" class="cello-btn" data-cello-color="green" title="그린 셀로판"><span class="cello-dot is-green"></span>그린</button>
-              <button type="button" class="cello-btn" data-cello-color="blue" title="블루 셀로판 (적색맹·녹색맹 대응)"><span class="cello-dot is-blue"></span>블루</button>
-              <button type="button" class="cello-btn" data-cello-color="dark" title="다크 블라인드 (청색맹·전색맹 대응)"><span class="cello-dot is-dark"></span>다크</button>
-            </div>
-          </div>
-          <div>
-            <div class="cello-dock-label">드래그 시트 크기</div>
+            <div class="cello-dock-label">색상</div>
             <div class="cello-grid-3">
-              <button type="button" class="cello-btn" data-cello-height="140">S</button>
-              <button type="button" class="cello-btn" data-cello-height="200">M</button>
-              <button type="button" class="cello-btn" data-cello-height="300">L</button>
+              <button type="button" class="cello-swatch is-red" data-cello-color="red" title="적색" aria-label="적색"></button>
+              <button type="button" class="cello-swatch is-green" data-cello-color="green" title="녹색" aria-label="녹색"></button>
+              <button type="button" class="cello-swatch is-blue" data-cello-color="blue" title="청색" aria-label="청색"></button>
+            </div>
+          </div>
+          <div>
+            <div class="cello-dock-label">크기</div>
+            <div class="cello-grid-3">
+              <button type="button" class="cello-btn" data-cello-size="s" title="보통">S</button>
+              <button type="button" class="cello-btn" data-cello-size="m" title="넓게">M</button>
+              <button type="button" class="cello-btn" data-cello-size="l" title="전체 가리기">L</button>
             </div>
           </div>
         </div>

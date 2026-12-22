@@ -93,8 +93,16 @@ class LoginGateTest(unittest.TestCase):
             html = self.client.get(path).get_data(as_text=True)
             self.assertIn("data-cellophane-scope", html)
             self.assertIn("cello-dock-tab", html)
-            for label in ("레드", "그린", "블루", "다크", "드래그 시트"):
-                self.assertIn(label, html)
+            for token in (
+                'data-cello-color="red"',
+                'data-cello-color="green"',
+                'data-cello-color="blue"',
+                'data-cello-size="l"',
+                ">뜻<",
+                ">단어<",
+            ):
+                self.assertIn(token, html)
+            self.assertNotIn('data-cello-color="dark"', html)
 
 
 if __name__ == "__main__":

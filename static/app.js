@@ -150,7 +150,7 @@
     var toggleBtn = scope.querySelector("[data-cello-toggle]");
     var colorBtns = scope.querySelectorAll("[data-cello-color]");
     var targetBtns = scope.querySelectorAll("[data-cello-target]");
-    var sizeBtns = scope.querySelectorAll("[data-cello-height]");
+    var sizeBtns = scope.querySelectorAll("[data-cello-size]");
     if (!stage) return;
 
     var state = {
@@ -159,13 +159,28 @@
       target: getStored(KEYS.celloTarget, "ko"),
       dockOpen: false,
       sheetTop: 44,
-      sheetHeight: 200
+      sheetSize: "s"
     };
-    if (["red", "green", "blue", "dark"].indexOf(state.color) === -1) state.color = "red";
+    if (["red", "green", "blue"].indexOf(state.color) === -1) state.color = "red";
     if (["ko", "en"].indexOf(state.target) === -1) state.target = "ko";
 
     function getTargetCells() {
       return scope.querySelectorAll(state.target === "en" ? ".cello-en" : ".cello-ko");
+    }
+
+    function getSheetMetrics() {
+      var cells = getTargetCells();
+      if (state.sheetSize === "l" && cells.length) {
+        var stageRect = stage.getBoundingClientRect();
+        var firstRect = cells[0].getBoundingClientRect();
+        var lastRect = cells[cells.length - 1].getBoundingClientRect();
+        var fullTop = Math.max(0, firstRect.top - stageRect.top);
+        var fullHeight = Math.max(200, lastRect.bottom - firstRect.top);
+        return { top: fullTop, height: fullHeight };
+      }
+      var h = state.sheetSize === "m" ? 320 : 200;
+      var maxTop = Math.max(0, stage.clientHeight - h);
+      return { top: Math.min(state.sheetTop, maxTop), height: h };
     }
 
     function alignSheetToColumn() {
@@ -199,7 +214,7 @@
 
     function render() {
       scope.classList.toggle("cello-active", state.on);
-      scope.classList.remove("cello-color-red", "cello-color-green", "cello-color-blue", "cello-color-dark");
+      scope.classList.remove("cello-color-red", "cello-color-green", "cello-color-blue");
       scope.classList.add("cello-color-" + state.color);
       scope.classList.remove("cello-target-ko", "cello-target-en");
       scope.classList.add("cello-target-" + state.target);
@@ -216,8 +231,8 @@
         if (tabState) tabState.textContent = state.on ? "ON" : "OFF";
       }
       if (toggleBtn) {
-        var colorEmoji = { red: "🟥", green: "🟩", blue: "🟦", dark: "⬛" }[state.color] || "🟥";
-        toggleBtn.textContent = state.on ? (colorEmoji + " 셀로판지 끄기") : (colorEmoji + " 셀로판지 켜기");
+        var colorEmoji = { red: "🟥", green: "🟩", blue: "🟦" }[state.color] || "🟥";
+        toggleBtn.textContent = state.on ? (colorEmoji + " ON") : (colorEmoji + " OFF");
         toggleBtn.classList.toggle("is-active", state.on);
         toggleBtn.setAttribute("aria-pressed", state.on ? "true" : "false");
       }
@@ -232,7 +247,7 @@
         btn.setAttribute("aria-pressed", active ? "true" : "false");
       });
       sizeBtns.forEach(function (btn) {
-        btn.classList.toggle("is-active", Number(btn.dataset.celloHeight) === state.sheetHeight);
+        btn.classList.toggle("is-active", btn.dataset.celloSize === state.sheetSize);
       });
 
       if (sheet) {
@@ -240,10 +255,10 @@
         var showSheet = state.on && hasCells;
         sheet.hidden = !showSheet;
         if (showSheet) {
-          var maxTop = Math.max(0, stage.clientHeight - state.sheetHeight);
-          if (state.sheetTop > maxTop) state.sheetTop = maxTop;
-          sheet.style.top = state.sheetTop + "px";
-          sheet.style.height = state.sheetHeight + "px";
+          var metrics = getSheetMetrics();
+          state.sheetTop = metrics.top;
+          sheet.style.top = metrics.top + "px";
+          sheet.style.height = metrics.height + "px";
           alignSheetToColumn();
         }
       }
@@ -294,7 +309,11 @@
     sizeBtns.forEach(function (btn) {
       btn.addEventListener("click", function (e) {
         e.stopPropagation();
-        state.sheetHeight = Number(btn.dataset.celloHeight) || 200;
+        state.sheetSize = btn.dataset.celloSize || "s";
+        if (!state.on) {
+          state.on = true;
+          setStored(KEYS.celloOn, "on");
+        }
         render();
       });
     });
@@ -314,7 +333,8 @@
       });
       sheet.addEventListener("pointermove", function (e) {
         if (!dragging) return;
-        var maxTop = Math.max(0, stage.clientHeight - state.sheetHeight);
+        var curHeight = sheet.offsetHeight || 200;
+        var maxTop = Math.max(0, stage.clientHeight - curHeight);
         var nextTop = Math.max(0, Math.min(maxTop, startTop + (e.clientY - startY)));
         state.sheetTop = nextTop;
         sheet.style.top = nextTop + "px";
