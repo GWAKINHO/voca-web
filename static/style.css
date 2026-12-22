@@ -133,6 +133,7 @@ body {
   flex: 1 1 auto;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
+  scroll-behavior: smooth;
 }
 a { color: var(--md-primary); text-decoration: none; }
 a:hover { text-decoration: underline; }
@@ -1334,6 +1335,31 @@ input[type="range"] {
 .danger-form-col { justify-content: space-between; }
 .accent-grid .accent-tile { min-height: 82px; }
 
+/* ===== Issue #71: Home 3-Tier Core Routine ===== */
+.home-routine-section {
+  scroll-margin-top: 18px;
+}
+.home-flashcard {
+  background: var(--md-surface);
+  border: 1px solid var(--md-outline-variant);
+  border-radius: 18px;
+  padding: 32px 22px;
+  outline: none;
+}
+.home-flashcard:focus-visible {
+  border-color: var(--md-primary);
+  box-shadow: 0 0 0 3px var(--md-primary-container);
+}
+.home-empty-panel {
+  margin-top: 12px;
+  padding: 24px 18px;
+  border-radius: 16px;
+  background: var(--md-surface);
+  border: 1px dashed var(--md-outline);
+  text-align: center;
+  color: var(--md-on-surface-variant);
+}
+
 /* ===== Mobile Overrides (<=640px) — Always Last ===== */
 @media (max-width: 640px) {
   .cello-dock-tab {
@@ -1384,4 +1410,5 @@ input[type="range"] {
   .words-table .col-tts { width: 48px; }
   .theme-tile-grid { grid-template-columns: 1fr !important; }
   .danger-split { grid-template-columns: 1fr !important; }
+  .home-flashcard { padding: 22px 14px; }
 }

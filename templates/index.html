@@ -3,37 +3,39 @@
 {% block content %}
 {% if dashboard %}
 <h1>SmartVoca 단어장</h1>
-<p class="subtitle">영단어를 체계적으로 암기하고, 가중치 시험과 통계로 학습 진척을 확인하세요.</p>
+<p class="subtitle">대시보드 확인부터 오늘 암기, 빠른 단어 시험까지 한 화면에서 바로 이어가세요.</p>
+{% if msg %}<div class="banner msg">{{ msg }}</div>{% endif %}
 
-<section class="card">
+<!-- 1단 · 나의 학습 대시보드 -->
+<section class="card" id="home-dashboard">
   <div class="dash-header">
     <div>
-      <span class="chip chip-primary">나의 학습 대시보드</span>
+      <span class="chip chip-primary">STEP 1 · 나의 학습 대시보드</span>
       <h2 style="margin:8px 0 0;">{{ current_user['username'] }}님의 학습 현황</h2>
     </div>
     <div style="display:flex; gap:8px; flex-wrap:wrap;">
-      <a class="btn btn-sm" href="{{ url_for('study.today') }}">오늘 암기 바로가기</a>
-      <a class="btn btn-tonal btn-sm" href="{{ url_for('exam.new_form') }}">시험 보기</a>
+      <a class="btn btn-sm" href="#home-study">오늘 암기 바로 하기 ↓</a>
+      <a class="btn btn-tonal btn-sm" href="#home-exam">빠른 시험 시작 ↓</a>
     </div>
   </div>
 
   <div class="stat-row">
     <div class="stat-box">
       <div class="stat-label">현재 일차</div>
-      <div class="stat-value">{{ dashboard['progress']['current_day'] }}일차</div>
+      <div class="stat-value" id="home-stat-day">{{ dashboard['progress']['current_day'] }}일차</div>
     </div>
     <div class="stat-box">
       <div class="stat-label">암기 진도율</div>
-      <div class="stat-value">{{ dashboard['progress']['percent'] }}%</div>
-      <div class="stat-label">{{ dashboard['progress']['studied_words'] }} / {{ dashboard['progress']['total_words'] }} 단어</div>
+      <div class="stat-value" id="home-stat-percent">{{ dashboard['progress']['percent'] }}%</div>
+      <div class="stat-label" id="home-stat-words">{{ dashboard['progress']['studied_words'] }} / {{ dashboard['progress']['total_words'] }} 단어</div>
     </div>
     <div class="stat-box">
       <div class="stat-label">🔥 연속 학습일</div>
-      <div class="stat-value">{{ dashboard['streak'] }}일</div>
+      <div class="stat-value" id="home-stat-streak">{{ dashboard['streak'] }}일</div>
     </div>
     <div class="stat-box">
       <div class="stat-label">최근 7일 활동</div>
-      <div class="stat-value">{{ dashboard['recent_7d_count'] }}회</div>
+      <div class="stat-value" id="home-stat-7d">{{ dashboard['recent_7d_count'] }}회</div>
     </div>
   </div>
 
@@ -377,46 +379,205 @@
 {% endif %}
 
 {% if dashboard %}
-<div class="card-grid home-logged-grid">
-  <a class="feature-card" href="{{ url_for('study.today') }}">
-    <span class="chip chip-primary">일일 학습</span>
-    <span class="fc-title">오늘 암기</span>
-    <span class="fc-desc">하루 목표량 자동 배정, 원탭 암기 및 발음 복습</span>
-    <svg class="fc-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 9h10M7 13h6"/></svg>
-  </a>
-  <a class="feature-card" href="{{ url_for('exam.new_form') }}">
-    <span class="chip chip-primary">실력 점검</span>
-    <span class="fc-title">단어 시험</span>
-    <span class="fc-desc">가중치 출제, 단답형·4지선다·OX 풀이 및 자동 채점</span>
-    <svg class="fc-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 12l3 3 5-6"/></svg>
-  </a>
-  <a class="feature-card" href="{{ url_for('stats.index') }}">
-    <span class="chip chip-primary">분석 리포트</span>
-    <span class="fc-title">학습 진척 통계</span>
-    <span class="fc-desc">암기 진행률, 시험 성적 추이 및 자주 틀리는 단어 TOP 10</span>
-    <svg class="fc-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18"/><path d="M6 17v-6M12 17V7M18 17v-9"/></svg>
-  </a>
-  <a class="feature-card" href="{{ url_for('ranking.index') }}">
-    <span class="chip chip-primary">함께 학습</span>
-    <span class="fc-title">공개 순위표</span>
-    <span class="fc-desc">공개를 허용한 다른 사용자의 학습 진척 통계를 읽기 전용으로 확인</span>
-    <svg class="fc-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/></svg>
-  </a>
-  <a class="feature-card" href="{{ url_for('words.list_words') }}">
-    <span class="chip chip-primary">단어 관리</span>
-    <span class="fc-title">단어 목록 관리</span>
-    <span class="fc-desc">영단어 등록·수정·삭제·검색 및 CSV 일괄 가져오기/내보내기</span>
-    <svg class="fc-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v15H6.5A2.5 2.5 0 0 0 4 19.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>
-  </a>
-  <a class="feature-card" href="{{ url_for('settings.index') }}">
-    <span class="chip chip-primary">맞춤 학습</span>
-    <span class="fc-title">학습 설정</span>
-    <span class="fc-desc">하루 학습량, 복습 비율, 테마와 시험 기본값을 저장해 유지</span>
-    <svg class="fc-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h8M16 6h4M4 12h4M12 12h8M4 18h10M18 18h2"/><circle cx="14" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="16" cy="18" r="2"/></svg>
-  </a>
-</div>
+<!-- 2단 · 오늘 암기 바로 하기 -->
+<section class="card home-routine-section" id="home-study">
+  <div class="dash-header">
+    <div>
+      <span class="chip chip-primary">STEP 2 · 오늘 암기 바로 하기</span>
+      <h2 style="margin:8px 0 0;">오늘의 단어 플래시카드</h2>
+    </div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+      <a class="btn btn-outlined btn-sm" href="{{ url_for('study.today') }}">전체 화면으로 암기 ↗</a>
+    </div>
+  </div>
 
-<section class="card" style="margin-top:26px;">
+  <div id="home-study-notice" class="banner msg" style="display:none; margin-top:10px;"></div>
+
+  {% if home_study['state'] == 'empty' %}
+    <div class="home-empty-panel">
+      <p style="margin:0 0 14px;">오늘 배정할 단어가 없습니다. 필수 20단어 샘플을 넣거나 단어를 등록해 바로 암기를 시작해 보세요.</p>
+      <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center;">
+        <form method="post" action="{{ url_for('words.seed_sample_words') }}" style="margin:0;">
+          <input type="hidden" name="next" value="home">
+          <button type="submit">✨ 필수 20단어 샘플 넣고 시작하기</button>
+        </form>
+        <a class="btn btn-tonal" href="{{ url_for('words.list_words') }}">직접 단어 등록하러 가기</a>
+      </div>
+    </div>
+  {% else %}
+    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin:10px 0;">
+      <span class="chip chip-primary" id="hs-day-chip">{{ home_study['day_no'] }}일차</span>
+      <span class="chip chip-success" id="hs-newday-chip" style="display:none;">새 일차 시작</span>
+      <span class="chip chip-error" id="hs-retry-chip" style="{% if not home_study['is_retry'] %}display:none;{% endif %}">🔁 다시 보기</span>
+      <span class="chip" id="hs-counter-chip">{{ (home_study['i'] + 1) if home_study['state'] == 'card' else home_study['total'] }} / {{ home_study['total'] }}</span>
+    </div>
+    <div class="progress-track" style="margin-bottom:16px;">
+      <div class="progress-fill" id="hs-progress-fill" style="width:{{ (((home_study['i'] + 1) * 100 // home_study['total']) if home_study['state'] == 'card' else 100) if home_study['total'] else 0 }}%;"></div>
+    </div>
+
+    <div
+      class="flashcard home-flashcard flashcard-clickable"
+      id="home-flashcard-box"
+      tabindex="0"
+      data-word-id="{{ home_study['card']['id'] if home_study['card'] else '' }}"
+      data-word="{{ home_study['card']['en'] if home_study['card'] else '' }}"
+      data-index="{{ home_study['i'] }}"
+      data-next-url="{{ url_for('study.next_card') }}"
+      data-again-url="{{ url_for('study.review_again') }}"
+      data-nextday-url="{{ url_for('study.next_day') }}"
+      data-state-url="{{ url_for('study.card_state') }}"
+      style="{% if home_study['state'] != 'card' %}display:none;{% endif %}"
+    >
+      <div class="flashcard-word-row">
+        <p class="flashcard-word" id="hs-word" style="margin:0;">{{ home_study['card']['en'] if home_study['card'] else '' }}</p>
+        <button type="button" id="hs-tts-btn" class="tts-btn" title="발음 듣기" aria-label="발음 듣기">🔊</button>
+        <button
+          type="button"
+          id="hs-star-btn"
+          class="tts-btn star-btn {{ 'is-starred' if home_study['card'] and home_study['card']['id'] in home_study['starred_ids'] }}"
+          data-url="{{ url_for('words.toggle_star', word_id=home_study['card']['id']) if home_study['card'] else '' }}"
+          title="별표 토글"
+          aria-label="별표 토글"
+        >⭐</button>
+        <button type="button" id="hs-again-btn" class="btn btn-tonal btn-sm" title="헷갈리는 단어 — 오늘 끝에서 한 번 더 복습">🔁 다시 보기</button>
+        <button type="button" id="hs-pass-btn" class="btn btn-outlined btn-sm" title="이미 아는 단어 빠르게 넘기기">✓ Pass</button>
+      </div>
+      <div class="flashcard-slot">
+        <p class="flashcard-meaning" id="hs-meaning" style="display:none;">{{ home_study['card']['ko'] if home_study['card'] else '' }}</p>
+        <p class="flashcard-tap-hint" id="hs-tap-hint" style="margin:0;">카드를 누르면 뜻과 발음이 나옵니다</p>
+      </div>
+      <p class="kbd-hint">
+        <span class="kbd-key">👆</span> 뜻·발음 ·
+        <span class="kbd-key">👆👆</span> 다음 카드 ·
+        <span class="kbd-key">🔁</span> 다시 보기 ·
+        <span class="kbd-key">✓</span> Pass
+      </p>
+    </div>
+
+    <div
+      class="flashcard home-flashcard"
+      id="home-flashcard-done"
+      style="{% if home_study['state'] != 'done' %}display:none;{% endif %}"
+    >
+      <span class="chip chip-success">오늘 학습 완료</span>
+      <p class="flashcard-word" id="hs-done-text" style="font-size:1.55rem;">오늘 카드 {{ home_study['total'] }}장을 모두 봤습니다!</p>
+      <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin-top:16px;">
+        <button type="button" id="hs-nextday-btn" class="btn">다음 일차 시작</button>
+        <button type="button" id="hs-restart-btn" class="btn btn-tonal">처음부터 다시 보기</button>
+        <a class="btn btn-outlined" href="#home-exam">빠른 시험 보기 ↓</a>
+      </div>
+    </div>
+  {% endif %}
+</section>
+
+<!-- 3단 · 빠른 단어 시험 시작 -->
+<section class="card home-routine-section" id="home-exam">
+  <div class="dash-header">
+    <div>
+      <span class="chip chip-primary">STEP 3 · 빠른 단어 시험 시작</span>
+      <h2 style="margin:8px 0 0;">바로 실력 점검하기</h2>
+    </div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+      {% if home_exam['word_count'] > 0 %}
+        <span class="chip chip-primary">전체 단어 {{ home_exam['word_count'] }}개</span>
+      {% endif %}
+      <a class="btn btn-outlined btn-sm" href="{{ url_for('exam.new_form') }}">시험 설정 화면 ↗</a>
+    </div>
+  </div>
+
+  {% if home_exam['word_count'] == 0 %}
+    <div class="home-empty-panel">
+      <p style="margin:0 0 12px;">등록된 단어가 없습니다. 위에서 필수 20단어 샘플을 넣거나 단어를 등록한 뒤 시험을 시작해 보세요.</p>
+      <a class="btn btn-tonal btn-sm" href="{{ url_for('words.list_words') }}">단어 등록하러 가기</a>
+    </div>
+  {% else %}
+    {% set es = home_exam['settings'] %}
+    {% set init_cnt = es['exam_count'] if home_exam['word_count'] >= es['exam_count'] else home_exam['word_count'] %}
+    <form method="post" action="{{ url_for('exam.create') }}" id="home-exam-form" style="margin-top:14px;">
+      <div class="exam-setup-grid">
+        <div class="exam-setup-block">
+          <h2>1. 문제 수</h2>
+          <input id="home-exam-count" type="hidden" name="count" value="{{ init_cnt }}">
+          <div class="preset-row exam-count-grid" id="home-count-preset-row">
+            {% for n in (5, 10, 15, 20, 30, 50) %}
+              <button type="button" class="preset-btn {{ 'is-active' if init_cnt == n }}" data-cnt="{{ n }}">{{ n }}문제</button>
+            {% endfor %}
+          </div>
+
+          <h2 style="margin-top:20px;">2. 출제 범위</h2>
+          <div class="visual-tile-grid">
+            <label class="visual-tile">
+              <input type="radio" name="scope" value="all" checked>
+              <span class="vt-ico">📚</span><span class="vt-lbl">전체 단어</span>
+            </label>
+            <label class="visual-tile">
+              <input type="radio" name="scope" value="today">
+              <span class="vt-ico">📅</span><span class="vt-lbl">오늘 암기</span>
+            </label>
+            <label class="visual-tile">
+              <input type="radio" name="scope" value="starred">
+              <span class="vt-ico">⭐</span><span class="vt-lbl">별표 단어</span>
+            </label>
+            <label class="visual-tile">
+              <input type="radio" name="scope" value="wrong">
+              <span class="vt-ico">🎯</span><span class="vt-lbl">오답 집중</span>
+            </label>
+            <label class="visual-tile">
+              <input type="radio" name="scope" value="unseen">
+              <span class="vt-ico">🆕</span><span class="vt-lbl">미출제</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="exam-setup-block">
+          <h2>3. 출제 방향</h2>
+          <div class="visual-tile-grid">
+            <label class="visual-tile" title="영 → 한">
+              <input type="radio" name="direction" value="en_ko" {{ 'checked' if es['exam_direction'] == 'en_ko' }}>
+              <span class="vt-ico vt-ico-lg">🇺🇸➜🇰🇷</span>
+            </label>
+            <label class="visual-tile" title="한 → 영">
+              <input type="radio" name="direction" value="ko_en" {{ 'checked' if es['exam_direction'] == 'ko_en' }}>
+              <span class="vt-ico vt-ico-lg">🇰🇷➜🇺🇸</span>
+            </label>
+            <label class="visual-tile" title="랜덤 섞기">
+              <input type="radio" name="direction" value="mixed" {{ 'checked' if es['exam_direction'] == 'mixed' }}>
+              <span class="vt-ico vt-ico-lg">🔀</span>
+            </label>
+          </div>
+
+          <h2 style="margin-top:20px;">4. 출제 형식</h2>
+          <div class="visual-tile-grid visual-tile-grid-4">
+            <label class="visual-tile" title="4지선다">
+              <input type="checkbox" name="qtype" value="choice" {{ 'checked' if 'choice' in es['exam_qtypes_list'] }}>
+              <span class="vt-ico vt-ico-eq">🔢</span>
+            </label>
+            <label class="visual-tile" title="단답형">
+              <input type="checkbox" name="qtype" value="short" {{ 'checked' if 'short' in es['exam_qtypes_list'] }}>
+              <span class="vt-ico vt-ico-eq">⌨️</span>
+            </label>
+            <label class="visual-tile" title="OX 퀴즈">
+              <input type="checkbox" name="qtype" value="ox" {{ 'checked' if 'ox' in es['exam_qtypes_list'] }}>
+              <span class="vt-ico vt-ico-eq">⭕❌</span>
+            </label>
+            <label class="visual-tile" title="듣기 시험 (발음 듣고 맞히기)">
+              <input type="checkbox" name="qtype" value="listening" {{ 'checked' if 'listening' in es['exam_qtypes_list'] }}>
+              <span class="vt-ico vt-ico-eq">🎧</span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="exam-start-bar">
+        <a class="btn btn-outlined btn-sm" href="{{ url_for('settings.index') }}">기본값 변경</a>
+        <button type="submit" style="min-width:170px;">시험 시작 →</button>
+      </div>
+    </form>
+  {% endif %}
+</section>
+
+<!-- 4단 · 압축 FAQ -->
+<section class="card" style="margin-top:20px;">
   <h2 style="font-size:1.35rem; margin:0 0 16px;">자주 묻는 질문</h2>
   <div class="faq-card-grid">
     <article class="faq-num-card">
@@ -620,6 +781,259 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   if (elOpts) render();
+});
+</script>
+{% endif %}
+{% if dashboard %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  // 2단: 오늘 암기 바로 하기 (홈 스크롤과 Space 키 충돌 방지를 위해 전역 Space 가로채기 미사용)
+  var box = document.getElementById('home-flashcard-box');
+  var doneBox = document.getElementById('home-flashcard-done');
+  var noticeEl = document.getElementById('home-study-notice');
+  if (box) {
+    var wordEl = document.getElementById('hs-word');
+    var meaningEl = document.getElementById('hs-meaning');
+    var tapHintEl = document.getElementById('hs-tap-hint');
+    var ttsBtn = document.getElementById('hs-tts-btn');
+    var starBtn = document.getElementById('hs-star-btn');
+    var againBtn = document.getElementById('hs-again-btn');
+    var passBtn = document.getElementById('hs-pass-btn');
+    var nextDayBtn = document.getElementById('hs-nextday-btn');
+    var restartBtn = document.getElementById('hs-restart-btn');
+    var dayChip = document.getElementById('hs-day-chip');
+    var newDayChip = document.getElementById('hs-newday-chip');
+    var retryChip = document.getElementById('hs-retry-chip');
+    var counterChip = document.getElementById('hs-counter-chip');
+    var progressFill = document.getElementById('hs-progress-fill');
+    var doneText = document.getElementById('hs-done-text');
+
+    var revealed = false;
+    var busy = false;
+    var curWordId = box.dataset.wordId || '';
+    var curWord = box.dataset.word || '';
+    var curIndex = parseInt(box.dataset.index || '0', 10) || 0;
+
+    function getUI() { return window.SmartVocaUI || null; }
+
+    function showNotice(msg) {
+      if (!noticeEl) return;
+      if (msg) {
+        noticeEl.textContent = msg;
+        noticeEl.style.display = '';
+      } else {
+        noticeEl.textContent = '';
+        noticeEl.style.display = 'none';
+      }
+    }
+
+    function updateDashboardStats(d) {
+      if (!d) return;
+      var elDay = document.getElementById('home-stat-day');
+      var elPct = document.getElementById('home-stat-percent');
+      var elWords = document.getElementById('home-stat-words');
+      var elStreak = document.getElementById('home-stat-streak');
+      var el7d = document.getElementById('home-stat-7d');
+      if (elDay) elDay.textContent = d.current_day + '일차';
+      if (elPct) elPct.textContent = d.percent + '%';
+      if (elWords) elWords.textContent = d.studied_words + ' / ' + d.total_words + ' 단어';
+      if (elStreak) elStreak.textContent = d.streak + '일';
+      if (el7d) el7d.textContent = d.recent_7d_count + '회';
+    }
+
+    function applyState(data) {
+      if (!data) return;
+      if (data.dashboard) updateDashboardStats(data.dashboard);
+      if (dayChip && data.day_no) dayChip.textContent = data.day_no + '일차';
+      if (newDayChip) newDayChip.style.display = data.new_day ? '' : 'none';
+      if (retryChip) retryChip.style.display = data.is_retry ? '' : 'none';
+
+      var total = data.total || 0;
+      if (data.state === 'done') {
+        box.style.display = 'none';
+        if (doneBox) doneBox.style.display = '';
+        if (counterChip) counterChip.textContent = total + ' / ' + total;
+        if (progressFill) progressFill.style.width = '100%';
+        if (doneText) doneText.textContent = '오늘 카드 ' + total + '장을 모두 봤습니다!';
+        revealed = false;
+        return;
+      }
+
+      if (data.state === 'card' && data.card) {
+        if (doneBox) doneBox.style.display = 'none';
+        box.style.display = '';
+        curWordId = String(data.card.id);
+        curWord = data.card.en || '';
+        curIndex = data.i || 0;
+        box.dataset.wordId = curWordId;
+        box.dataset.word = curWord;
+        box.dataset.index = String(curIndex);
+        revealed = false;
+
+        if (wordEl) wordEl.textContent = curWord;
+        if (meaningEl) {
+          meaningEl.textContent = data.card.ko || '';
+          meaningEl.style.display = 'none';
+        }
+        if (tapHintEl) tapHintEl.textContent = '카드를 누르면 뜻과 발음이 나옵니다';
+        if (starBtn) {
+          starBtn.dataset.url = data.card.star_url || '';
+          starBtn.classList.toggle('is-starred', !!data.card.starred);
+        }
+        if (counterChip) counterChip.textContent = (curIndex + 1) + ' / ' + total;
+        if (progressFill) {
+          var pct = total ? Math.floor(((curIndex + 1) * 100) / total) : 0;
+          progressFill.style.width = pct + '%';
+        }
+      }
+    }
+
+    function postAction(url) {
+      if (busy || !url) return;
+      busy = true;
+      showNotice('');
+      var fd = new FormData();
+      fd.append('word_id', curWordId);
+      fd.append('i', String(curIndex));
+      fetch(url, {
+        method: 'POST',
+        headers: { 'X-Requested-With': 'fetch' },
+        body: fd
+      })
+        .then(function (r) { return r.json(); })
+        .then(function (data) { applyState(data); })
+        .catch(function () {})
+        .finally(function () { busy = false; });
+    }
+
+    function handleCardTap() {
+      var ui = getUI();
+      if (!revealed) {
+        revealed = true;
+        if (meaningEl) meaningEl.style.display = '';
+        if (tapHintEl) tapHintEl.textContent = '한 번 더 클릭하면 다음 카드로 넘어갑니다';
+        if (ui) {
+          ui.playSound('flip');
+          ui.speak(curWord, 'en-US');
+        }
+      } else {
+        postAction(box.dataset.nextUrl);
+      }
+    }
+
+    box.addEventListener('click', function (e) {
+      if (e.target.closest('button, a, form, input')) return;
+      handleCardTap();
+    });
+
+    // 홈 스크롤과 Space 키 충돌 방지: 카드에 직접 포커스된 경우에만 Enter / ArrowRight / R 지원
+    box.addEventListener('keydown', function (e) {
+      if (e.target !== box) return;
+      if (e.code === 'Enter') {
+        e.preventDefault();
+        handleCardTap();
+      } else if (e.code === 'ArrowRight') {
+        e.preventDefault();
+        postAction(box.dataset.nextUrl);
+      } else if (e.key === 'r' || e.key === 'R') {
+        e.preventDefault();
+        var ui = getUI();
+        if (ui) ui.speak(curWord, 'en-US');
+      }
+    });
+
+    if (ttsBtn) {
+      ttsBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var ui = getUI();
+        if (ui) ui.speak(curWord, 'en-US');
+      });
+    }
+
+    if (starBtn) {
+      starBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var url = starBtn.dataset.url;
+        if (!url) return;
+        fetch(url, { method: 'POST', headers: { 'X-Requested-With': 'fetch' } })
+          .then(function (r) { return r.json(); })
+          .then(function (data) {
+            if (typeof data.starred === 'boolean') {
+              starBtn.classList.toggle('is-starred', data.starred);
+              var ui = getUI();
+              if (ui) ui.playSound('flip');
+            }
+          })
+          .catch(function () {});
+      });
+    }
+
+    if (againBtn) {
+      againBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var ui = getUI();
+        if (ui) ui.playSound('err');
+        postAction(box.dataset.againUrl);
+      });
+    }
+
+    if (passBtn) {
+      passBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var ui = getUI();
+        if (ui) ui.playSound('ok');
+        postAction(box.dataset.nextUrl);
+      });
+    }
+
+    if (nextDayBtn) {
+      nextDayBtn.addEventListener('click', function () {
+        if (busy) return;
+        busy = true;
+        showNotice('');
+        fetch(box.dataset.nextdayUrl, {
+          method: 'POST',
+          headers: { 'X-Requested-With': 'fetch' }
+        })
+          .then(function (r) { return r.json(); })
+          .then(function (data) {
+            if (data && data.ok === false) {
+              showNotice(data.msg || '배정할 새 단어가 없습니다.');
+            } else {
+              applyState(data);
+            }
+          })
+          .catch(function () {})
+          .finally(function () { busy = false; });
+      });
+    }
+
+    if (restartBtn) {
+      restartBtn.addEventListener('click', function () {
+        if (busy) return;
+        busy = true;
+        showNotice('');
+        fetch(box.dataset.stateUrl + '?i=0', {
+          headers: { 'X-Requested-With': 'fetch' }
+        })
+          .then(function (r) { return r.json(); })
+          .then(function (data) { applyState(data); })
+          .catch(function () {})
+          .finally(function () { busy = false; });
+      });
+    }
+  }
+
+  // 3단: 빠른 단어 시험 문제 수 프리셋
+  var examCountInput = document.getElementById('home-exam-count');
+  var examPresetBtns = document.querySelectorAll('#home-count-preset-row .preset-btn');
+  examPresetBtns.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      if (examCountInput) examCountInput.value = btn.dataset.cnt;
+      examPresetBtns.forEach(function (b) { b.classList.remove('is-active'); });
+      btn.classList.add('is-active');
+    });
+  });
 });
 </script>
 {% endif %}

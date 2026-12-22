@@ -3,7 +3,7 @@
 # 2026-11-25 - voca-web - Flask 앱 생성(create_app), DB 초기화, Blueprint 등록, 첫 화면
 # 파일 위치: app.py
 
-from flask import Flask, Response, abort, render_template, session
+from flask import Flask, Response, abort, render_template, request, session
 
 from config import ADMIN_PASSWORD, ADMIN_USERNAME, DB_PATH, MAX_CONTENT_LENGTH, SECRET_KEY
 from db import close_request_db, get_db, init_db
@@ -55,21 +55,30 @@ def create_app() -> Flask:
     @app.get("/")
     def index():
         # 첫 화면. 링크·주소는 "/" 기준 상대 경로로 쓴다 (VOCA-SUB-033)
-        from services import ranking_service
+        from routes.study import build_study_state
+        from services import ranking_service, settings_service
 
         user = current_user()
         conn = get_db()
-        dashboard = (
-            stats_service.get_dashboard_summary(conn, user_id=user["id"])
-            if user
-            else None
-        )
+        dashboard = None
+        home_study = None
+        home_exam = None
+        if user:
+            uid = user["id"]
+            home_study = build_study_state(conn, uid, index=0)
+            dashboard = stats_service.get_dashboard_summary(conn, user_id=uid)
+            word_count = conn.execute("SELECT COUNT(*) FROM words").fetchone()[0]
+            cfg = settings_service.get_settings(conn, user_id=uid)
+            home_exam = {"word_count": word_count, "settings": cfg}
         top_rankers = ranking_service.list_public_ranking(conn)[:3]
         return render_template(
             "index.html",
             home_links=HOME_LINKS,
             dashboard=dashboard,
+            home_study=home_study,
+            home_exam=home_exam,
             top_rankers=top_rankers,
+            msg=request.args.get("msg", ""),
         )
 
     @app.get("/home-qr/<key>")

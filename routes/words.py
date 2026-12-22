@@ -178,9 +178,14 @@ def seed_sample_words():
     """신규 사용자 체험용 필수 영단어 20개를 중복 없이 일괄 등록한다."""
     result = wi.import_csv_text(request_db(), SAMPLE_WORDS_CSV)
     added = result["added"]
-    if added > 0:
-        return _back(msg=f"필수 영단어 샘플 {added}개를 등록했습니다.")
-    return _back(msg="샘플 영단어 20개가 이미 모두 등록되어 있습니다.")
+    msg = (
+        f"필수 영단어 샘플 {added}개를 등록했습니다."
+        if added > 0
+        else "샘플 영단어 20개가 이미 모두 등록되어 있습니다."
+    )
+    if request.form.get("next") == "home":
+        return redirect(url_for("index", msg=msg) + "#home-study")
+    return _back(msg=msg)
 
 
 @bp.post("/reset")
