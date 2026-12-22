@@ -71,32 +71,46 @@
 <section class="card cello-scope" data-cellophane-scope="words">
   <div class="words-list-head">
     <h2>검색 및 목록</h2>
-    <button
-      type="button"
-      class="btn btn-outlined btn-sm cello-header-toggle"
-      data-cello-dock-tab
-      aria-expanded="false"
-      title="셀로판지 암기 필터 열기/접기"
-    >
-      <span class="cello-dot is-red" data-cello-dot aria-hidden="true"></span>
-      <span class="cello-tab-label">셀로판</span>
-      <span class="cello-tab-state">열기</span>
-    </button>
+    <div class="cello-head-controls" role="region" aria-label="셀로판지 암기 필터 조절">
+      <div class="cello-head-colors" role="group" aria-label="셀로판 색상 선택">
+        <button type="button" class="cello-color-pill is-red" data-cello-color="red" title="적색 셀로판" aria-label="적색"></button>
+        <button type="button" class="cello-color-pill is-green" data-cello-color="green" title="녹색 셀로판" aria-label="녹색"></button>
+        <button type="button" class="cello-color-pill is-blue" data-cello-color="blue" title="청색 셀로판" aria-label="청색"></button>
+      </div>
+      <button
+        type="button"
+        class="btn btn-outlined btn-sm cello-head-opacity"
+        data-cello-opacity-toggle
+        aria-pressed="true"
+        title="진하게 / 연하게 전환"
+      >진하게</button>
+      <button
+        type="button"
+        class="btn btn-outlined btn-sm cello-header-toggle"
+        data-cello-dock-tab
+        aria-expanded="false"
+        title="셀로판지 암기 필터 열기/접기"
+      >
+        <span class="cello-dot is-red" data-cello-dot aria-hidden="true"></span>
+        <span class="cello-tab-label">셀로판</span>
+        <span class="cello-tab-state">열기</span>
+      </button>
+    </div>
   </div>
-  <div class="preset-row" style="margin-bottom:14px;">
+  <div class="preset-row words-filter-row" style="margin-bottom:14px;">
     <a class="preset-btn filter-icon-btn words-filter-wide {{ 'is-active' if filter_by == 'all' }}" href="{{ url_for(list_endpoint, q=q, filter='all') }}{{ list_hash }}" title="전체" aria-label="전체">📚</a>
     <a class="preset-btn filter-icon-btn filter-star-btn words-filter-wide {{ 'is-active' if filter_by == 'starred' }}" href="{{ url_for(list_endpoint, q=q, filter='starred') }}{{ list_hash }}" title="별표" aria-label="별표">⭐</a>
     <a class="preset-btn filter-icon-btn words-filter-wide {{ 'is-active' if filter_by == 'wrong' }}" href="{{ url_for(list_endpoint, q=q, filter='wrong') }}{{ list_hash }}" title="오답" aria-label="오답">🎯</a>
     <a class="preset-btn filter-icon-btn words-filter-wide {{ 'is-active' if filter_by == 'unstudied' }}" href="{{ url_for(list_endpoint, q=q, filter='unstudied') }}{{ list_hash }}" title="미암기" aria-label="미암기">❓</a>
   </div>
-  <form class="form-row" method="get" action="{{ url_for(list_endpoint) }}{{ list_hash }}" style="margin-bottom:16px;">
+  <form class="form-row words-search-form" method="get" action="{{ url_for(list_endpoint) }}{{ list_hash }}" style="margin-bottom:16px;">
     <input type="hidden" name="filter" value="{{ filter_by }}">
     <div class="field">
       <input name="q" value="{{ q }}" placeholder="영단어 또는 뜻으로 검색">
     </div>
     <button type="submit" class="icon-action-btn words-search-wide" title="검색" aria-label="검색">🔍</button>
     {% if q or filter_by != 'all' %}
-      <a class="btn btn-outlined" href="{{ url_for(list_endpoint) }}{{ list_hash }}">초기화</a>
+      <a class="btn btn-outlined words-reset-link" href="{{ url_for(list_endpoint) }}{{ list_hash }}">초기화</a>
     {% endif %}
     <a class="btn btn-tonal icon-action-btn words-search-wide" href="{{ url_for('words.export_csv') }}" title="CSV 내보내기" aria-label="CSV 내보내기">📤</a>
   </form>
@@ -151,40 +165,9 @@
     <div class="cello-sheet" aria-hidden="true">
       <button type="button" class="cello-edge-arrow is-up" data-cello-step="shrink" title="위로 줄이기 (-1행)" aria-label="시트 1행 줄이기">▲</button>
       <button type="button" class="cello-edge-arrow is-down" data-cello-step="grow" title="아래로 늘리기 (+1행)" aria-label="시트 1행 늘리기">▼</button>
+      <button type="button" class="cello-edge-arrow is-left" data-cello-target="en" title="영단어 열로 이동" aria-label="영단어 가리기">◀</button>
+      <button type="button" class="cello-edge-arrow is-right" data-cello-target="ko" title="뜻 열로 이동" aria-label="뜻 가리기">▶</button>
       <span class="cello-row-badge" data-cello-row-badge aria-hidden="true">4행</span>
-
-      <div class="cello-radial-anchor" data-cello-radial-anchor>
-        <button type="button" class="cello-radial-trigger" data-cello-radial-toggle aria-expanded="false" title="셀로판 조절 메뉴 열기/닫기" aria-label="셀로판 조절 메뉴">🎛️</button>
-        <div class="cello-radial-menu" role="region" aria-label="셀로판지 암기 필터 조절">
-          <button type="button" class="cello-orb" data-cello-color="red" title="적색 셀로판" aria-label="적색">
-            <span class="cello-orb-ico">🔴</span><span class="cello-orb-lbl">적색</span>
-          </button>
-          <button type="button" class="cello-orb" data-cello-color="green" title="녹색 셀로판" aria-label="녹색">
-            <span class="cello-orb-ico">🟢</span><span class="cello-orb-lbl">녹색</span>
-          </button>
-          <button type="button" class="cello-orb" data-cello-color="blue" title="청색 셀로판" aria-label="청색">
-            <span class="cello-orb-ico">🔵</span><span class="cello-orb-lbl">청색</span>
-          </button>
-          <button type="button" class="cello-orb" data-cello-opacity-toggle title="진하게 / 연하게" aria-label="진하게">
-            <span class="cello-orb-ico" data-cello-opacity-ico>🕶️</span><span class="cello-orb-lbl" data-cello-opacity-lbl>진하게</span>
-          </button>
-          <button type="button" class="cello-orb" data-cello-target-toggle title="뜻 / 단어 가리기 전환" aria-label="뜻 가리기">
-            <span class="cello-orb-ico">⇄</span><span class="cello-orb-lbl" data-cello-target-lbl>뜻</span>
-          </button>
-          <button type="button" class="cello-orb" data-cello-peek-toggle title="잠깐 엿보기" aria-label="잠깐 엿보기">
-            <span class="cello-orb-ico">👁️</span><span class="cello-orb-lbl">엿보기</span>
-          </button>
-          <button type="button" class="cello-orb" data-cello-size="s" title="작게 (4행)" aria-label="소">
-            <span class="cello-orb-ico">🤏</span><span class="cello-orb-lbl">소</span>
-          </button>
-          <button type="button" class="cello-orb" data-cello-size="m" title="중간 (9행)" aria-label="중">
-            <span class="cello-orb-ico">✋</span><span class="cello-orb-lbl">중</span>
-          </button>
-          <button type="button" class="cello-orb" data-cello-size="l" title="크게 (전체)" aria-label="대">
-            <span class="cello-orb-ico">🖐️</span><span class="cello-orb-lbl">대</span>
-          </button>
-        </div>
-      </div>
     </div>
   </div>
 
@@ -216,29 +199,96 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', function () {
-  document.querySelectorAll('.word-tts-btn').forEach(function (btn) {
-    if (btn.dataset.ttsBound) return;
-    btn.dataset.ttsBound = '1';
-    btn.addEventListener('click', function () {
-      if (window.SmartVocaUI) window.SmartVocaUI.speak(btn.dataset.word || '', 'en-US');
+  var scope = document.querySelector('[data-cellophane-scope="words"]');
+  if (!scope) return;
+
+  function bindRowEvents(root) {
+    root.querySelectorAll('.word-tts-btn').forEach(function (btn) {
+      if (btn.dataset.ttsBound) return;
+      btn.dataset.ttsBound = '1';
+      btn.addEventListener('click', function () {
+        if (window.SmartVocaUI) window.SmartVocaUI.speak(btn.dataset.word || '', 'en-US');
+      });
     });
-  });
-  document.querySelectorAll('.star-form').forEach(function (form) {
-    if (form.dataset.starBound) return;
-    form.dataset.starBound = '1';
-    form.addEventListener('submit', function (e) {
-      e.preventDefault();
-      var btn = form.querySelector('.star-btn');
-      fetch(form.action, { method: 'POST', headers: { 'X-Requested-With': 'fetch' } })
-        .then(function (r) { return r.json(); })
-        .then(function (data) {
-          if (btn && typeof data.starred === 'boolean') {
-            btn.classList.toggle('is-starred', data.starred);
-            if (window.SmartVocaUI) window.SmartVocaUI.playSound('flip');
-          }
-        })
-        .catch(function () { form.submit(); });
+    root.querySelectorAll('.star-form').forEach(function (form) {
+      if (form.dataset.starBound) return;
+      form.dataset.starBound = '1';
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var btn = form.querySelector('.star-btn');
+        fetch(form.action, { method: 'POST', headers: { 'X-Requested-With': 'fetch' } })
+          .then(function (r) { return r.json(); })
+          .then(function (data) {
+            if (btn && typeof data.starred === 'boolean') {
+              btn.classList.toggle('is-starred', data.starred);
+              if (window.SmartVocaUI) window.SmartVocaUI.playSound('flip');
+            }
+          })
+          .catch(function () { form.submit(); });
+      });
     });
+  }
+
+  var loading = false;
+  function loadWordsPartial(url) {
+    if (loading || !url) return;
+    loading = true;
+    scope.classList.add('is-loading');
+    fetch(url, { headers: { 'X-Requested-With': 'fetch' } })
+      .then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.text();
+      })
+      .then(function (html) {
+        var doc = new DOMParser().parseFromString(html, 'text/html');
+        var nextScope = doc.querySelector('[data-cellophane-scope="words"]');
+        if (!nextScope) throw new Error('Missing scope');
+
+        ['.words-filter-row', '.words-search-form', '.words-table tbody', '.pager'].forEach(function (sel) {
+          var curEl = scope.querySelector(sel);
+          var newEl = nextScope.querySelector(sel);
+          if (curEl && newEl) curEl.innerHTML = newEl.innerHTML;
+        });
+
+        bindRowEvents(scope);
+        if (window.history && window.history.replaceState) {
+          window.history.replaceState(null, '', url);
+        }
+        if (window.SmartVocaUI && window.SmartVocaUI.refreshCellophane) {
+          window.SmartVocaUI.refreshCellophane();
+        }
+      })
+      .catch(function () {
+        window.location.href = url;
+      })
+      .finally(function () {
+        loading = false;
+        scope.classList.remove('is-loading');
+      });
+  }
+
+  scope.addEventListener('click', function (e) {
+    var link = e.target.closest('.words-filter-row a, .words-reset-link, .pager a');
+    if (!link) return;
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    loadWordsPartial(link.getAttribute('href'));
   });
+
+  scope.addEventListener('submit', function (e) {
+    var form = e.target.closest('.words-search-form');
+    if (!form) return;
+    e.preventDefault();
+    var rawAction = form.getAttribute('action') || window.location.pathname;
+    var parts = rawAction.split('#');
+    var basePath = parts[0] || window.location.pathname;
+    var hashPart = parts[1] ? ('#' + parts[1]) : '';
+    var params = new URLSearchParams(new FormData(form));
+    var qs = params.toString();
+    var targetUrl = basePath + (qs ? ('?' + qs) : '') + hashPart;
+    loadWordsPartial(targetUrl);
+  });
+
+  bindRowEvents(scope);
 });
 </script>

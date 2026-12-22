@@ -6,104 +6,14 @@
 import sqlite3
 
 from config import WRONG_THRESHOLD, now_iso
+from services.example_data import CURATED_EXAMPLES as SAMPLE_EXAMPLES
+from services.example_data import build_offline_example
 from services.settings_service import get_settings
-
-SAMPLE_EXAMPLES = {
-    "abandon": (
-        "Never abandon your dreams, even when things get tough.",
-        "힘든 상황에서도 절대 꿈을 포기하지 마세요.",
-    ),
-    "accurate": (
-        "Please make sure the report contains accurate data.",
-        "보고서에 정확한 데이터가 담겨 있는지 확인해 주세요.",
-    ),
-    "adapt": (
-        "Humans can quickly adapt to new environments.",
-        "인간은 새로운 환경에 빠르게 적응할 수 있습니다.",
-    ),
-    "ambitious": (
-        "She has an ambitious plan to launch her own startup.",
-        "그녀는 자신만의 스타트업을 창업하려는 야망 있는 계획을 갖고 있습니다.",
-    ),
-    "benevolent": (
-        "The benevolent donor funded scholarships for local students.",
-        "그 자애로운 기부자는 지역 학생들을 위한 장학금을 후원했습니다.",
-    ),
-    "clarify": (
-        "Could you clarify the main point of your presentation?",
-        "발표의 핵심 요점을 좀 더 명확히 해 주시겠어요?",
-    ),
-    "concise": (
-        "Try to keep your summary clear and concise.",
-        "요약은 명확하고 간결하게 작성해 보세요.",
-    ),
-    "consistent": (
-        "Consistent daily practice leads to real improvement.",
-        "매일 일관된 연습이 진정한 실력 향상으로 이어집니다.",
-    ),
-    "diligent": (
-        "Her diligent effort finally paid off on the exam.",
-        "그녀의 성실한 노력이 마침내 시험에서 결실을 맺었습니다.",
-    ),
-    "eloquent": (
-        "He delivered an eloquent speech that moved the audience.",
-        "그는 청중을 감동시키는 유창하고 설득력 있는 연설을 했습니다.",
-    ),
-    "empathy": (
-        "Listening with empathy builds deeper trust.",
-        "공감을 담아 경청하면 더 깊은 신뢰가 쌓입니다.",
-    ),
-    "enhance": (
-        "Reading every day will enhance your vocabulary.",
-        "매일 독서하면 어휘력을 향상시킬 수 있습니다.",
-    ),
-    "essential": (
-        "Good sleep is essential for memory and focus.",
-        "충분한 수면은 기억력과 집중력에 필수적입니다.",
-    ),
-    "flexible": (
-        "Our team keeps a flexible schedule for creative work.",
-        "우리 팀은 창의적인 업무를 위해 유연한 일정을 유지합니다.",
-    ),
-    "gratitude": (
-        "I want to express my gratitude for your warm support.",
-        "따뜻한 응원에 감사의 마음을 전하고 싶습니다.",
-    ),
-    "innovative": (
-        "They developed an innovative solution to save energy.",
-        "그들은 에너지를 절약하는 혁신적인 해결책을 개발했습니다.",
-    ),
-    "persistent": (
-        "Stay persistent and you will eventually reach your goal.",
-        "끈기 있게 계속하면 결국 목표에 도달할 것입니다.",
-    ),
-    "resilient": (
-        "Resilient people bounce back stronger after setbacks.",
-        "회복력 있는 사람들은 좌절 후 더 강하게 일어납니다.",
-    ),
-    "subtle": (
-        "There is a subtle difference between the two expressions.",
-        "두 표현 사이에는 미묘한 차이가 있습니다.",
-    ),
-    "vibrant": (
-        "The market is always vibrant with fresh colors and sounds.",
-        "그 시장은 늘 생생한 색감과 소리로 활기찹니다.",
-    ),
-}
 
 
 def get_example(en: str, ko: str = "") -> dict:
     """영단어에 맞는 오프라인 예문(영어+한글)을 돌려준다."""
-    key = (en or "").strip().lower()
-    if key in SAMPLE_EXAMPLES:
-        ex_en, ex_ko = SAMPLE_EXAMPLES[key]
-        return {"en": ex_en, "ko": ex_ko}
-    short_ko = (ko or "").split(",")[0].strip()
-    label = f"{en}({short_ko})" if short_ko else en
-    return {
-        "en": f'Try using "{en}" naturally in a sentence today.',
-        "ko": f'오늘 "{label}" 단어를 문장 속에서 자연스럽게 사용해 보세요.',
-    }
+    return build_offline_example(en, ko)
 
 
 def _latest_day_for(conn, today: str, user_id: int):

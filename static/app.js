@@ -342,21 +342,29 @@
       syncTopNavIndicator(!!immediate);
     }
 
-    function scrollToSection(targetKey) {
+    function scrollToSection(targetKey, instant) {
       var target = sectionMap[targetKey];
       if (!target) return;
-      lockUntil = Date.now() + 700;
-      setActiveTab(targetKey, false);
+      lockUntil = Date.now() + (instant ? 120 : 700);
+      setActiveTab(targetKey, !!instant);
       if (scrollEl) {
         var cRect = scrollEl.getBoundingClientRect();
         var tRect = target.getBoundingClientRect();
         var nextTop = Math.max(0, scrollEl.scrollTop + (tRect.top - cRect.top) - 14);
-        scrollEl.scrollTo({ top: nextTop, behavior: "smooth" });
+        if (instant) {
+          var prevBehavior = scrollEl.style.scrollBehavior;
+          scrollEl.style.scrollBehavior = "auto";
+          scrollEl.scrollTop = nextTop;
+          scrollEl.style.scrollBehavior = prevBehavior;
+        } else {
+          scrollEl.scrollTo({ top: nextTop, behavior: "smooth" });
+        }
       } else {
-        target.scrollIntoView({ behavior: "smooth", block: "start" });
+        target.scrollIntoView({ behavior: instant ? "auto" : "smooth", block: "start" });
       }
       if (window.history && window.history.replaceState) {
-        window.history.replaceState(null, "", "#sec-" + targetKey);
+        var keepSearch = window.location.search || "";
+        window.history.replaceState(null, "", window.location.pathname + keepSearch + "#sec-" + targetKey);
       }
     }
 
@@ -424,7 +432,7 @@
 
     var hashKey = (window.location.hash || "").replace(/^#sec-/, "");
     if (hashKey && sectionMap[hashKey]) {
-      setTimeout(function () { scrollToSection(hashKey); }, 30);
+      scrollToSection(hashKey, true);
     } else {
       updateFromScroll(true);
     }
@@ -437,38 +445,34 @@
     var dotEl = scope.querySelector("[data-cello-dot]");
     var rowBadge = scope.querySelector("[data-cello-row-badge]");
     var stepBtns = scope.querySelectorAll("[data-cello-step]");
-    var radialAnchor = scope.querySelector("[data-cello-radial-anchor]");
-    var radialToggle = scope.querySelector("[data-cello-radial-toggle]");
+    var targetBtns = scope.querySelectorAll("[data-cello-target]");
     var opacityBtn = scope.querySelector("[data-cello-opacity-toggle]");
-    var opacityIco = scope.querySelector("[data-cello-opacity-ico]");
-    var opacityLbl = scope.querySelector("[data-cello-opacity-lbl]");
-    var targetBtn = scope.querySelector("[data-cello-target-toggle]");
-    var targetLbl = scope.querySelector("[data-cello-target-lbl]");
-    var peekBtn = scope.querySelector("[data-cello-peek-toggle]");
     var colorBtns = scope.querySelectorAll("[data-cello-color]");
-    var sizeBtns = scope.querySelectorAll("[data-cello-size]");
     if (!stage) return;
 
     var scrollEl = scope.closest(".main-scroll") || document.querySelector(".main-scroll");
-    var savedSize = getStored(KEYS.celloSize, "s");
-    if (["s", "m", "l", "custom"].indexOf(savedSize) === -1) savedSize = "s";
-    var savedRows = parseInt(getStored(KEYS.celloRows, "0"), 10) || 0;
+    var savedRows = parseInt(getStored(KEYS.celloRows, "4"), 10) || 4;
 
     var state = {
       on: getStored(KEYS.celloOn, "off") === "on",
       color: getStored(KEYS.celloColor, "red"),
       target: getStored(KEYS.celloTarget, "ko"),
       opacity: getStored(KEYS.celloOpacity, "deep"),
-      sheetSize: savedSize,
       rowCount: savedRows,
-      radialOpen: false,
-      peek: false,
       sheetTop: 44,
+      sheetHeight: 220,
       dragOffset: 0
     };
     if (["red", "green", "blue"].indexOf(state.color) === -1) state.color = "red";
     if (["ko", "en"].indexOf(state.target) === -1) state.target = "ko";
     if (["deep", "light"].indexOf(state.opacity) === -1) state.opacity = "deep";
+
+    function expandParentIfCollapsed() {
+      var colSec = scope.closest("[data-collapsible-section]");
+      if (colSec && !colSec.classList.contains("is-expanded") && colSec._expandCollapsible) {
+        colSec._expandCollapsible();
+      }
+    }
 
     function getTargetCells() {
       return scope.querySelectorAll(state.target === "en" ? ".cello-en" : ".cello-ko");
@@ -476,9 +480,6 @@
 
     function getEffectiveRowCount(totalRows) {
       if (totalRows <= 0) return 0;
-      if (state.sheetSize === "s") return Math.min(4, totalRows);
-      if (state.sheetSize === "m") return Math.min(9, totalRows);
-      if (state.sheetSize === "l") return Math.min(16, totalRows);
       return Math.max(1, Math.min(totalRows, state.rowCount || 4));
     }
 
@@ -535,17 +536,12 @@
       if (!stageRect.width || !refRect.width) return;
       var left = Math.max(0, refRect.left - stageRect.left - 4);
       var width = Math.min(stageRect.width - left, refRect.width + 8);
-      var finalW = Math.max(90, width);
       sheet.style.left = left + "px";
-      sheet.style.width = finalW + "px";
-      if (radialAnchor) {
-        var rightSpace = stageRect.width - (left + finalW);
-        radialAnchor.classList.toggle("open-left", rightSpace < 210);
-      }
+      sheet.style.width = Math.max(90, width) + "px";
     }
 
     function syncSheetMask() {
-      var active = state.on && !state.peek && sheet && sheet.classList.contains("is-visible");
+      var active = state.on && sheet && sheet.classList.contains("is-visible");
       if (!active) {
         scope.querySelectorAll(".is-under-sheet").forEach(function (el) {
           el.classList.remove("is-under-sheet");
@@ -556,9 +552,9 @@
       scope.querySelectorAll(otherSel).forEach(function (el) {
         el.classList.remove("is-under-sheet");
       });
-      var sRect = sheet.getBoundingClientRect();
-      var topEdge = sRect.top + 4;
-      var botEdge = sRect.bottom - 4;
+      var stageTop = stage.getBoundingClientRect().top;
+      var topEdge = stageTop + state.sheetTop + 4;
+      var botEdge = stageTop + state.sheetTop + state.sheetHeight - 4;
       getTargetCells().forEach(function (cell) {
         var r = cell.getBoundingClientRect();
         var cy = (r.top + r.bottom) / 2;
@@ -569,7 +565,6 @@
 
     function render() {
       scope.classList.toggle("cello-active", state.on);
-      scope.classList.toggle("cello-peek", state.on && state.peek);
       scope.classList.remove("cello-color-red", "cello-color-green", "cello-color-blue");
       scope.classList.add("cello-color-" + state.color);
       scope.classList.remove("cello-target-ko", "cello-target-en");
@@ -586,39 +581,22 @@
         var tabState = toggleBtn.querySelector(".cello-tab-state");
         if (tabState) tabState.textContent = state.on ? "접기" : "열기";
       }
-      if (radialAnchor) {
-        radialAnchor.classList.toggle("is-open", state.on && state.radialOpen);
-      }
-      if (radialToggle) {
-        var menuOpen = state.on && state.radialOpen;
-        radialToggle.setAttribute("aria-expanded", menuOpen ? "true" : "false");
-        radialToggle.textContent = menuOpen ? "✕" : "🎛️";
-      }
       if (opacityBtn) {
         var isLight = state.opacity === "light";
-        if (opacityIco) opacityIco.textContent = isLight ? "🌫️" : "🕶️";
-        if (opacityLbl) opacityLbl.textContent = isLight ? "연하게" : "진하게";
+        opacityBtn.textContent = isLight ? "연하게" : "진하게";
         opacityBtn.classList.toggle("is-active", !isLight);
         opacityBtn.setAttribute("aria-pressed", !isLight ? "true" : "false");
         opacityBtn.setAttribute("aria-label", isLight ? "연하게" : "진하게");
-      }
-      if (targetBtn) {
-        var isEn = state.target === "en";
-        if (targetLbl) targetLbl.textContent = isEn ? "단어" : "뜻";
-        targetBtn.classList.toggle("is-active", isEn);
-        targetBtn.setAttribute("aria-label", isEn ? "단어 가리기" : "뜻 가리기");
-      }
-      if (peekBtn) {
-        peekBtn.classList.toggle("is-active", state.peek);
-        peekBtn.setAttribute("aria-pressed", state.peek ? "true" : "false");
       }
       colorBtns.forEach(function (btn) {
         var active = btn.dataset.celloColor === state.color;
         btn.classList.toggle("is-active", active);
         btn.setAttribute("aria-pressed", active ? "true" : "false");
       });
-      sizeBtns.forEach(function (btn) {
-        btn.classList.toggle("is-active", btn.dataset.celloSize === state.sheetSize);
+      targetBtns.forEach(function (btn) {
+        var same = btn.dataset.celloTarget === state.target;
+        btn.disabled = same;
+        btn.classList.toggle("is-current", same);
       });
 
       if (sheet) {
@@ -629,6 +607,7 @@
         if (showSheet) {
           var metrics = getSheetMetrics();
           state.sheetTop = metrics.top;
+          state.sheetHeight = metrics.height;
           sheet.style.top = metrics.top + "px";
           sheet.style.height = metrics.height + "px";
           alignSheetToColumn();
@@ -650,16 +629,9 @@
     if (toggleBtn) {
       toggleBtn.addEventListener("click", function () {
         state.on = !state.on;
-        state.peek = false;
-        state.radialOpen = false;
         state.dragOffset = 0;
         setStored(KEYS.celloOn, state.on ? "on" : "off");
-        if (state.on) {
-          var colSec = scope.closest("[data-collapsible-section]");
-          if (colSec && !colSec.classList.contains("is-expanded") && colSec._expandCollapsible) {
-            colSec._expandCollapsible();
-          }
-        }
+        if (state.on) expandParentIfCollapsed();
         render();
       });
     }
@@ -674,86 +646,45 @@
         var next = btn.dataset.celloStep === "grow"
           ? Math.min(total, cur + 1)
           : Math.max(1, cur - 1);
-        state.sheetSize = "custom";
         state.rowCount = next;
-        setStored(KEYS.celloSize, "custom");
         setStored(KEYS.celloRows, String(next));
         render();
       });
     });
 
-    if (radialToggle) {
-      radialToggle.addEventListener("pointerdown", function (e) { e.stopPropagation(); });
-      radialToggle.addEventListener("click", function (e) {
-        e.stopPropagation();
-        state.radialOpen = !state.radialOpen;
-        render();
-      });
-    }
-
-    document.addEventListener("click", function (e) {
-      if (!state.radialOpen || !radialAnchor) return;
-      if (!radialAnchor.contains(e.target)) {
-        state.radialOpen = false;
-        render();
-      }
-    });
-
-    if (opacityBtn) {
-      opacityBtn.addEventListener("pointerdown", function (e) { e.stopPropagation(); });
-      opacityBtn.addEventListener("click", function (e) {
-        e.stopPropagation();
-        state.opacity = state.opacity === "deep" ? "light" : "deep";
-        state.peek = false;
-        setStored(KEYS.celloOpacity, state.opacity);
-        render();
-      });
-    }
-    colorBtns.forEach(function (btn) {
+    targetBtns.forEach(function (btn) {
       btn.addEventListener("pointerdown", function (e) { e.stopPropagation(); });
       btn.addEventListener("click", function (e) {
         e.stopPropagation();
+        var nextTarget = btn.dataset.celloTarget === "en" ? "en" : "ko";
+        if (state.target === nextTarget) return;
+        state.target = nextTarget;
+        setStored(KEYS.celloTarget, state.target);
+        render();
+      });
+    });
+
+    if (opacityBtn) {
+      opacityBtn.addEventListener("click", function () {
+        state.opacity = state.opacity === "deep" ? "light" : "deep";
+        setStored(KEYS.celloOpacity, state.opacity);
+        if (!state.on) {
+          state.on = true;
+          setStored(KEYS.celloOn, "on");
+          expandParentIfCollapsed();
+        }
+        render();
+      });
+    }
+
+    colorBtns.forEach(function (btn) {
+      btn.addEventListener("click", function () {
         state.color = btn.dataset.celloColor || "red";
-        state.peek = false;
         setStored(KEYS.celloColor, state.color);
         if (!state.on) {
           state.on = true;
           setStored(KEYS.celloOn, "on");
-        }
-        render();
-      });
-    });
-    if (targetBtn) {
-      targetBtn.addEventListener("pointerdown", function (e) { e.stopPropagation(); });
-      targetBtn.addEventListener("click", function (e) {
-        e.stopPropagation();
-        state.target = state.target === "ko" ? "en" : "ko";
-        setStored(KEYS.celloTarget, state.target);
-        if (!state.on) {
-          state.on = true;
-          setStored(KEYS.celloOn, "on");
-        }
-        render();
-      });
-    }
-    if (peekBtn) {
-      peekBtn.addEventListener("pointerdown", function (e) { e.stopPropagation(); });
-      peekBtn.addEventListener("click", function (e) {
-        e.stopPropagation();
-        state.peek = !state.peek;
-        render();
-      });
-    }
-    sizeBtns.forEach(function (btn) {
-      btn.addEventListener("pointerdown", function (e) { e.stopPropagation(); });
-      btn.addEventListener("click", function (e) {
-        e.stopPropagation();
-        state.sheetSize = btn.dataset.celloSize || "s";
-        state.dragOffset = 0;
-        setStored(KEYS.celloSize, state.sheetSize);
-        if (!state.on) {
-          state.on = true;
-          setStored(KEYS.celloOn, "on");
+          expandParentIfCollapsed();
         }
         render();
       });
@@ -764,7 +695,7 @@
       var startY = 0;
       var startTop = 0;
       sheet.addEventListener("pointerdown", function (e) {
-        if (e.target.closest("button, [data-cello-radial-anchor]")) return;
+        if (e.target.closest("button")) return;
         dragging = true;
         sheet.classList.add("is-dragging");
         startY = e.clientY;
@@ -793,9 +724,14 @@
       if (!state.on || !sheet || !sheet.classList.contains("is-visible")) return;
       var metrics = getSheetMetrics();
       state.sheetTop = metrics.top;
+      state.sheetHeight = metrics.height;
       sheet.style.top = metrics.top + "px";
       sheet.style.height = metrics.height + "px";
       syncSheetMask();
+    }
+
+    if (sheet) {
+      sheet.addEventListener("transitionend", syncSheetMask);
     }
 
     function onLayoutChange() {

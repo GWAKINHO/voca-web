@@ -39,10 +39,12 @@ class HomeRoutineTest(unittest.TestCase):
         # 중복 6개 기능 카드 제거 확인
         self.assertNotIn("home-logged-grid", html)
         self.assertNotIn("feature-card", html)
-        # 이슈 #73·#61: 원페이지 단어 목록 셀로판지(외곽 화살표 + 9버튼 이모지) 및 하단 아코디언 FAQ 복원 확인
+        # 이슈 #73·#61: 원페이지 단어 목록 셀로판지(4방향 외곽 화살표 + 헤더 색/농도/토글) 및 하단 아코디언 FAQ 복원 확인
         self.assertIn('data-cellophane-scope="words"', html)
         self.assertIn("cello-edge-arrow", html)
-        self.assertIn("cello-radial-menu", html)
+        self.assertIn("cello-head-controls", html)
+        self.assertIn("prefs-audio-card", html)
+        self.assertIn("prefs-audio-btn", html)
         self.assertIn('id="home-faq"', html)
         self.assertIn("자주 묻는 질문", html)
         self.assertEqual(html.count('<details class="faq-item">'), 5)
@@ -77,6 +79,8 @@ class HomeRoutineTest(unittest.TestCase):
         self.assertIn("words-tool-wide", html)
         self.assertIn("words-filter-wide", html)
         self.assertIn("words-search-wide", html)
+        self.assertIn("words-filter-row", html)
+        self.assertIn("words-search-form", html)
         self.assertIn("prefs-label-row", html)
         self.assertIn("prefs-tile-eq", html)
         # 단어 0개 시 샘플 20단어 버튼 안내 및 Space 키 충돌 방지 확인
@@ -107,10 +111,12 @@ class HomeRoutineTest(unittest.TestCase):
         self.assertIn("#sec-settings", s_res.headers["Location"])
 
         html = self.client.get("/").get_data(as_text=True)
-        # 2단 플래시카드 위젯 확인 (예문·SVG 스피커·확대 액션 버튼 포함)
+        # 2단 플래시카드 위젯 확인 (예문·해석 들춰보기·SVG 스피커·확대 액션 버튼 포함)
         self.assertIn("home-flashcard-box", html)
         self.assertIn("abandon", html)
         self.assertIn("Never abandon your dreams", html)
+        self.assertIn("hs-ex-ko-toggle", html)
+        self.assertIn("해석 들춰보기", html)
         self.assertIn("tts-svg-btn", html)
         self.assertIn("study-act-btn", html)
         self.assertIn("🔁 다시 보기", html)
@@ -183,6 +189,24 @@ class HomeRoutineTest(unittest.TestCase):
         html = res.get_data(as_text=True)
         self.assertIn("시험 풀이", html)
         self.assertIn("5문항", html)
+
+
+    def test_step2_examples_are_varied_for_high_frequency_and_custom_words(self):
+        from services.study_service import get_example
+
+        ex_req = get_example("require", "요구하다")
+        ex_tech = get_example("technology", "과학기술")
+        ex_custom_v = get_example("organize", "정리하다")
+        ex_custom_adj = get_example("practical", "실용적인")
+        ex_custom_n = get_example("milestone", "이정표")
+
+        for ex in (ex_req, ex_tech, ex_custom_v, ex_custom_adj, ex_custom_n):
+            self.assertNotIn("Try using", ex["en"])
+            self.assertTrue(ex["en"])
+            self.assertTrue(ex["ko"])
+        self.assertNotEqual(ex_req["en"], ex_tech["en"])
+        self.assertIn("require", ex_req["en"].lower())
+        self.assertIn("technology", ex_tech["en"].lower())
 
 
 if __name__ == "__main__":

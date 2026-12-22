@@ -236,27 +236,33 @@
       </div>
     </div>
 
-    <div class="slider-card">
-      <div class="slider-head">
+    <div class="slider-card prefs-audio-card">
+      <div class="slider-head prefs-audio-head">
         <label for="sound-vol-slider">🔔 퀴즈 · 카드 효과음</label>
         <span class="slider-val" id="val-sound-vol">80%</span>
       </div>
-      <div class="choice-group" style="align-items:center; margin-bottom:10px;">
-        <label class="choice-pill"><input type="radio" name="ui_sound" value="on"> 켜기</label>
-        <label class="choice-pill"><input type="radio" name="ui_sound" value="off"> 끄기</label>
-        <button type="button" id="test-sound-btn" class="btn-tonal btn-sm">🔊 테스트</button>
+      <div class="prefs-audio-actions">
+        <label class="choice-pill prefs-audio-btn"><input type="radio" name="ui_sound" value="on"> 켜기</label>
+        <label class="choice-pill prefs-audio-btn"><input type="radio" name="ui_sound" value="off"> 끄기</label>
+        <button type="button" id="test-sound-btn" class="btn-tonal prefs-audio-btn">🔊 테스트</button>
       </div>
-      <input id="sound-vol-slider" type="range" min="0" max="100" step="5" value="80" aria-label="효과음 크기">
+      <div class="prefs-audio-foot">
+        <input id="sound-vol-slider" type="range" min="0" max="100" step="5" value="80" aria-label="효과음 크기">
+      </div>
     </div>
 
-    <div class="slider-card">
-      <div class="slider-head">
+    <div class="slider-card prefs-audio-card">
+      <div class="slider-head prefs-audio-head">
         <label>🗣️ 오늘 암기 자동 발음 (TTS)</label>
-        <button type="button" id="test-tts-btn" class="btn-tonal btn-sm">🔊 발음 테스트</button>
+        <span class="chip">오프라인 음성</span>
       </div>
-      <div class="choice-group" style="margin-top:8px;">
-        <label class="choice-pill"><input type="radio" name="ui_auto_tts" value="on"> 자동 재생</label>
-        <label class="choice-pill"><input type="radio" name="ui_auto_tts" value="off"> 수동 클릭</label>
+      <div class="prefs-audio-actions">
+        <label class="choice-pill prefs-audio-btn"><input type="radio" name="ui_auto_tts" value="on"> 자동 재생</label>
+        <label class="choice-pill prefs-audio-btn"><input type="radio" name="ui_auto_tts" value="off"> 수동 클릭</label>
+        <button type="button" id="test-tts-btn" class="btn-tonal prefs-audio-btn">🔊 발음 테스트</button>
+      </div>
+      <div class="prefs-audio-foot">
+        <span class="prefs-audio-note">카드를 열면 영단어 발음을 자동으로 재생합니다.</span>
       </div>
     </div>
   </div>

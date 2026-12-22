@@ -450,7 +450,10 @@
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>
             </button>
           </div>
-          <p class="flashcard-ex-ko" id="hs-ex-ko">{{ home_study['card']['example_ko'] if home_study['card'] else '' }}</p>
+          <div class="ex-ko-peek-wrap">
+            <button type="button" id="hs-ex-ko-toggle" class="ex-ko-peek-btn" aria-expanded="false">👁️ 해석 들춰보기</button>
+            <p class="flashcard-ex-ko" id="hs-ex-ko" style="display:none;">{{ home_study['card']['example_ko'] if home_study['card'] else '' }}</p>
+          </div>
         </div>
         <p class="flashcard-tap-hint" id="hs-tap-hint" style="margin:0;">카드를 누르면 뜻·예문·발음이 나옵니다</p>
       </div>
@@ -883,6 +886,7 @@ document.addEventListener('DOMContentLoaded', function () {
     var exampleBox = document.getElementById('hs-example-box');
     var exEnEl = document.getElementById('hs-ex-en');
     var exKoEl = document.getElementById('hs-ex-ko');
+    var exKoToggle = document.getElementById('hs-ex-ko-toggle');
     var exTtsBtn = document.getElementById('hs-ex-tts-btn');
     var tapHintEl = document.getElementById('hs-tap-hint');
     var ttsBtn = document.getElementById('hs-tts-btn');
@@ -969,7 +973,15 @@ document.addEventListener('DOMContentLoaded', function () {
           meaningEl.style.display = 'none';
         }
         if (exEnEl) exEnEl.textContent = curExampleEn;
-        if (exKoEl) exKoEl.textContent = data.card.example_ko || '';
+        if (exKoEl) {
+          exKoEl.textContent = data.card.example_ko || '';
+          exKoEl.style.display = 'none';
+        }
+        if (exKoToggle) {
+          exKoToggle.setAttribute('aria-expanded', 'false');
+          exKoToggle.textContent = '👁️ 해석 들춰보기';
+          exKoToggle.classList.remove('is-open');
+        }
         if (exampleBox) exampleBox.style.display = 'none';
         if (tapHintEl) tapHintEl.textContent = '카드를 누르면 뜻·예문·발음이 나옵니다';
         if (starBtn) {
@@ -1052,6 +1064,17 @@ document.addEventListener('DOMContentLoaded', function () {
         e.stopPropagation();
         var ui = getUI();
         if (ui && curExampleEn) ui.speak(curExampleEn, 'en-US');
+      });
+    }
+
+    if (exKoToggle && exKoEl) {
+      exKoToggle.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var open = exKoEl.style.display === 'none';
+        exKoEl.style.display = open ? '' : 'none';
+        exKoToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        exKoToggle.textContent = open ? '🙈 해석 숨기기' : '👁️ 해석 들춰보기';
+        exKoToggle.classList.toggle('is-open', open);
       });
     }
 

@@ -61,7 +61,10 @@
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>
           </button>
         </div>
-        <p class="flashcard-ex-ko">{{ card['example_ko'] }}</p>
+        <div class="ex-ko-peek-wrap">
+          <button type="button" id="card-ex-ko-toggle" class="ex-ko-peek-btn" aria-expanded="false">👁️ 해석 들춰보기</button>
+          <p class="flashcard-ex-ko" id="card-ex-ko" style="display:none;">{{ card['example_ko'] }}</p>
+        </div>
       </div>
       <p class="flashcard-tap-hint" id="tap-hint-text" style="margin:0;">
         {% if show %}한 번 더 클릭하면 다음 카드로 넘어갑니다{% else %}카드를 누르면 뜻·예문·발음이 나옵니다{% endif %}
@@ -125,6 +128,8 @@
     var meaning = document.getElementById('card-meaning');
     var exampleBox = document.getElementById('card-example-box');
     var exTtsBtn = document.getElementById('card-ex-tts-btn');
+    var exKoToggle = document.getElementById('card-ex-ko-toggle');
+    var exKoEl = document.getElementById('card-ex-ko');
     var tapHint = document.getElementById('tap-hint-text');
     var nextForm = document.getElementById('next-card-form');
     var againForm = document.getElementById('again-card-form');
@@ -255,6 +260,16 @@
         e.stopPropagation();
         var ui = getUI();
         if (ui && exampleEn) ui.speak(exampleEn, 'en-US');
+      });
+    }
+    if (exKoToggle && exKoEl) {
+      exKoToggle.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var open = exKoEl.style.display === 'none';
+        exKoEl.style.display = open ? '' : 'none';
+        exKoToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        exKoToggle.textContent = open ? '🙈 해석 숨기기' : '👁️ 해석 들춰보기';
+        exKoToggle.classList.toggle('is-open', open);
       });
     }
     var initUI = getUI();

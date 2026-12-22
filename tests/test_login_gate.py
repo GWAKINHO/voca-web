@@ -99,26 +99,32 @@ class LoginGateTest(unittest.TestCase):
         for path in ("/", "/words"):
             html = self.client.get(path).get_data(as_text=True)
             self.assertIn('data-cellophane-scope="words"', html)
+            self.assertIn("cello-head-controls", html)
             self.assertIn("data-cello-dock-tab", html)
-            self.assertIn("data-cello-radial-toggle", html)
+            self.assertIn("data-cello-opacity-toggle", html)
+            # 상단 우측 컨트롤 순서: 색깔 3개 -> 진하게/연하게 -> 우측 열기/접기 버튼
+            pos_colors = html.index("cello-head-colors")
+            pos_opacity = html.index("data-cello-opacity-toggle")
+            pos_toggle = html.index("data-cello-dock-tab")
+            self.assertTrue(pos_colors < pos_opacity < pos_toggle)
+            # 신규① 4방향 외곽 원형 화살표 확인
             self.assertIn('data-cello-step="shrink"', html)
             self.assertIn('data-cello-step="grow"', html)
-            self.assertIn("data-cello-opacity-toggle", html)
-            self.assertIn("data-cello-target-toggle", html)
-            self.assertIn("data-cello-peek-toggle", html)
+            self.assertIn('data-cello-target="en"', html)
+            self.assertIn('data-cello-target="ko"', html)
             for color in ("red", "green", "blue"):
                 self.assertIn(f'data-cello-color="{color}"', html)
-            for sz in ("s", "m", "l"):
-                self.assertIn(f'data-cello-size="{sz}"', html)
-            # 이슈 #61: 한글 라벨 확인
-            for lbl in ("열기", "진하게", "뜻", "엿보기", "소", "중", "대"):
+            for lbl in ("열기", "진하게"):
                 self.assertIn(lbl, html)
-            # 기존 고정 우측 도크(cello-dock) 제거 확인
+            # 기존 고정 우측 도크(cello-dock) 및 9버튼 팬아웃 미사용 확인
             self.assertNotIn('class="cello-dock"', html)
+            self.assertNotIn("cello-radial-menu", html)
 
-        # /study 한눈에 보기는 기존 🙈 토글 유지 (셀로판 스코프 미적용)
+        # /study 한눈에 보기는 기존 🙈 토글 유지 (셀로판 스코프 미적용) 및 예문 해석 들춰보기 확인
         study_html = self.client.get("/study").get_data(as_text=True)
         self.assertNotIn("data-cellophane-scope", study_html)
+        self.assertIn("card-ex-ko-toggle", study_html)
+        self.assertIn("해석 들춰보기", study_html)
 
     def test_listening_exam_and_ox_settings(self):
         self.client.post(
