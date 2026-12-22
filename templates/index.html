@@ -2,9 +2,12 @@
 {% block title %}SmartVoca 단어장{% endblock %}
 {% block content %}
 {% if dashboard %}
+<div class="home-onepage" data-home-scrollspy>
+<div class="home-section" id="sec-home" data-nav-section="home">
 <h1>SmartVoca 단어장</h1>
-<p class="subtitle">대시보드 확인부터 오늘 암기, 빠른 단어 시험까지 한 화면에서 바로 이어가세요.</p>
+<p class="subtitle">홈에서부터 오늘 암기 · 시험 · 통계 · 순위표 · 단어 목록 · 설정까지 스크롤로 한 번에 이어가세요.</p>
 {% if msg %}<div class="banner msg">{{ msg }}</div>{% endif %}
+{% if err %}<div class="banner err-banner">{{ err }}</div>{% endif %}
 
 <!-- 1단 · 나의 학습 대시보드 -->
 <section class="card" id="home-dashboard">
@@ -14,8 +17,8 @@
       <h2 style="margin:8px 0 0;">{{ current_user['username'] }}님의 학습 현황</h2>
     </div>
     <div style="display:flex; gap:8px; flex-wrap:wrap;">
-      <a class="btn btn-sm" href="#home-study">오늘 암기 바로 하기 ↓</a>
-      <a class="btn btn-tonal btn-sm" href="#home-exam">빠른 시험 시작 ↓</a>
+      <a class="btn btn-sm" href="#sec-study">오늘 암기 바로 하기 ↓</a>
+      <a class="btn btn-tonal btn-sm" href="#sec-exam">빠른 시험 시작 ↓</a>
     </div>
   </div>
 
@@ -72,12 +75,13 @@
         <p style="margin:0 0 12px; font-size:.9rem; color:var(--md-on-surface-variant);">아직 틀린 단어가 없습니다. 시험을 통해 약점을 점검해 보세요!</p>
       {% endif %}
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <a class="btn btn-tonal btn-sm" href="{{ url_for('stats.index') }}">상세 통계 보기</a>
-        <a class="btn btn-outlined btn-sm" href="{{ url_for('ranking.index') }}">순위표 확인</a>
+        <a class="btn btn-tonal btn-sm" href="#sec-stats">상세 통계 보기</a>
+        <a class="btn btn-outlined btn-sm" href="#sec-ranking">순위표 확인</a>
       </div>
     </div>
   </div>
 </section>
+</div>
 {% else %}
 <section class="hero-banner hero-full">
   <div class="hero-split">
@@ -206,7 +210,7 @@
 </section>
 
 <!-- Showcase 04: 갤럭시 스마트폰 프레임 모바일 앱 UX -->
-<section class="showcase-section is-dark">
+<section class="showcase-section showcase-mobile-ux">
   <div class="showcase-grid">
     <div class="phone-frame" aria-hidden="true">
       <div class="phone-punchhole"></div>
@@ -379,7 +383,9 @@
 {% endif %}
 
 {% if dashboard %}
+{% set from_home = true %}
 <!-- 2단 · 오늘 암기 바로 하기 -->
+<div class="home-section" id="sec-study" data-nav-section="study">
 <section class="card home-routine-section" id="home-study">
   <div class="dash-header">
     <div>
@@ -398,10 +404,10 @@
       <p style="margin:0 0 14px;">오늘 배정할 단어가 없습니다. 필수 20단어 샘플을 넣거나 단어를 등록해 바로 암기를 시작해 보세요.</p>
       <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center;">
         <form method="post" action="{{ url_for('words.seed_sample_words') }}" style="margin:0;">
-          <input type="hidden" name="next" value="home">
+          <input type="hidden" name="next" value="home_study">
           <button type="submit">✨ 필수 20단어 샘플 넣고 시작하기</button>
         </form>
-        <a class="btn btn-tonal" href="{{ url_for('words.list_words') }}">직접 단어 등록하러 가기</a>
+        <a class="btn btn-tonal" href="#sec-words">직접 단어 등록하러 가기</a>
       </div>
     </div>
   {% else %}
@@ -464,13 +470,15 @@
       <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin-top:16px;">
         <button type="button" id="hs-nextday-btn" class="btn">다음 일차 시작</button>
         <button type="button" id="hs-restart-btn" class="btn btn-tonal">처음부터 다시 보기</button>
-        <a class="btn btn-outlined" href="#home-exam">빠른 시험 보기 ↓</a>
+        <a class="btn btn-outlined" href="#sec-exam">빠른 시험 보기 ↓</a>
       </div>
     </div>
   {% endif %}
 </section>
+</div>
 
 <!-- 3단 · 빠른 단어 시험 시작 -->
+<div class="home-section" id="sec-exam" data-nav-section="exam">
 <section class="card home-routine-section" id="home-exam">
   <div class="dash-header">
     <div>
@@ -488,7 +496,7 @@
   {% if home_exam['word_count'] == 0 %}
     <div class="home-empty-panel">
       <p style="margin:0 0 12px;">등록된 단어가 없습니다. 위에서 필수 20단어 샘플을 넣거나 단어를 등록한 뒤 시험을 시작해 보세요.</p>
-      <a class="btn btn-tonal btn-sm" href="{{ url_for('words.list_words') }}">단어 등록하러 가기</a>
+      <a class="btn btn-tonal btn-sm" href="#sec-words">단어 등록하러 가기</a>
     </div>
   {% else %}
     {% set es = home_exam['settings'] %}
@@ -569,48 +577,34 @@
       </div>
 
       <div class="exam-start-bar">
-        <a class="btn btn-outlined btn-sm" href="{{ url_for('settings.index') }}">기본값 변경</a>
+        <a class="btn btn-outlined btn-sm" href="#sec-settings">기본값 변경</a>
         <button type="submit" style="min-width:170px;">시험 시작 →</button>
       </div>
     </form>
   {% endif %}
 </section>
+</div>
 
-<!-- 4단 · 압축 FAQ -->
-<section class="card" style="margin-top:20px;">
-  <h2 style="font-size:1.35rem; margin:0 0 16px;">자주 묻는 질문</h2>
-  <div class="faq-card-grid">
-    <article class="faq-num-card">
-      <div class="faq-num-head"><span class="faq-num-badge">01</span><h3>회원가입 후 어떤 기능을 쓸 수 있나요?</h3></div>
-      <p>단어장 등록·CSV 가져오기, 원탭 암기, 3종 시험, 12주 학습 잔디 대시보드, 순위표와 4종 셀로판지 필터까지 모두 무료로 이용할 수 있습니다.</p>
-    </article>
-    <article class="faq-num-card">
-      <div class="faq-num-head"><span class="faq-num-badge">02</span><h3>오늘 암기에는 어떤 단어가 나오나요?</h3></div>
-      <p>하루 학습량만큼 새 단어가 배정되며, 직전 일차 복습 단어와 시험에서 자주 틀린 단어가 자동으로 섞여 출제됩니다.</p>
-    </article>
-    <article class="faq-num-card">
-      <div class="faq-num-head"><span class="faq-num-badge">03</span><h3>인터넷이 끊겨도 발음 듣기(TTS)가 되나요?</h3></div>
-      <p>네. 브라우저 내장 음성 엔진을 사용하므로 별도 API 키 없이 오프라인에서도 재생됩니다. <button type="button" id="showcase-offline-tts" class="btn-tonal btn-sm" style="margin-left:6px;">🔊 발음 테스트</button><span id="showcase-offline-hint" style="margin-left:6px; font-size:.82rem; color:var(--md-primary);"></span></p>
-    </article>
-    <article class="faq-num-card">
-      <div class="faq-num-head"><span class="faq-num-badge">04</span><h3>기존 단어장 CSV 파일도 올릴 수 있나요?</h3></div>
-      <p>네, <code>영단어,뜻</code> 형식의 UTF-8 CSV 파일을 업로드하면 중복 단어를 건너뛰고 일괄 등록됩니다. 내보내기도 지원합니다.</p>
-    </article>
-    <article class="faq-num-card is-wide">
-      <div class="faq-num-head"><span class="faq-num-badge">05</span><h3>다크모드나 포인트 컬러는 저장되나요?</h3></div>
-      <p style="margin-bottom:10px;">변경한 테마와 4종 포인트 컬러는 브라우저에 저장되어 다음 접속 시에도 유지됩니다. 아래 버튼으로 바로 체험해 보세요.</p>
-      <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-        <button type="button" class="preset-btn demo-theme-btn" data-theme="light">☀ 라이트</button>
-        <button type="button" class="preset-btn demo-theme-btn" data-theme="dark">🌙 다크</button>
-        <button type="button" class="preset-btn demo-theme-btn" data-theme="system">💻 시스템</button>
-        <button type="button" class="accent-tile accent-blue demo-accent-btn" data-accent="blue" style="min-width:64px; min-height:36px;">블루</button>
-        <button type="button" class="accent-tile accent-green demo-accent-btn" data-accent="green" style="min-width:64px; min-height:36px;">그린</button>
-        <button type="button" class="accent-tile accent-purple demo-accent-btn" data-accent="purple" style="min-width:64px; min-height:36px;">퍼플</button>
-        <button type="button" class="accent-tile accent-rose demo-accent-btn" data-accent="rose" style="min-width:64px; min-height:36px;">로즈</button>
-      </div>
-    </article>
-  </div>
-</section>
+<!-- 4단 · 학습 진척 통계 -->
+<div class="home-section" id="sec-stats" data-nav-section="stats">
+  {% include "partials/stats_section.html" %}
+</div>
+
+<!-- 5단 · 공개 순위표 -->
+<div class="home-section" id="sec-ranking" data-nav-section="ranking">
+  {% include "partials/ranking_section.html" %}
+</div>
+
+<!-- 6단 · 단어 목록 (셀로판지 임시 제거) -->
+<div class="home-section" id="sec-words" data-nav-section="words">
+  {% include "partials/words_section.html" %}
+</div>
+
+<!-- 7단 · 학습 설정 -->
+<div class="home-section" id="sec-settings" data-nav-section="settings">
+  {% include "partials/settings_section.html" %}
+</div>
+</div>
 {% endif %}
 
 {% if not dashboard %}

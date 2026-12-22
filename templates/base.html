@@ -15,13 +15,13 @@
       <a class="brand" href="{{ url_for('index') }}">SmartVoca</a>
       {% if current_user %}
       <nav class="top-nav">
-        <a href="{{ url_for('index') }}" class="{{ 'active' if request.endpoint == 'index' }}">홈</a>
-        <a href="{{ url_for('study.today') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('study.') }}">오늘 암기</a>
-        <a href="{{ url_for('exam.new_form') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('exam.') }}">시험</a>
-        <a href="{{ url_for('stats.index') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('stats.') }}">통계</a>
-        <a href="{{ url_for('ranking.index') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('ranking.') }}">순위표</a>
-        <a href="{{ url_for('words.list_words') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('words.') }}">단어 목록</a>
-        <a href="{{ url_for('settings.index') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('settings.') }}">설정</a>
+        <a href="{{ url_for('index') }}#sec-home" data-nav-target="home" class="{{ 'active' if request.endpoint == 'index' }}">홈</a>
+        <a href="{{ url_for('index') }}#sec-study" data-nav-target="study" class="{{ 'active' if request.endpoint and request.endpoint.startswith('study.') }}">오늘 암기</a>
+        <a href="{{ url_for('index') }}#sec-exam" data-nav-target="exam" class="{{ 'active' if request.endpoint and request.endpoint.startswith('exam.') }}">시험</a>
+        <a href="{{ url_for('index') }}#sec-stats" data-nav-target="stats" class="{{ 'active' if request.endpoint and request.endpoint.startswith('stats.') }}">통계</a>
+        <a href="{{ url_for('index') }}#sec-ranking" data-nav-target="ranking" class="{{ 'active' if request.endpoint and request.endpoint.startswith('ranking.') }}">순위표</a>
+        <a href="{{ url_for('index') }}#sec-words" data-nav-target="words" class="{{ 'active' if request.endpoint and request.endpoint.startswith('words.') }}">단어 목록</a>
+        <a href="{{ url_for('index') }}#sec-settings" data-nav-target="settings" class="{{ 'active' if request.endpoint and request.endpoint.startswith('settings.') }}">설정</a>
         {% if current_user['is_admin'] %}
           <a href="{{ url_for('admin.index') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('admin.') }}">관리자</a>
         {% endif %}
@@ -48,12 +48,13 @@
   </div>
   {% if current_user %}
   <nav class="mobile-tab-bar" aria-label="모바일 하단 내비게이션">
-    <a href="{{ url_for('index') }}" class="{{ 'active' if request.endpoint == 'index' }}"><span class="tab-ico">🏠</span><span>홈</span></a>
-    <a href="{{ url_for('study.today') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('study.') }}"><span class="tab-ico">🃏</span><span>암기</span></a>
-    <a href="{{ url_for('exam.new_form') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('exam.') }}"><span class="tab-ico">📝</span><span>시험</span></a>
-    <a href="{{ url_for('stats.index') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('stats.') }}"><span class="tab-ico">📊</span><span>통계</span></a>
-    <a href="{{ url_for('words.list_words') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('words.') }}"><span class="tab-ico">📚</span><span>단어</span></a>
-    <a href="{{ url_for('settings.index') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('settings.') }}"><span class="tab-ico">⚙</span><span>설정</span></a>
+    <a href="{{ url_for('index') }}#sec-home" data-nav-target="home" class="{{ 'active' if request.endpoint == 'index' }}"><span class="tab-ico">🏠</span><span>홈</span></a>
+    <a href="{{ url_for('index') }}#sec-study" data-nav-target="study" class="{{ 'active' if request.endpoint and request.endpoint.startswith('study.') }}"><span class="tab-ico">🃏</span><span>암기</span></a>
+    <a href="{{ url_for('index') }}#sec-exam" data-nav-target="exam" class="{{ 'active' if request.endpoint and request.endpoint.startswith('exam.') }}"><span class="tab-ico">📝</span><span>시험</span></a>
+    <a href="{{ url_for('index') }}#sec-stats" data-nav-target="stats" class="{{ 'active' if request.endpoint and request.endpoint.startswith('stats.') }}"><span class="tab-ico">📊</span><span>통계</span></a>
+    <a href="{{ url_for('index') }}#sec-ranking" data-nav-target="ranking" class="{{ 'active' if request.endpoint and request.endpoint.startswith('ranking.') }}"><span class="tab-ico">🏆</span><span>순위</span></a>
+    <a href="{{ url_for('index') }}#sec-words" data-nav-target="words" class="{{ 'active' if request.endpoint and request.endpoint.startswith('words.') }}"><span class="tab-ico">📚</span><span>단어</span></a>
+    <a href="{{ url_for('index') }}#sec-settings" data-nav-target="settings" class="{{ 'active' if request.endpoint and request.endpoint.startswith('settings.') }}"><span class="tab-ico">⚙</span><span>설정</span></a>
   </nav>
   {% endif %}
   <script src="{{ url_for('static', filename='app.js') }}" defer></script>

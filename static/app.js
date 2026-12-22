@@ -7,11 +7,7 @@
     accent: "sv_accent",
     sound: "sv_sound",
     soundVol: "sv_sound_vol",
-    autoTts: "sv_auto_tts",
-    celloOn: "sv_cello_on",
-    celloColor: "sv_cello_color",
-    celloTarget: "sv_cello_target",
-    celloOpacity: "sv_cello_opacity"
+    autoTts: "sv_auto_tts"
   };
 
   function getStored(key, fallback) {
@@ -154,320 +150,121 @@
     }
   }
 
-  function initCellophaneScope(scope) {
-    var stage = scope.querySelector(".cello-stage");
-    var sheet = scope.querySelector(".cello-sheet");
-    var dock = scope.querySelector(".cello-dock");
-    var dockTab = scope.querySelector("[data-cello-dock-tab]");
-    var opacityBtn = scope.querySelector("[data-cello-opacity-toggle]");
-    var colorBtns = scope.querySelectorAll("[data-cello-color]");
-    var targetToggleBtn = scope.querySelector("[data-cello-target-toggle]");
-    var sizeBtns = scope.querySelectorAll("[data-cello-size]");
-    if (!stage) return;
+  function initHomeScrollSpy() {
+    var root = document.querySelector("[data-home-scrollspy]");
+    if (!root) return;
+    var sections = Array.prototype.slice.call(root.querySelectorAll("[data-nav-section]"));
+    if (!sections.length) return;
 
-    var state = {
-      on: getStored(KEYS.celloOn, "off") === "on",
-      color: getStored(KEYS.celloColor, "red"),
-      target: getStored(KEYS.celloTarget, "ko"),
-      opacity: getStored(KEYS.celloOpacity, "deep"),
-      dockOpen: getStored(KEYS.celloOn, "off") === "on",
-      sheetTop: 44,
-      dragOffset: 0,
-      sheetSize: "s"
-    };
-    if (["red", "green", "blue"].indexOf(state.color) === -1) state.color = "red";
-    if (["ko", "en"].indexOf(state.target) === -1) state.target = "ko";
-    if (["deep", "light"].indexOf(state.opacity) === -1) state.opacity = "deep";
-
-    function getTargetCells() {
-      return scope.querySelectorAll(state.target === "en" ? ".cello-en" : ".cello-ko");
-    }
-
-    function getTableBodyTop() {
-      var cells = getTargetCells();
-      if (!cells.length) return 44;
-      var stageRect = stage.getBoundingClientRect();
-      var firstRect = cells[0].getBoundingClientRect();
-      return Math.max(0, Math.round(firstRect.top - stageRect.top));
-    }
-
-    function getSheetMetrics() {
-      var cells = getTargetCells();
-      var minTop = getTableBodyTop();
-      var h;
-      if (state.sheetSize === "l" && cells.length) {
-        var firstRect = cells[0].getBoundingClientRect();
-        var endCell = cells[Math.min(16, cells.length) - 1];
-        var endRect = endCell.getBoundingClientRect();
-        h = Math.max(320, Math.round(endRect.bottom - firstRect.top));
-      } else {
-        h = state.sheetSize === "m" ? 540 : 320;
-      }
-      var maxTop = Math.max(minTop, stage.clientHeight - h);
-      var ratio = 0;
-      if (scrollEl && scrollEl.scrollHeight > scrollEl.clientHeight) {
-        var sTop = scrollEl.scrollTop;
-        var maxScroll = scrollEl.scrollHeight - scrollEl.clientHeight;
-        var stageRect = stage.getBoundingClientRect();
-        var viewTop = scrollEl.getBoundingClientRect().top;
-        var startScroll = Math.max(0, sTop + (stageRect.top - viewTop));
-        if (maxScroll > startScroll) {
-          ratio = Math.max(0, Math.min(1, (sTop - startScroll) / (maxScroll - startScroll)));
-        } else if (maxScroll > 0) {
-          ratio = Math.max(0, Math.min(1, sTop / maxScroll));
-        }
-      } else {
-        var winMax = (document.documentElement.scrollHeight || 0) - (window.innerHeight || 0);
-        if (winMax > 0) ratio = Math.max(0, Math.min(1, (window.scrollY || 0) / winMax));
-      }
-      var baseTop = Math.round(minTop + ratio * (maxTop - minTop));
-      var clampedTop = Math.max(minTop, Math.min(maxTop, baseTop + state.dragOffset));
-      return { top: clampedTop, height: h, baseTop: baseTop };
-    }
-
-    function alignSheetToColumn() {
-      if (!sheet || !state.on) return;
-      var cells = getTargetCells();
-      var ref = cells.length ? cells[0] : scope.querySelector(state.target === "en" ? ".cello-th-en" : ".cello-th-ko");
-      if (!ref) return;
-      var stageRect = stage.getBoundingClientRect();
-      var refRect = ref.getBoundingClientRect();
-      if (!stageRect.width || !refRect.width) return;
-      var left = Math.max(0, refRect.left - stageRect.left - 4);
-      var width = Math.min(stageRect.width - left, refRect.width + 8);
-      sheet.style.left = left + "px";
-      sheet.style.width = Math.max(90, width) + "px";
-    }
-
-    var scrollEl = scope.closest(".main-scroll") || document.querySelector(".main-scroll");
-
-    function syncDockToScroll() {
-      if (!dock) return;
-      var dockH = dock.offsetHeight || 150;
-      var nextTop, sbWidth = 0;
-      var bottomPad = (window.innerWidth && window.innerWidth <= 640) ? 74 : 4;
-      if (scrollEl && scrollEl.scrollHeight > scrollEl.clientHeight) {
-        var rect = scrollEl.getBoundingClientRect();
-        var maxScroll = scrollEl.scrollHeight - scrollEl.clientHeight;
-        var ratio = maxScroll > 0 ? Math.max(0, Math.min(1, scrollEl.scrollTop / maxScroll)) : 0;
-        var thumbH = Math.max(36, (scrollEl.clientHeight / scrollEl.scrollHeight) * rect.height);
-        var thumbCenter = rect.top + ratio * (rect.height - thumbH) + (thumbH / 2);
-        var minTop = rect.top + 4;
-        var maxTop = Math.max(minTop, rect.bottom - dockH - bottomPad);
-        nextTop = Math.round(Math.max(minTop, Math.min(maxTop, thumbCenter - (dockH / 2))));
-        sbWidth = Math.max(0, scrollEl.offsetWidth - scrollEl.clientWidth);
-      } else {
-        var winH = window.innerHeight || 800;
-        var docH = document.documentElement.scrollHeight || winH;
-        var winMaxScroll = docH - winH;
-        var minT = 84;
-        var maxT = Math.max(minT, winH - dockH - Math.max(12, bottomPad));
-        if (winMaxScroll <= 0) {
-          nextTop = Math.round((minT + maxT) / 2);
-        } else {
-          var wRatio = Math.max(0, Math.min(1, (window.scrollY || 0) / winMaxScroll));
-          var wThumbH = Math.max(36, (winH / docH) * winH);
-          var wThumbCenter = wRatio * (winH - wThumbH) + (wThumbH / 2);
-          nextTop = Math.round(Math.max(minT, Math.min(maxT, wThumbCenter - (dockH / 2))));
-        }
-      }
-      dock.style.top = nextTop + "px";
-      dock.style.right = sbWidth + "px";
-    }
-
-    function syncSheetMask() {
-      var active = state.on && sheet && sheet.classList.contains("is-visible");
-      if (!active) {
-        scope.querySelectorAll(".is-under-sheet").forEach(function (el) {
-          el.classList.remove("is-under-sheet");
-        });
-        return;
-      }
-      var otherSel = state.target === "en" ? ".cello-ko.is-under-sheet" : ".cello-en.is-under-sheet";
-      scope.querySelectorAll(otherSel).forEach(function (el) {
-        el.classList.remove("is-under-sheet");
-      });
-      var sRect = sheet.getBoundingClientRect();
-      var topEdge = sRect.top + 4;
-      var botEdge = sRect.bottom - 4;
-      getTargetCells().forEach(function (cell) {
-        var r = cell.getBoundingClientRect();
-        var cy = (r.top + r.bottom) / 2;
-        var covered = (cy >= topEdge && cy <= botEdge);
-        cell.classList.toggle("is-under-sheet", covered);
-      });
-    }
-
-    function render() {
-      scope.classList.toggle("cello-active", state.on);
-      scope.classList.remove("cello-color-red", "cello-color-green", "cello-color-blue");
-      scope.classList.add("cello-color-" + state.color);
-      scope.classList.remove("cello-target-ko", "cello-target-en");
-      scope.classList.add("cello-target-" + state.target);
-      scope.classList.toggle("cello-opacity-light", state.opacity === "light");
-
-      if (dock) {
-        dock.classList.toggle("is-open", state.on && state.dockOpen);
-        dock.classList.toggle("is-on", state.on);
-      }
-      if (dockTab) {
-        dockTab.setAttribute("aria-expanded", (state.on && state.dockOpen) ? "true" : "false");
-        var tabState = dockTab.querySelector(".cello-tab-state");
-        if (tabState) tabState.textContent = state.on ? "OFF" : "ON";
-      }
-      if (opacityBtn) {
-        opacityBtn.textContent = state.opacity === "light" ? "SOFT" : "DEEP";
-        opacityBtn.classList.toggle("is-active", state.opacity === "deep");
-        opacityBtn.setAttribute("aria-pressed", state.opacity === "deep" ? "true" : "false");
-      }
-      colorBtns.forEach(function (btn) {
-        var active = btn.dataset.celloColor === state.color;
-        btn.classList.toggle("is-active", active);
-        btn.setAttribute("aria-pressed", active ? "true" : "false");
-      });
-      if (targetToggleBtn) {
-        targetToggleBtn.textContent = state.target === "en" ? "WORD" : "MEAN";
-        targetToggleBtn.setAttribute("aria-label", state.target === "en" ? "WORD 가리기" : "MEAN 가리기");
-      }
-      sizeBtns.forEach(function (btn) {
-        btn.classList.toggle("is-active", btn.dataset.celloSize === state.sheetSize);
-      });
-
-      if (sheet) {
-        var hasCells = getTargetCells().length > 0;
-        var showSheet = state.on && hasCells;
-        sheet.classList.toggle("is-visible", showSheet);
-        sheet.setAttribute("aria-hidden", showSheet ? "false" : "true");
-        if (showSheet) {
-          var metrics = getSheetMetrics();
-          state.sheetTop = metrics.top;
-          sheet.style.top = metrics.top + "px";
-          sheet.style.height = metrics.height + "px";
-          alignSheetToColumn();
-        }
-      }
-      syncSheetMask();
-      syncDockToScroll();
-    }
-
-    if (dockTab) {
-      dockTab.addEventListener("click", function () {
-        if (state.on) {
-          state.on = false;
-          state.dockOpen = false;
-          setStored(KEYS.celloOn, "off");
-        } else {
-          state.on = true;
-          state.dockOpen = true;
-          setStored(KEYS.celloOn, "on");
-        }
-        render();
-      });
-    }
-    if (opacityBtn) {
-      opacityBtn.addEventListener("click", function () {
-        state.opacity = state.opacity === "deep" ? "light" : "deep";
-        setStored(KEYS.celloOpacity, state.opacity);
-        render();
-      });
-    }
-    colorBtns.forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        state.color = btn.dataset.celloColor || "red";
-        setStored(KEYS.celloColor, state.color);
-        if (!state.on) {
-          state.on = true;
-          setStored(KEYS.celloOn, "on");
-        }
-        render();
-      });
-    });
-    if (targetToggleBtn) {
-      targetToggleBtn.addEventListener("click", function () {
-        state.target = state.target === "ko" ? "en" : "ko";
-        setStored(KEYS.celloTarget, state.target);
-        if (!state.on) {
-          state.on = true;
-          setStored(KEYS.celloOn, "on");
-        }
-        render();
-      });
-    }
-    sizeBtns.forEach(function (btn) {
-      btn.addEventListener("click", function (e) {
-        e.stopPropagation();
-        state.sheetSize = btn.dataset.celloSize || "s";
-        state.dragOffset = 0;
-        if (!state.on) {
-          state.on = true;
-          setStored(KEYS.celloOn, "on");
-        }
-        render();
-      });
+    var scrollEl = document.querySelector(".main-scroll");
+    var navLinks = Array.prototype.slice.call(document.querySelectorAll("[data-nav-target]"));
+    var sectionMap = {};
+    sections.forEach(function (sec) {
+      sectionMap[sec.dataset.navSection] = sec;
     });
 
-    if (sheet) {
-      var dragging = false;
-      var startY = 0;
-      var startTop = 0;
-      sheet.addEventListener("pointerdown", function (e) {
-        if (e.target.closest("button")) return;
-        dragging = true;
-        sheet.classList.add("is-dragging");
-        startY = e.clientY;
-        startTop = state.sheetTop;
-        if (sheet.setPointerCapture) sheet.setPointerCapture(e.pointerId);
+    var currentActive = "";
+    var lockUntil = 0;
+    var rafId = null;
+
+    function setActiveTab(targetKey) {
+      if (!targetKey || targetKey === currentActive) return;
+      currentActive = targetKey;
+      navLinks.forEach(function (link) {
+        var on = link.dataset.navTarget === targetKey;
+        link.classList.toggle("active", on);
+        if (on && link.closest(".top-nav") && link.scrollIntoView) {
+          try {
+            link.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+          } catch (e) {}
+        }
+      });
+    }
+
+    function scrollToSection(targetKey) {
+      var target = sectionMap[targetKey];
+      if (!target) return;
+      lockUntil = Date.now() + 700;
+      setActiveTab(targetKey);
+      if (scrollEl) {
+        var cRect = scrollEl.getBoundingClientRect();
+        var tRect = target.getBoundingClientRect();
+        var nextTop = Math.max(0, scrollEl.scrollTop + (tRect.top - cRect.top) - 14);
+        scrollEl.scrollTo({ top: nextTop, behavior: "smooth" });
+      } else {
+        target.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+      if (window.history && window.history.replaceState) {
+        window.history.replaceState(null, "", "#sec-" + targetKey);
+      }
+    }
+
+    function updateFromScroll() {
+      rafId = null;
+      if (Date.now() < lockUntil) return;
+      if (scrollEl) {
+        var maxScroll = scrollEl.scrollHeight - scrollEl.clientHeight;
+        if (maxScroll > 20 && scrollEl.scrollTop >= maxScroll - 24) {
+          setActiveTab(sections[sections.length - 1].dataset.navSection);
+          return;
+        }
+        var cTop = scrollEl.getBoundingClientRect().top;
+        var anchorY = cTop + Math.min(180, scrollEl.clientHeight * 0.28);
+        var activeKey = sections[0].dataset.navSection;
+        for (var i = 0; i < sections.length; i++) {
+          if (sections[i].getBoundingClientRect().top <= anchorY) {
+            activeKey = sections[i].dataset.navSection;
+          } else {
+            break;
+          }
+        }
+        setActiveTab(activeKey);
+      } else {
+        var activeWinKey = sections[0].dataset.navSection;
+        for (var j = 0; j < sections.length; j++) {
+          if (sections[j].getBoundingClientRect().top <= 160) {
+            activeWinKey = sections[j].dataset.navSection;
+          } else {
+            break;
+          }
+        }
+        setActiveTab(activeWinKey);
+      }
+    }
+
+    function onScroll() {
+      if (rafId !== null) return;
+      rafId = window.requestAnimationFrame(updateFromScroll);
+    }
+
+    navLinks.forEach(function (link) {
+      var key = link.dataset.navTarget;
+      if (!sectionMap[key]) return;
+      link.addEventListener("click", function (e) {
         e.preventDefault();
+        scrollToSection(key);
       });
-      sheet.addEventListener("pointermove", function (e) {
-        if (!dragging) return;
-        var metrics = getSheetMetrics();
-        var minTop = getTableBodyTop();
-        var maxTop = Math.max(minTop, stage.clientHeight - metrics.height);
-        var nextTop = Math.max(minTop, Math.min(maxTop, startTop + (e.clientY - startY)));
-        state.sheetTop = nextTop;
-        state.dragOffset = nextTop - metrics.baseTop;
-        sheet.style.top = nextTop + "px";
-        syncSheetMask();
+    });
+
+    root.querySelectorAll('a[href^="#sec-"]').forEach(function (a) {
+      a.addEventListener("click", function (e) {
+        var key = (a.getAttribute("href") || "").replace(/^#sec-/, "");
+        if (!sectionMap[key]) return;
+        e.preventDefault();
+        scrollToSection(key);
       });
-      function stopDrag() {
-        dragging = false;
-        sheet.classList.remove("is-dragging");
-      }
-      sheet.addEventListener("pointerup", stopDrag);
-      sheet.addEventListener("pointercancel", stopDrag);
-    }
+    });
 
-    function syncSheetToScroll() {
-      if (!state.on || !sheet || !sheet.classList.contains("is-visible")) return;
-      var metrics = getSheetMetrics();
-      state.sheetTop = metrics.top;
-      sheet.style.top = metrics.top + "px";
-      sheet.style.height = metrics.height + "px";
-      syncSheetMask();
-    }
+    if (scrollEl) scrollEl.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
 
-    function onLayoutChange() {
-      alignSheetToColumn();
-      syncSheetToScroll();
-      syncDockToScroll();
+    var hashKey = (window.location.hash || "").replace(/^#sec-/, "");
+    if (hashKey && sectionMap[hashKey]) {
+      setTimeout(function () { scrollToSection(hashKey); }, 30);
+    } else {
+      updateFromScroll();
     }
-    function onAnyScroll() {
-      syncSheetToScroll();
-      syncDockToScroll();
-    }
-    if (scrollEl) scrollEl.addEventListener("scroll", onAnyScroll, { passive: true });
-    window.addEventListener("scroll", onAnyScroll, { passive: true });
-    window.addEventListener("resize", onLayoutChange);
-    var tableWrap = stage.querySelector(".table-wrap");
-    if (tableWrap) tableWrap.addEventListener("scroll", onLayoutChange);
-
-    scope._celloSync = render;
-    render();
-  }
-
-  function initAllCellophanes() {
-    document.querySelectorAll("[data-cellophane-scope]").forEach(initCellophaneScope);
   }
 
   window.SmartVocaUI = {
@@ -486,16 +283,12 @@
     setAutoTts: setAutoTts,
     playSound: playSound,
     speak: speak,
-    refreshCellophane: function () {
-      document.querySelectorAll("[data-cellophane-scope]").forEach(function (s) {
-        if (s._celloSync) s._celloSync();
-      });
-    }
+    refreshCellophane: function () {}
   };
 
   document.addEventListener("DOMContentLoaded", function () {
     updateQuickThemeBtn();
-    initAllCellophanes();
+    initHomeScrollSpy();
     var btn = document.getElementById("quick-theme-btn");
     if (btn) {
       btn.addEventListener("click", function () {

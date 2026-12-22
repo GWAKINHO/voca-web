@@ -1,0 +1,342 @@
+{% set next_val = 'home_settings' if from_home else '' %}
+
+<div style="margin-bottom:14px;">
+  {% if from_home %}
+    <span class="chip chip-primary">STEP 7 · 학습 설정</span>
+    <h2 style="font-size:1.45rem; margin:8px 0 4px;">학습 설정</h2>
+  {% else %}
+    <h1>학습 설정</h1>
+  {% endif %}
+  <p class="subtitle" style="margin-bottom:0;">하루 학습량, 복습 비율, 시험 기본값을 변경하면 DB에 저장되어 재접속해도 유지됩니다.</p>
+</div>
+
+{% if not from_home %}
+  {% if msg %}<div class="banner msg">{{ msg }}</div>{% endif %}
+  {% if err %}<div class="banner err-banner">{{ err }}</div>{% endif %}
+{% endif %}
+
+<div class="settings-grid">
+<form class="card settings-span-2" method="post" action="{{ url_for('settings.save') }}">
+  {% if next_val %}<input type="hidden" name="next" value="{{ next_val }}">{% endif %}
+  <div class="settings-card-head">
+    <h2>⚙ 학습 목표 · 시험 기본값</h2>
+    <div class="preset-row" style="margin-top:0;">
+      <button type="button" class="preset-btn settings-preset" data-daily="10" data-ratio="50" data-wrong="3" data-exam="10">🌱 가볍게</button>
+      <button type="button" class="preset-btn settings-preset" data-daily="20" data-ratio="50" data-wrong="5" data-exam="15">📘 표준</button>
+      <button type="button" class="preset-btn settings-preset" data-daily="30" data-ratio="60" data-wrong="8" data-exam="20">🔥 집중</button>
+    </div>
+  </div>
+
+  <div class="settings-subgrid" style="margin-bottom:18px;">
+    <div class="slider-card">
+      <div class="slider-head">
+        <label for="daily-count">📅 하루 학습량</label>
+        <span class="slider-val" id="val-daily-count">{{ settings['daily_count'] }}개</span>
+      </div>
+      <input id="daily-count" type="range" name="daily_count" min="1" max="100" value="{{ settings['daily_count'] }}">
+    </div>
+
+    <div class="slider-card">
+      <div class="slider-head">
+        <label for="review-ratio">🔁 직전 복습 비율</label>
+        <span class="slider-val" id="val-review-ratio">{{ settings['review_ratio'] }}%</span>
+      </div>
+      <input id="review-ratio" type="range" name="review_ratio" min="0" max="100" step="5" value="{{ settings['review_ratio'] }}">
+    </div>
+
+    <div class="slider-card">
+      <div class="slider-head">
+        <label for="review-wrong">🎯 오답 복습 최대</label>
+        <span class="slider-val" id="val-review-wrong">{{ settings['review_wrong_count'] }}개</span>
+      </div>
+      <input id="review-wrong" type="range" name="review_wrong_count" min="0" max="20" value="{{ settings['review_wrong_count'] }}">
+    </div>
+
+    <div class="slider-card">
+      <div class="slider-head">
+        <label for="exam-count">📝 시험 기본 문제 수</label>
+        <span class="slider-val" id="val-exam-count">{{ settings['exam_count'] }}문제</span>
+      </div>
+      <input id="exam-count" type="range" name="exam_count" min="1" max="50" value="{{ settings['exam_count'] }}">
+    </div>
+  </div>
+
+  <div class="settings-subgrid">
+    <div>
+      <label class="field-label">기본 출제 방향</label>
+      <div class="visual-tile-grid">
+        <label class="visual-tile" title="영→한">
+          <input type="radio" name="exam_direction" value="en_ko" {{ 'checked' if settings['exam_direction'] == 'en_ko' }}>
+          <span class="vt-ico vt-ico-lg">🇺🇸➜🇰🇷</span>
+        </label>
+        <label class="visual-tile" title="한→영">
+          <input type="radio" name="exam_direction" value="ko_en" {{ 'checked' if settings['exam_direction'] == 'ko_en' }}>
+          <span class="vt-ico vt-ico-lg">🇰🇷➜🇺🇸</span>
+        </label>
+        <label class="visual-tile" title="섞기">
+          <input type="radio" name="exam_direction" value="mixed" {{ 'checked' if settings['exam_direction'] == 'mixed' }}>
+          <span class="vt-ico vt-ico-lg">🔀</span>
+        </label>
+      </div>
+    </div>
+
+    <div>
+      <label class="field-label">기본 출제 형식</label>
+      <div class="visual-tile-grid visual-tile-grid-4">
+        <label class="visual-tile" title="단답형">
+          <input type="checkbox" name="exam_qtypes" value="short" {{ 'checked' if 'short' in settings['exam_qtypes_list'] }}>
+          <span class="vt-ico vt-ico-eq">⌨️</span>
+        </label>
+        <label class="visual-tile" title="4지선다">
+          <input type="checkbox" name="exam_qtypes" value="choice" {{ 'checked' if 'choice' in settings['exam_qtypes_list'] }}>
+          <span class="vt-ico vt-ico-eq">🔢</span>
+        </label>
+        <label class="visual-tile" title="OX 퀴즈">
+          <input type="checkbox" name="exam_qtypes" value="ox" {{ 'checked' if 'ox' in settings['exam_qtypes_list'] }}>
+          <span class="vt-ico vt-ico-eq">⭕❌</span>
+        </label>
+        <label class="visual-tile" title="듣기 시험">
+          <input type="checkbox" name="exam_qtypes" value="listening" {{ 'checked' if 'listening' in settings['exam_qtypes_list'] }}>
+          <span class="vt-ico vt-ico-eq">🎧</span>
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <div class="settings-footer-bar">
+    <button type="submit" style="min-width:150px;">💾 설정 저장</button>
+  </div>
+</form>
+
+<section class="card settings-card-flex">
+  <div>
+    <div class="settings-card-head">
+      <h2>🔒 학습 통계 공개 설정</h2>
+      <span class="chip">프라이버시</span>
+    </div>
+    {% if current_user %}
+      <p class="subtitle" style="margin-bottom:14px;">
+        현재 상태:
+        {% if current_user['is_public'] %}
+          <span class="chip chip-success">공개</span> (순위표에서 다른 사용자가 내 통계를 읽기 전용으로 볼 수 있습니다)
+        {% else %}
+          <span class="chip">비공개</span> (다른 사용자에게 내 통계가 표시되지 않습니다)
+        {% endif %}
+      </p>
+  </div>
+    <form method="post" action="{{ url_for('settings.update_privacy') }}">
+      {% if next_val %}<input type="hidden" name="next" value="{{ next_val }}">{% endif %}
+      <div class="visual-tile-grid privacy-tile-grid" style="margin-bottom:16px;">
+        <label class="visual-tile visual-tile-lg">
+          <input type="radio" name="is_public" value="1" {{ 'checked' if current_user['is_public'] }}>
+          <span class="vt-ico">🌐</span><span class="vt-lbl">공개</span>
+        </label>
+        <label class="visual-tile visual-tile-lg">
+          <input type="radio" name="is_public" value="0" {{ 'checked' if not current_user['is_public'] }}>
+          <span class="vt-ico">🔒</span><span class="vt-lbl">비공개</span>
+        </label>
+      </div>
+      <div class="settings-action-right">
+        <button type="submit" class="btn-tonal">💾 공개 설정 저장</button>
+      </div>
+    </form>
+  {% else %}
+    <p class="subtitle" style="margin-bottom:12px;">로그인한 계정만 학습 통계 공개/비공개 설정을 사용할 수 있습니다.</p>
+  </div>
+    <div class="settings-action-right"><a class="btn btn-tonal btn-sm" href="{{ url_for('auth.login_form') }}">로그인하러 가기</a></div>
+  {% endif %}
+</section>
+
+<section class="card settings-card-flex">
+  <div>
+    <div class="settings-card-head">
+      <h2>↺ 기본값 복원</h2>
+      <span class="chip">초기화</span>
+    </div>
+    <p class="subtitle" style="margin-bottom:14px;">하루 10개 · 복습 50%(5개) · 오답 복습 3개 · 시험 10문제(영→한, 단답+4지선다)로 되돌립니다.</p>
+  </div>
+  <form method="post" action="{{ url_for('settings.reset') }}" class="settings-action-right">
+    {% if next_val %}<input type="hidden" name="next" value="{{ next_val }}">{% endif %}
+    <button type="submit" class="btn-outlined btn-reset-lg">↩️ 기본값으로 복원</button>
+  </form>
+</section>
+
+{% if current_user %}
+<section class="card card-danger settings-span-2 danger-card-rich">
+  <div class="danger-split">
+    <div class="danger-info-col">
+      <div class="danger-badge-row">
+        <span class="danger-ico-circle">⚠️</span>
+        <div>
+          <h2 class="err" style="margin:0 0 4px;">회원 탈퇴</h2>
+          <p class="subtitle" style="margin:0;">탈퇴 즉시 아래 데이터가 영구 삭제되며 복구할 수 없습니다.</p>
+        </div>
+      </div>
+      <ul class="danger-checklist">
+        <li>👤 계정 정보 및 로그인 비밀번호</li>
+        <li>📊 일차 암기 진도 · 시험 이력 · 12주 잔디 통계</li>
+        <li>⭐ 별표 단어 · 개인 학습 설정</li>
+      </ul>
+    </div>
+    <form class="danger-form-col" method="post" action="{{ url_for('auth.delete_account') }}">
+      <div class="field" style="width:100%;">
+        <label for="del-pw">비밀번호 확인</label>
+        <input id="del-pw" type="password" name="password" required placeholder="현재 비밀번호 입력">
+      </div>
+      <div class="settings-action-right" style="margin-top:10px;">
+        <button type="submit" class="btn-danger">🗑️ 즉시 탈퇴</button>
+      </div>
+    </form>
+  </div>
+</section>
+{% endif %}
+
+<section class="card settings-span-2" id="ui-prefs-card">
+  <div class="settings-card-head">
+    <h2>🎨 화면 · 테마 · 소리 설정</h2>
+    <span class="chip chip-success">즉시 반영</span>
+  </div>
+  <p class="subtitle" style="margin-bottom:16px;">이 기기 브라우저에 즉시 저장되며 새로고침 후에도 유지됩니다.</p>
+
+  <div class="settings-grid" style="gap:18px;">
+    <div>
+      <label class="field-label">화면 테마 <span id="os-theme-badge" class="chip" style="margin-left:6px;"></span></label>
+      <div class="visual-tile-grid theme-tile-grid">
+        <label class="visual-tile visual-tile-lg" title="PC/스마트폰의 다크·라이트 설정을 자동으로 따릅니다">
+          <input type="radio" name="ui_theme" value="system">
+          <span class="vt-ico">💻</span><span class="vt-lbl">시스템</span>
+          <span class="vt-sub">기기 OS 자동 연동</span>
+        </label>
+        <label class="visual-tile visual-tile-lg">
+          <input type="radio" name="ui_theme" value="light">
+          <span class="vt-ico">☀️</span><span class="vt-lbl">라이트</span>
+          <span class="vt-sub">밝은 화면</span>
+        </label>
+        <label class="visual-tile visual-tile-lg">
+          <input type="radio" name="ui_theme" value="dark">
+          <span class="vt-ico">🌙</span><span class="vt-lbl">다크</span>
+          <span class="vt-sub">어두운 화면</span>
+        </label>
+      </div>
+    </div>
+
+    <div>
+      <label class="field-label">포인트 컬러 (메뉴바 · 잔디 · 차트 · 버튼 전체 통일)</label>
+      <div class="accent-grid">
+        <label class="accent-tile accent-blue"><input type="radio" name="ui_accent" value="blue">블루</label>
+        <label class="accent-tile accent-green"><input type="radio" name="ui_accent" value="green">그린</label>
+        <label class="accent-tile accent-purple"><input type="radio" name="ui_accent" value="purple">퍼플</label>
+        <label class="accent-tile accent-rose"><input type="radio" name="ui_accent" value="rose">로즈</label>
+      </div>
+    </div>
+
+    <div class="slider-card">
+      <div class="slider-head">
+        <label for="sound-vol-slider">🔔 퀴즈 · 카드 효과음</label>
+        <span class="slider-val" id="val-sound-vol">80%</span>
+      </div>
+      <div class="choice-group" style="align-items:center; margin-bottom:10px;">
+        <label class="choice-pill"><input type="radio" name="ui_sound" value="on"> 켜기</label>
+        <label class="choice-pill"><input type="radio" name="ui_sound" value="off"> 끄기</label>
+        <button type="button" id="test-sound-btn" class="btn-tonal btn-sm">🔊 테스트</button>
+      </div>
+      <input id="sound-vol-slider" type="range" min="0" max="100" step="5" value="80" aria-label="효과음 크기">
+    </div>
+
+    <div class="slider-card">
+      <div class="slider-head">
+        <label>🗣️ 오늘 암기 자동 발음 (TTS)</label>
+        <button type="button" id="test-tts-btn" class="btn-tonal btn-sm">🔊 발음 테스트</button>
+      </div>
+      <div class="choice-group" style="margin-top:8px;">
+        <label class="choice-pill"><input type="radio" name="ui_auto_tts" value="on"> 자동 재생</label>
+        <label class="choice-pill"><input type="radio" name="ui_auto_tts" value="off"> 수동 클릭</label>
+      </div>
+    </div>
+  </div>
+</section>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  var ui = window.SmartVocaUI;
+  if (!ui) return;
+
+  function bindRadio(name, current, onChange) {
+    var radios = document.querySelectorAll('input[name="' + name + '"]');
+    radios.forEach(function (r) {
+      r.checked = (r.value === current);
+      r.addEventListener('change', function () {
+        if (r.checked) onChange(r.value);
+      });
+    });
+  }
+
+  bindRadio('ui_theme', ui.getTheme(), function (v) { ui.setTheme(v); });
+  var osBadge = document.getElementById('os-theme-badge');
+  if (osBadge && ui.getSystemTheme) {
+    osBadge.textContent = '현재 OS: ' + (ui.getSystemTheme() === 'dark' ? '다크' : '라이트');
+  }
+  bindRadio('ui_accent', ui.getAccent(), function (v) { ui.setAccent(v); });
+  bindRadio('ui_sound', ui.isSoundOn() ? 'on' : 'off', function (v) { ui.setSound(v === 'on'); });
+  bindRadio('ui_auto_tts', ui.isAutoTtsOn() ? 'on' : 'off', function (v) { ui.setAutoTts(v === 'on'); });
+
+  var testBtn = document.getElementById('test-sound-btn');
+  if (testBtn) {
+    testBtn.addEventListener('click', function () {
+      ui.playSound('ok');
+    });
+  }
+  var volSlider = document.getElementById('sound-vol-slider');
+  var volVal = document.getElementById('val-sound-vol');
+  if (volSlider && ui.getSoundVolume && ui.setSoundVolume) {
+    var initVol = ui.getSoundVolume();
+    volSlider.value = String(initVol);
+    if (volVal) volVal.textContent = initVol + '%';
+    volSlider.addEventListener('input', function () {
+      var v = parseInt(volSlider.value, 10) || 0;
+      ui.setSoundVolume(v);
+      if (volVal) volVal.textContent = v + '%';
+    });
+    volSlider.addEventListener('change', function () {
+      ui.playSound('flip');
+    });
+  }
+  var testTtsBtn = document.getElementById('test-tts-btn');
+  if (testTtsBtn) {
+    testTtsBtn.addEventListener('click', function () {
+      ui.speak('SmartVoca voice test', 'en-US');
+    });
+  }
+
+  function bindSlider(inputId, valId, suffix) {
+    var inp = document.getElementById(inputId);
+    var lbl = document.getElementById(valId);
+    if (!inp || !lbl) return;
+    inp.addEventListener('input', function () {
+      lbl.textContent = inp.value + suffix;
+    });
+  }
+  bindSlider('daily-count', 'val-daily-count', '개');
+  bindSlider('review-ratio', 'val-review-ratio', '%');
+  bindSlider('review-wrong', 'val-review-wrong', '개');
+  bindSlider('exam-count', 'val-exam-count', '문제');
+
+  document.querySelectorAll('.settings-preset').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var pairs = [
+        ['daily-count', 'val-daily-count', btn.dataset.daily, '개'],
+        ['review-ratio', 'val-review-ratio', btn.dataset.ratio, '%'],
+        ['review-wrong', 'val-review-wrong', btn.dataset.wrong, '개'],
+        ['exam-count', 'val-exam-count', btn.dataset.exam, '문제']
+      ];
+      pairs.forEach(function (p) {
+        var inp = document.getElementById(p[0]);
+        var lbl = document.getElementById(p[1]);
+        if (inp) inp.value = p[2];
+        if (lbl) lbl.textContent = p[2] + p[3];
+      });
+    });
+  });
+});
+</script>

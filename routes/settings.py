@@ -42,6 +42,12 @@ def index():
     )
 
 
+def _back_settings(msg="", err=""):
+    if request.form.get("next") == "home_settings":
+        return redirect(url_for("index", msg=msg, err=err) + "#sec-settings")
+    return redirect(url_for("settings.index", msg=msg, err=err))
+
+
 @bp.post("")
 def save():
     conn = request_db()
@@ -65,15 +71,15 @@ def save():
             user_id=uid,
         )
     except SettingsError as e:
-        return redirect(url_for("settings.index", err=str(e)))
-    return redirect(url_for("settings.index", msg="설정을 저장했습니다."))
+        return _back_settings(err=str(e))
+    return _back_settings(msg="설정을 저장했습니다.")
 
 
 @bp.post("/reset")
 def reset():
     conn = request_db()
     ssvc.reset_settings(conn, user_id=current_user_id())
-    return redirect(url_for("settings.index", msg="설정을 기본값으로 되돌렸습니다."))
+    return _back_settings(msg="설정을 기본값으로 되돌렸습니다.")
 
 
 @bp.post("/privacy")
@@ -81,12 +87,12 @@ def update_privacy():
     """로그인 사용자의 학습 통계 공개/비공개 여부를 변경한다 (VOCA-FR-052)."""
     user = current_user()
     if user is None:
-        return redirect(url_for("settings.index", err="로그인한 사용자만 공개 설정을 변경할 수 있습니다."))
+        return _back_settings(err="로그인한 사용자만 공개 설정을 변경할 수 있습니다.")
     is_public = request.form.get("is_public") == "1"
     try:
         auth.set_public(request_db(), user["id"], is_public)
         g.current_user = auth.get_user(request_db(), user["id"])
     except AuthError as e:
-        return redirect(url_for("settings.index", err=str(e)))
+        return _back_settings(err=str(e))
     status_label = "공개" if is_public else "비공개"
-    return redirect(url_for("settings.index", msg=f"학습 통계 공개 설정을 '{status_label}'로 변경했습니다."))
+    return _back_settings(msg=f"학습 통계 공개 설정을 '{status_label}'로 변경했습니다.")

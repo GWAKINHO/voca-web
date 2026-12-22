@@ -1,0 +1,190 @@
+{% set next_val = 'home_words' if from_home else '' %}
+{% set list_endpoint = 'index' if from_home else 'words.list_words' %}
+{% set list_hash = '#sec-words' if from_home else '' %}
+
+<div style="margin-bottom:14px;">
+  {% if from_home %}
+    <span class="chip chip-primary">STEP 6 · 단어 목록</span>
+    <h2 style="font-size:1.45rem; margin:8px 0 4px;">단어 목록</h2>
+  {% else %}
+    <h1>단어 목록</h1>
+  {% endif %}
+  <p class="subtitle" style="margin-bottom:0;">전체 <strong>{{ total }}개</strong>의 단어가 등록되어 있습니다.</p>
+</div>
+
+{% if not from_home %}
+  {% if msg %}<div class="banner msg">{{ msg }}</div>{% endif %}
+  {% if err %}<div class="banner err-banner">{{ err }}</div>{% endif %}
+{% endif %}
+
+<div class="words-tools-row">
+  <details class="words-tool-drawer">
+    <summary class="btn btn-tonal icon-action-btn icon-tool-lg" title="단어 등록" aria-label="단어 등록">±</summary>
+    <div class="card words-drawer-body">
+      <form class="form-row" method="post" action="{{ url_for('words.create_word') }}">
+        {% if next_val %}<input type="hidden" name="next" value="{{ next_val }}">{% endif %}
+        <div class="field">
+          <label for="add-en">영단어</label>
+          <input id="add-en" name="en" required maxlength="100" placeholder="예: apple">
+        </div>
+        <div class="field">
+          <label for="add-ko">뜻</label>
+          <input id="add-ko" name="ko" required maxlength="200" placeholder="예: 사과">
+        </div>
+        <button type="submit" class="icon-action-btn" title="등록" aria-label="등록">↵</button>
+      </form>
+    </div>
+  </details>
+
+  <details class="words-tool-drawer" {% if import_result %}open{% endif %}>
+    <summary class="btn btn-tonal icon-action-btn icon-tool-lg" title="CSV 가져오기" aria-label="CSV 가져오기">📁</summary>
+    <div class="card words-drawer-body">
+      <p class="subtitle" style="margin:0 0 12px;"><code>영단어,뜻</code> 형식의 UTF-8 CSV 파일을 선택하세요. 중복 영단어는 처음 한 개만 등록됩니다.</p>
+      <form class="form-row" method="post" action="{{ url_for('words.import_csv') }}" enctype="multipart/form-data">
+        {% if next_val %}<input type="hidden" name="next" value="{{ next_val }}">{% endif %}
+        <div class="field">
+          <input type="file" name="file" accept=".csv,text/csv" required>
+        </div>
+        <button type="submit" class="btn-tonal icon-action-btn" title="CSV 가져오기" aria-label="CSV 가져오기">📂</button>
+      </form>
+      {% if import_result %}
+        <div class="banner msg" style="margin-top:14px; margin-bottom:0;">
+          등록 <strong>{{ import_result['added'] }}개</strong> · 중복 건너뜀 <strong>{{ import_result['duplicates'] }}개</strong> · 오류 <strong>{{ import_result['error_total'] }}행</strong>
+          {% if import_result['errors'] %}
+            <ul class="err" style="margin:8px 0 0 18px; padding:0;">
+              {% for e in import_result['errors'] %}<li>{{ e }}</li>{% endfor %}
+            </ul>
+          {% endif %}
+        </div>
+      {% endif %}
+    </div>
+  </details>
+
+  {% if total == 0 %}
+  <form method="post" action="{{ url_for('words.seed_sample_words') }}" style="margin:0;">
+    {% if next_val %}<input type="hidden" name="next" value="{{ next_val }}">{% endif %}
+    <button type="submit" class="btn btn-sm">✨ 필수 20단어 샘플 넣기</button>
+  </form>
+  {% endif %}
+</div>
+
+<section class="card">
+  <h2>검색 및 목록</h2>
+  <div class="preset-row" style="margin-bottom:14px;">
+    <a class="preset-btn filter-icon-btn {{ 'is-active' if filter_by == 'all' }}" href="{{ url_for(list_endpoint, q=q, filter='all') }}{{ list_hash }}" title="전체" aria-label="전체">📚</a>
+    <a class="preset-btn filter-icon-btn filter-star-btn {{ 'is-active' if filter_by == 'starred' }}" href="{{ url_for(list_endpoint, q=q, filter='starred') }}{{ list_hash }}" title="별표" aria-label="별표">⭐</a>
+    <a class="preset-btn filter-icon-btn {{ 'is-active' if filter_by == 'wrong' }}" href="{{ url_for(list_endpoint, q=q, filter='wrong') }}{{ list_hash }}" title="오답" aria-label="오답">🎯</a>
+    <a class="preset-btn filter-icon-btn {{ 'is-active' if filter_by == 'unstudied' }}" href="{{ url_for(list_endpoint, q=q, filter='unstudied') }}{{ list_hash }}" title="미암기" aria-label="미암기">❓</a>
+  </div>
+  <form class="form-row" method="get" action="{{ url_for(list_endpoint) }}{{ list_hash }}" style="margin-bottom:16px;">
+    <input type="hidden" name="filter" value="{{ filter_by }}">
+    <div class="field">
+      <input name="q" value="{{ q }}" placeholder="영단어 또는 뜻으로 검색">
+    </div>
+    <button type="submit" class="icon-action-btn" title="검색" aria-label="검색">🔍</button>
+    {% if q or filter_by != 'all' %}
+      <a class="btn btn-outlined" href="{{ url_for(list_endpoint) }}{{ list_hash }}">초기화</a>
+    {% endif %}
+    <a class="btn btn-tonal icon-action-btn" href="{{ url_for('words.export_csv') }}" title="CSV 내보내기" aria-label="CSV 내보내기">📤</a>
+  </form>
+
+  <div class="table-wrap">
+    <table class="words-table">
+      <thead>
+        <tr><th class="col-center col-seq hide-sm">순번</th><th class="col-center col-star">별표</th><th class="col-center">영단어</th><th>뜻</th><th class="col-center col-tts">발음</th><th class="col-center hide-sm">관리</th></tr>
+      </thead>
+      <tbody>
+        {% for row in rows %}
+        <tr>
+          <td class="col-center col-seq nowrap hide-sm">{{ (page - 1) * per_page + loop.index }}</td>
+          <td class="col-center col-star">
+            <form method="post" action="{{ url_for('words.toggle_star', word_id=row['id']) }}" class="star-form">
+              <button type="submit" class="btn-outlined btn-sm star-btn {{ 'is-starred' if row['id'] in starred_ids }}" title="별표 토글" aria-label="별표 토글"><span class="star-glyph">⭐</span></button>
+            </form>
+          </td>
+          <td class="col-center"><strong>{{ row['en'] }}</strong></td>
+          <td>{{ row['ko'] }}</td>
+          <td class="col-center col-tts nowrap"><button type="button" class="btn-outlined btn-sm word-tts-btn icon-cell-btn" data-word="{{ row['en'] }}" title="발음 듣기" aria-label="발음 듣기">🔊</button></td>
+          <td class="col-center hide-sm">
+            <div class="inline-actions inline-actions-center">
+              <details>
+                <summary class="icon-summary-btn" title="수정" aria-label="수정">✏️</summary>
+                <form class="form-row" method="post" action="{{ url_for('words.edit_word', word_id=row['id']) }}" style="margin-top:8px;">
+                  {% if next_val %}<input type="hidden" name="next" value="{{ next_val }}">{% endif %}
+                  <div class="field"><input name="en" value="{{ row['en'] }}" required maxlength="100"></div>
+                  <div class="field"><input name="ko" value="{{ row['ko'] }}" required maxlength="200"></div>
+                  <button type="submit" class="btn-sm">저장</button>
+                </form>
+              </details>
+              <details>
+                <summary class="icon-summary-btn err" title="삭제" aria-label="삭제">🗑️</summary>
+                <p class="err" style="margin:8px 0;">이 단어의 배정과 암기 기록이 함께 삭제됩니다.</p>
+                <form method="post" action="{{ url_for('words.delete_word', word_id=row['id']) }}">
+                  {% if next_val %}<input type="hidden" name="next" value="{{ next_val }}">{% endif %}
+                  <button type="submit" class="btn-danger btn-sm">정말 삭제</button>
+                </form>
+              </details>
+            </div>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" style="text-align:center; padding:24px; color:var(--md-on-surface-variant);">조건에 맞는 단어가 없습니다.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <nav class="pager">
+    {% if page > 1 %}
+      <a class="btn btn-outlined btn-sm" href="{{ url_for(list_endpoint, q=q, filter=filter_by, page=page - 1) }}{{ list_hash }}">이전</a>
+    {% endif %}
+    <span class="chip">{{ page }} / {{ pages }}</span>
+    {% if page < pages %}
+      <a class="btn btn-outlined btn-sm" href="{{ url_for(list_endpoint, q=q, filter=filter_by, page=page + 1) }}{{ list_hash }}">다음</a>
+    {% endif %}
+  </nav>
+</section>
+
+<section class="card card-danger">
+  <details>
+    <summary class="err">단어장 전체 초기화 (되돌릴 수 없음)</summary>
+    <p class="err" style="margin:10px 0 12px;">단어, 일차 배정, 암기 기록, 시험 기록이 모두 삭제되며 되돌릴 수 없습니다.</p>
+    <form class="form-row" method="post" action="{{ url_for('words.reset_all') }}">
+      {% if next_val %}<input type="hidden" name="next" value="{{ next_val }}">{% endif %}
+      <div class="field">
+        <label for="confirm-reset">확인 문구 <code>전체삭제</code> 입력</label>
+        <input id="confirm-reset" name="confirm_text" required autocomplete="off" placeholder="전체삭제">
+      </div>
+      <button type="submit" class="btn-danger">전체 초기화 실행</button>
+    </form>
+  </details>
+</section>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  document.querySelectorAll('.word-tts-btn').forEach(function (btn) {
+    if (btn.dataset.ttsBound) return;
+    btn.dataset.ttsBound = '1';
+    btn.addEventListener('click', function () {
+      if (window.SmartVocaUI) window.SmartVocaUI.speak(btn.dataset.word || '', 'en-US');
+    });
+  });
+  document.querySelectorAll('.star-form').forEach(function (form) {
+    if (form.dataset.starBound) return;
+    form.dataset.starBound = '1';
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var btn = form.querySelector('.star-btn');
+      fetch(form.action, { method: 'POST', headers: { 'X-Requested-With': 'fetch' } })
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+          if (btn && typeof data.starred === 'boolean') {
+            btn.classList.toggle('is-starred', data.starred);
+            if (window.SmartVocaUI) window.SmartVocaUI.playSound('flip');
+          }
+        })
+        .catch(function () { form.submit(); });
+    });
+  });
+});
+</script>

@@ -55,14 +55,20 @@ def create_app() -> Flask:
     @app.get("/")
     def index():
         # 첫 화면. 링크·주소는 "/" 기준 상대 경로로 쓴다 (VOCA-SUB-033)
+        from config import WORDS_PER_PAGE
+        from routes.admin import _build_line_chart
         from routes.study import build_study_state
-        from services import ranking_service, settings_service
+        from services import ranking_service, settings_service, word_service
 
         user = current_user()
         conn = get_db()
         dashboard = None
         home_study = None
         home_exam = None
+        extra_ctx = {}
+        ranking = ranking_service.list_public_ranking(conn)
+        top_rankers = ranking[:3]
+
         if user:
             uid = user["id"]
             home_study = build_study_state(conn, uid, index=0)
@@ -70,7 +76,45 @@ def create_app() -> Flask:
             word_count = conn.execute("SELECT COUNT(*) FROM words").fetchone()[0]
             cfg = settings_service.get_settings(conn, user_id=uid)
             home_exam = {"word_count": word_count, "settings": cfg}
-        top_rankers = ranking_service.list_public_ranking(conn)[:3]
+
+            # 4단 통계 데이터
+            attempts = stats_service.get_exam_trend(conn, user_id=uid)
+            chart_src = [
+                {"label": f"{a['id']}회", "pct": a["percent"]}
+                for a in reversed(attempts[:10])
+            ]
+            line_chart = _build_line_chart(chart_src, "pct", 100)
+
+            # 6단 단어 목록 데이터
+            q = request.args.get("q", "").strip()
+            filter_by = request.args.get("filter", "all").strip()
+            if filter_by not in ("all", "starred", "wrong", "unstudied"):
+                filter_by = "all"
+            page = max(1, request.args.get("page", default=1, type=int))
+            rows, total = word_service.list_words(
+                conn, q=q, page=page, filter_by=filter_by, user_id=uid
+            )
+            pages = max(1, -(-total // WORDS_PER_PAGE))
+            starred_ids = word_service.get_starred_ids(conn, user_id=uid)
+
+            extra_ctx = dict(
+                progress=dashboard["progress"],
+                attempts=attempts,
+                line_chart=line_chart,
+                daily=stats_service.get_daily_exam_trend(conn, user_id=uid),
+                top_wrong=stats_service.get_top_wrong_words(conn, user_id=uid),
+                ranking=ranking,
+                rows=rows,
+                q=q,
+                filter_by=filter_by,
+                page=page,
+                pages=pages,
+                total=total,
+                per_page=WORDS_PER_PAGE,
+                starred_ids=starred_ids,
+                settings=cfg,
+            )
+
         return render_template(
             "index.html",
             home_links=HOME_LINKS,
@@ -79,6 +123,8 @@ def create_app() -> Flask:
             home_exam=home_exam,
             top_rankers=top_rankers,
             msg=request.args.get("msg", ""),
+            err=request.args.get("err", ""),
+            **extra_ctx,
         )
 
     @app.get("/home-qr/<key>")

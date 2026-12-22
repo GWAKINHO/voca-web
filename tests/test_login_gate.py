@@ -73,39 +73,29 @@ class LoginGateTest(unittest.TestCase):
         guest_html = self.client.get("/").get_data(as_text=True)
         self.assertIn("06 · FAQ 01", guest_html)
         self.assertIn("10 · FAQ 05", guest_html)
+        # 04번 모바일 쇼케이스는 라이트 모드 밝은 배경 지원(showcase-mobile-ux)
+        self.assertIn("showcase-mobile-ux", guest_html)
 
         self.client.post(
             "/auth/register",
             data={"username": "faq_user", "password": "pw12345!", "password_confirm": "pw12345!"},
         )
         user_html = self.client.get("/").get_data(as_text=True)
-        self.assertIn("자주 묻는 질문", user_html)
+        # 이슈 #72: 로그인 후 압축 FAQ 임시 제거 (#73 백로그)
         self.assertNotIn("06 · FAQ 01", user_html)
+        self.assertNotIn("자주 묻는 질문", user_html)
 
-    def test_cellophane_controls_render_only_on_words(self):
+    def test_cellophane_temporarily_removed_everywhere(self):
         self.client.post(
             "/auth/register",
             data={"username": "cello_user", "password": "pw12345!", "password_confirm": "pw12345!"},
         )
         self.client.post("/words", data={"en": "resilient", "ko": "회복력 있는"})
 
-        words_html = self.client.get("/words").get_data(as_text=True)
-        self.assertIn("data-cellophane-scope", words_html)
-        self.assertIn("cello-dock-tab", words_html)
-        for token in (
-            'data-cello-color="red"',
-            'data-cello-color="green"',
-            'data-cello-color="blue"',
-            'data-cello-size="l"',
-            "data-cello-target-toggle",
-            "data-cello-opacity-toggle",
-        ):
-            self.assertIn(token, words_html)
-        self.assertNotIn('data-cello-color="dark"', words_html)
-        self.assertNotIn("cello-dock-label", words_html)
-
-        study_html = self.client.get("/study").get_data(as_text=True)
-        self.assertNotIn("data-cellophane-scope", study_html)
+        for path in ("/", "/words", "/study"):
+            html = self.client.get(path).get_data(as_text=True)
+            self.assertNotIn("data-cellophane-scope", html)
+            self.assertNotIn("cello-dock-tab", html)
 
     def test_listening_exam_and_ox_settings(self):
         self.client.post(

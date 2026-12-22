@@ -52,7 +52,12 @@ def _require_login():
 
 
 def _back(msg="", err=""):
-    """목록 화면으로 돌아간다. 검색어와 페이지는 유지하지 않는다 (단순함 우선)."""
+    """목록 화면(또는 홈의 단어 목록/암기 섹션)으로 돌아간다."""
+    nxt = request.form.get("next", "")
+    if nxt == "home_words":
+        return redirect(url_for("index", msg=msg, err=err) + "#sec-words")
+    if nxt in ("home", "home_study"):
+        return redirect(url_for("index", msg=msg, err=err) + "#sec-study")
     return redirect(url_for("words.list_words", msg=msg, err=err))
 
 
@@ -95,17 +100,29 @@ def list_words():
 def import_csv():
     """CSV 파일을 메모리에서 읽어 일괄 등록한다 (FR-003). 디스크에 저장하지 않는다 (A-7)."""
     upload = request.files.get("file")
+    from_home = request.form.get("next") == "home_words"
     if upload is None or not upload.filename:
+        if from_home:
+            return _back(err="CSV 파일을 선택하세요.")
         return _render_list(err="CSV 파일을 선택하세요.")
     raw = upload.stream.read()
     try:
         text = raw.decode("utf-8-sig")
     except UnicodeDecodeError:
+        if from_home:
+            return _back(err="UTF-8 인코딩 CSV 파일만 가져올 수 있습니다.")
         return _render_list(err="UTF-8 인코딩 CSV 파일만 가져올 수 있습니다.")
 
     result = wi.import_csv_text(request_db(), text)
     result["error_total"] = len(result["errors"])
     result["errors"] = result["errors"][:MAX_ERRORS_SHOWN]
+    if from_home:
+        return _back(
+            msg=(
+                f"CSV 가져오기 완료 · 등록 {result['added']}개 · "
+                f"중복 건너뜀 {result['duplicates']}개 · 오류 {result['error_total']}행"
+            )
+        )
     return _render_list(import_result=result)
 
 
@@ -183,8 +200,8 @@ def seed_sample_words():
         if added > 0
         else "샘플 영단어 20개가 이미 모두 등록되어 있습니다."
     )
-    if request.form.get("next") == "home":
-        return redirect(url_for("index", msg=msg) + "#home-study")
+    if request.form.get("next") in ("home", "home_study", "home_words"):
+        return _back(msg=msg)
     return _back(msg=msg)
 
 

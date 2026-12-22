@@ -34,26 +34,55 @@ class HomeRoutineTest(unittest.TestCase):
             p.stop()
         self.tmp.cleanup()
 
-    def test_logged_in_home_removes_duplicate_six_cards_and_shows_empty_sample_button(self):
+    def test_logged_in_home_has_seven_scrollspy_sections_without_faq_or_cellophane(self):
         html = self.client.get("/").get_data(as_text=True)
-        # 중복 6개 기능 카드 제거 확인
+        # 중복 6개 기능 카드 · 압축 FAQ · 셀로판지 제거 확인
         self.assertNotIn("home-logged-grid", html)
         self.assertNotIn("feature-card", html)
-        # 1~4단 구성 요소 확인
-        self.assertIn("STEP 1 · 나의 학습 대시보드", html)
-        self.assertIn("STEP 2 · 오늘 암기 바로 하기", html)
-        self.assertIn("STEP 3 · 빠른 단어 시험 시작", html)
-        self.assertIn("자주 묻는 질문", html)
-        # 단어 0개 시 샘플 20단어 버튼 안내 확인
+        self.assertNotIn("자주 묻는 질문", html)
+        self.assertNotIn("data-cellophane-scope", html)
+        # 7개 원페이지 섹션 순서 및 Scroll Spy 속성 확인
+        self.assertIn("data-home-scrollspy", html)
+        section_ids = [
+            'id="sec-home"',
+            'id="sec-study"',
+            'id="sec-exam"',
+            'id="sec-stats"',
+            'id="sec-ranking"',
+            'id="sec-words"',
+            'id="sec-settings"',
+        ]
+        positions = [html.index(sid) for sid in section_ids]
+        self.assertEqual(positions, sorted(positions))
+        for key in ("home", "study", "exam", "stats", "ranking", "words", "settings"):
+            self.assertIn(f'data-nav-section="{key}"', html)
+            self.assertIn(f'data-nav-target="{key}"', html)
+        # 단어 0개 시 샘플 20단어 버튼 안내 및 Space 키 충돌 방지 확인
         self.assertIn("필수 20단어 샘플 넣고 시작하기", html)
-        self.assertIn('name="next" value="home"', html)
-        # 홈에서는 전역 Space 단축키 충돌 방지
+        self.assertIn('name="next" value="home_study"', html)
         self.assertNotIn("e.code === 'Space'", html)
 
     def test_seed_sample_from_home_redirects_back_to_home_and_renders_widgets(self):
-        res = self.client.post("/words/seed-sample", data={"next": "home"}, follow_redirects=False)
+        res = self.client.post("/words/seed-sample", data={"next": "home_study"}, follow_redirects=False)
         self.assertEqual(res.status_code, 302)
-        self.assertIn("#home-study", res.headers["Location"])
+        self.assertIn("#sec-study", res.headers["Location"])
+
+        # 홈 단어 목록/설정 폼 제출 시 홈 섹션 앵커로 복귀 확인
+        w_res = self.client.post(
+            "/words",
+            data={"en": "zenith", "ko": "정점", "next": "home_words"},
+            follow_redirects=False,
+        )
+        self.assertEqual(w_res.status_code, 302)
+        self.assertIn("#sec-words", w_res.headers["Location"])
+
+        s_res = self.client.post(
+            "/settings/reset",
+            data={"next": "home_settings"},
+            follow_redirects=False,
+        )
+        self.assertEqual(s_res.status_code, 302)
+        self.assertIn("#sec-settings", s_res.headers["Location"])
 
         html = self.client.get("/").get_data(as_text=True)
         # 2단 플래시카드 위젯 확인
