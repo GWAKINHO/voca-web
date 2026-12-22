@@ -73,38 +73,24 @@
     <div class="cello-scope" data-cellophane-scope="today">
       <aside class="cello-dock" role="region" aria-label="셀로판지 암기 필터">
         <button type="button" class="cello-dock-tab" data-cello-dock-tab aria-expanded="false" title="셀로판지 암기 필터 열기/접기">
-          <span class="cello-dot is-red"></span>
           <span class="cello-tab-label">셀로판</span>
           <span class="cello-tab-state">OFF</span>
         </button>
         <div class="cello-dock-panel">
           <div class="cello-dock-head">
-            <span>셀로판</span>
-            <button type="button" class="cello-dock-close" data-cello-dock-close>접기</button>
+            <button type="button" class="cello-btn cello-toggle-btn" data-cello-toggle>🟥 OFF</button>
+            <button type="button" class="cello-dock-close" data-cello-dock-close aria-label="접기" title="접기">✕</button>
           </div>
-          <button type="button" class="cello-btn cello-toggle-btn" data-cello-toggle>🟥 OFF</button>
-          <div>
-            <div class="cello-dock-label">가릴 열</div>
-            <div class="cello-grid-2">
-              <button type="button" class="cello-btn" data-cello-target="ko">뜻</button>
-              <button type="button" class="cello-btn" data-cello-target="en">단어</button>
-            </div>
+          <button type="button" class="cello-btn cello-target-single" data-cello-target-toggle title="뜻/단어 전환">뜻</button>
+          <div class="cello-grid-3">
+            <button type="button" class="cello-swatch is-red" data-cello-color="red" title="적색" aria-label="적색"></button>
+            <button type="button" class="cello-swatch is-green" data-cello-color="green" title="녹색" aria-label="녹색"></button>
+            <button type="button" class="cello-swatch is-blue" data-cello-color="blue" title="청색" aria-label="청색"></button>
           </div>
-          <div>
-            <div class="cello-dock-label">색상</div>
-            <div class="cello-grid-3">
-              <button type="button" class="cello-swatch is-red" data-cello-color="red" title="적색" aria-label="적색"></button>
-              <button type="button" class="cello-swatch is-green" data-cello-color="green" title="녹색" aria-label="녹색"></button>
-              <button type="button" class="cello-swatch is-blue" data-cello-color="blue" title="청색" aria-label="청색"></button>
-            </div>
-          </div>
-          <div>
-            <div class="cello-dock-label">크기</div>
-            <div class="cello-grid-3">
-              <button type="button" class="cello-btn" data-cello-size="s" title="약 5~6행 (320px)">S</button>
-              <button type="button" class="cello-btn" data-cello-size="m" title="약 9~10행 (540px)">M</button>
-              <button type="button" class="cello-btn" data-cello-size="l" title="1~16번 길이">L</button>
-            </div>
+          <div class="cello-grid-3">
+            <button type="button" class="cello-btn" data-cello-size="s" title="약 5~6행 (320px)">S</button>
+            <button type="button" class="cello-btn" data-cello-size="m" title="약 9~10행 (540px)">M</button>
+            <button type="button" class="cello-btn" data-cello-size="l" title="1~16번 길이">L</button>
           </div>
         </div>
       </aside>

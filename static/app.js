@@ -149,7 +149,7 @@
     var dockClose = scope.querySelector("[data-cello-dock-close]");
     var toggleBtn = scope.querySelector("[data-cello-toggle]");
     var colorBtns = scope.querySelectorAll("[data-cello-color]");
-    var targetBtns = scope.querySelectorAll("[data-cello-target]");
+    var targetToggleBtn = scope.querySelector("[data-cello-target-toggle]");
     var sizeBtns = scope.querySelectorAll("[data-cello-size]");
     if (!stage) return;
 
@@ -226,8 +226,6 @@
       }
       if (dockTab) {
         dockTab.setAttribute("aria-expanded", state.dockOpen ? "true" : "false");
-        var tabDot = dockTab.querySelector(".cello-dot");
-        if (tabDot) tabDot.className = "cello-dot is-" + state.color;
         var tabState = dockTab.querySelector(".cello-tab-state");
         if (tabState) tabState.textContent = state.on ? "ON" : "OFF";
       }
@@ -242,11 +240,10 @@
         btn.classList.toggle("is-active", active);
         btn.setAttribute("aria-pressed", active ? "true" : "false");
       });
-      targetBtns.forEach(function (btn) {
-        var active = btn.dataset.celloTarget === state.target;
-        btn.classList.toggle("is-active", active);
-        btn.setAttribute("aria-pressed", active ? "true" : "false");
-      });
+      if (targetToggleBtn) {
+        targetToggleBtn.textContent = state.target === "en" ? "단어" : "뜻";
+        targetToggleBtn.setAttribute("aria-label", state.target === "en" ? "단어 가리기" : "뜻 가리기");
+      }
       sizeBtns.forEach(function (btn) {
         btn.classList.toggle("is-active", btn.dataset.celloSize === state.sheetSize);
       });
@@ -296,9 +293,9 @@
         render();
       });
     });
-    targetBtns.forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        state.target = btn.dataset.celloTarget || "ko";
+    if (targetToggleBtn) {
+      targetToggleBtn.addEventListener("click", function () {
+        state.target = state.target === "ko" ? "en" : "ko";
         setStored(KEYS.celloTarget, state.target);
         if (!state.on) {
           state.on = true;
@@ -306,7 +303,7 @@
         }
         render();
       });
-    });
+    }
     sizeBtns.forEach(function (btn) {
       btn.addEventListener("click", function (e) {
         e.stopPropagation();

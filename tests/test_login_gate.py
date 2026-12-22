@@ -98,11 +98,11 @@ class LoginGateTest(unittest.TestCase):
                 'data-cello-color="green"',
                 'data-cello-color="blue"',
                 'data-cello-size="l"',
-                ">뜻<",
-                ">단어<",
+                "data-cello-target-toggle",
             ):
                 self.assertIn(token, html)
             self.assertNotIn('data-cello-color="dark"', html)
+            self.assertNotIn("cello-dock-label", html)
 
 
 if __name__ == "__main__":
