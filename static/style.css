@@ -1100,12 +1100,78 @@ input[type="range"] {
 }
 
 .star-btn {
-  font-size: 1.25rem !important;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  width: 38px; height: 38px; padding: 0 !important;
+  font-size: 1.45rem !important;
   font-weight: 900 !important;
   line-height: 1 !important;
+  color: var(--md-on-surface-variant);
   text-shadow: 0 0 .6px currentColor;
 }
 .star-btn.is-starred {
   color: #f59e0b !important;
+  background: color-mix(in srgb, #f59e0b 14%, var(--md-surface-card)) !important;
   border-color: #f59e0b !important;
+}
+
+.icon-action-btn {
+  display: inline-flex !important;
+  align-items: center; justify-content: center;
+  min-width: 50px; min-height: 44px;
+  padding: 0 14px !important;
+  font-size: 1.4rem !important;
+  line-height: 1 !important;
+  text-decoration: none !important;
+}
+.filter-icon-btn {
+  display: inline-flex !important;
+  align-items: center; justify-content: center;
+  min-width: 52px; min-height: 44px;
+  padding: 0 12px !important;
+  font-size: 1.45rem !important;
+  line-height: 1 !important;
+  text-decoration: none !important;
+}
+.filter-star-btn:not(.is-active) {
+  filter: grayscale(.85);
+  opacity: .72;
+}
+.filter-star-btn.is-active {
+  background: color-mix(in srgb, #f59e0b 18%, var(--md-surface-card)) !important;
+  border-color: #f59e0b !important;
+  color: #f59e0b !important;
+  filter: none; opacity: 1;
+}
+
+.words-table th,
+.words-table td {
+  vertical-align: middle;
+}
+.words-table .col-center {
+  text-align: center;
+}
+.words-table .col-seq {
+  width: 64px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  color: var(--md-on-surface-variant);
+}
+.words-table .col-star,
+.words-table .col-tts {
+  width: 72px;
+}
+.star-form {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.icon-cell-btn {
+  display: inline-flex !important;
+  align-items: center; justify-content: center;
+  width: 38px; height: 38px; padding: 0 !important;
+  font-size: 1.25rem !important;
+  line-height: 1 !important;
 }

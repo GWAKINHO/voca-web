@@ -18,7 +18,7 @@
       <label for="add-ko">뜻</label>
       <input id="add-ko" name="ko" required maxlength="200" placeholder="예: 사과">
     </div>
-    <button type="submit">등록</button>
+    <button type="submit" class="icon-action-btn" title="등록" aria-label="등록">↵</button>
   </form>
 </section>
 
@@ -29,7 +29,7 @@
     <div class="field">
       <input type="file" name="file" accept=".csv,text/csv" required>
     </div>
-    <button type="submit" class="btn-tonal">가져오기</button>
+    <button type="submit" class="btn-tonal icon-action-btn" title="CSV 가져오기" aria-label="CSV 가져오기">📂</button>
   </form>
   {% if import_result %}
     <div class="banner msg" style="margin-top:14px; margin-bottom:0;">
@@ -46,21 +46,21 @@
 <section class="card">
   <h2>검색 및 목록</h2>
   <div class="preset-row" style="margin-bottom:14px;">
-    <a class="preset-btn {{ 'is-active' if filter_by == 'all' }}" href="{{ url_for('words.list_words', q=q, filter='all') }}" style="display:inline-flex; align-items:center; text-decoration:none;">📚 전체</a>
-    <a class="preset-btn {{ 'is-active' if filter_by == 'starred' }}" href="{{ url_for('words.list_words', q=q, filter='starred') }}" style="display:inline-flex; align-items:center; text-decoration:none;">⭐ 별표</a>
-    <a class="preset-btn {{ 'is-active' if filter_by == 'wrong' }}" href="{{ url_for('words.list_words', q=q, filter='wrong') }}" style="display:inline-flex; align-items:center; text-decoration:none;">🎯 오답</a>
-    <a class="preset-btn {{ 'is-active' if filter_by == 'unstudied' }}" href="{{ url_for('words.list_words', q=q, filter='unstudied') }}" style="display:inline-flex; align-items:center; text-decoration:none;">🆕 미암기</a>
+    <a class="preset-btn filter-icon-btn {{ 'is-active' if filter_by == 'all' }}" href="{{ url_for('words.list_words', q=q, filter='all') }}" title="전체" aria-label="전체">📚</a>
+    <a class="preset-btn filter-icon-btn filter-star-btn {{ 'is-active' if filter_by == 'starred' }}" href="{{ url_for('words.list_words', q=q, filter='starred') }}" title="별표" aria-label="별표">⭐</a>
+    <a class="preset-btn filter-icon-btn {{ 'is-active' if filter_by == 'wrong' }}" href="{{ url_for('words.list_words', q=q, filter='wrong') }}" title="오답" aria-label="오답">🎯</a>
+    <a class="preset-btn filter-icon-btn {{ 'is-active' if filter_by == 'unstudied' }}" href="{{ url_for('words.list_words', q=q, filter='unstudied') }}" title="미암기" aria-label="미암기">❓</a>
   </div>
   <form class="form-row" method="get" action="{{ url_for('words.list_words') }}" style="margin-bottom:16px;">
     <input type="hidden" name="filter" value="{{ filter_by }}">
     <div class="field">
       <input name="q" value="{{ q }}" placeholder="영단어 또는 뜻으로 검색">
     </div>
-    <button type="submit">검색</button>
+    <button type="submit" class="icon-action-btn" title="검색" aria-label="검색">🔍</button>
     {% if q or filter_by != 'all' %}
       <a class="btn btn-outlined" href="{{ url_for('words.list_words') }}">초기화</a>
     {% endif %}
-    <a class="btn btn-tonal" href="{{ url_for('words.export_csv') }}">CSV 내보내기</a>
+    <a class="btn btn-tonal icon-action-btn" href="{{ url_for('words.export_csv') }}" title="CSV 내보내기" aria-label="CSV 내보내기">📤</a>
   </form>
 
   <div class="cello-scope" data-cellophane-scope="words">
@@ -85,22 +85,22 @@
     </aside>
     <div class="cello-stage">
       <div class="table-wrap">
-        <table>
+        <table class="words-table">
           <thead>
-            <tr><th>순번</th><th>별표</th><th class="cello-th-en">영단어</th><th class="cello-th-ko">뜻</th><th>발음</th><th>관리</th></tr>
+            <tr><th class="col-center col-seq">순번</th><th class="col-center col-star">별표</th><th class="cello-th-en">영단어</th><th class="cello-th-ko">뜻</th><th class="col-center col-tts">발음</th><th>관리</th></tr>
           </thead>
           <tbody>
             {% for row in rows %}
             <tr>
-              <td class="nowrap"><span class="chip">#{{ '%03d'|format((page - 1) * per_page + loop.index) }}</span></td>
-              <td>
-                <form method="post" action="{{ url_for('words.toggle_star', word_id=row['id']) }}" style="margin:0;">
+              <td class="col-center col-seq nowrap">{{ (page - 1) * per_page + loop.index }}</td>
+              <td class="col-center col-star">
+                <form method="post" action="{{ url_for('words.toggle_star', word_id=row['id']) }}" class="star-form">
                   <button type="submit" class="btn-outlined btn-sm star-btn {{ 'is-starred' if row['id'] in starred_ids }}" title="별표 토글" aria-label="별표 토글">{{ '★' if row['id'] in starred_ids else '☆' }}</button>
                 </form>
               </td>
               <td class="cello-en"><strong>{{ row['en'] }}</strong></td>
               <td class="cello-ko">{{ row['ko'] }}</td>
-              <td class="nowrap"><button type="button" class="btn-outlined btn-sm word-tts-btn" data-word="{{ row['en'] }}" title="발음 듣기">🔊</button></td>
+              <td class="col-center col-tts nowrap"><button type="button" class="btn-outlined btn-sm word-tts-btn icon-cell-btn" data-word="{{ row['en'] }}" title="발음 듣기" aria-label="발음 듣기">🔊</button></td>
               <td>
                 <div class="inline-actions">
                   <details>
