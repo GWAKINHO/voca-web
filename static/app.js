@@ -232,6 +232,7 @@
       if (!dock) return;
       var dockH = dock.offsetHeight || 150;
       var nextTop, sbWidth = 0;
+      var bottomPad = (window.innerWidth && window.innerWidth <= 640) ? 74 : 4;
       if (scrollEl && scrollEl.scrollHeight > scrollEl.clientHeight) {
         var rect = scrollEl.getBoundingClientRect();
         var maxScroll = scrollEl.scrollHeight - scrollEl.clientHeight;
@@ -239,7 +240,7 @@
         var thumbH = Math.max(36, (scrollEl.clientHeight / scrollEl.scrollHeight) * rect.height);
         var thumbCenter = rect.top + ratio * (rect.height - thumbH) + (thumbH / 2);
         var minTop = rect.top + 4;
-        var maxTop = Math.max(minTop, rect.bottom - dockH - 4);
+        var maxTop = Math.max(minTop, rect.bottom - dockH - bottomPad);
         nextTop = Math.round(Math.max(minTop, Math.min(maxTop, thumbCenter - (dockH / 2))));
         sbWidth = Math.max(0, scrollEl.offsetWidth - scrollEl.clientWidth);
       } else {
@@ -247,7 +248,7 @@
         var docH = document.documentElement.scrollHeight || winH;
         var winMaxScroll = docH - winH;
         var minT = 84;
-        var maxT = Math.max(minT, winH - dockH - 12);
+        var maxT = Math.max(minT, winH - dockH - Math.max(12, bottomPad));
         if (winMaxScroll <= 0) {
           nextTop = Math.round((minT + maxT) / 2);
         } else {

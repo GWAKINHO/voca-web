@@ -5,7 +5,7 @@
 
 import sqlite3
 
-from flask import Blueprint, redirect, render_template, request, url_for
+from flask import Blueprint, redirect, render_template, request, session, url_for
 
 from config import today_kst
 from db import request_db
@@ -23,19 +23,34 @@ def _require_login():
         return redirect(url_for("auth.login_form", msg="로그인이 필요합니다."))
 
 
+def _again_key(uid, day_no):
+    return f"{uid}:{day_no}"
+
+
 @bp.get("")
 def today():
     conn = request_db()
     uid = current_user_id()
     day_no = ss.assign_today(conn, today_kst(), user_id=uid)
-    cards = ss.build_cards(conn, day_no, user_id=uid) if day_no else []
+    base_cards = ss.build_cards(conn, day_no, user_id=uid) if day_no else []
 
     msg = request.args.get("msg", "")
-    if not cards:
+    if not base_cards:
         return render_template("study/today.html", state="empty", msg=msg)
+
+    again_map = session.get("study_again") or {}
+    key = _again_key(uid, day_no)
+    again_ids = again_map.get(key, [])
+    by_id = {c["id"]: c for c in base_cards}
+    retry_cards = [by_id[wid] for wid in again_ids if wid in by_id]
+    cards = list(base_cards) + retry_cards
 
     i = max(0, request.args.get("i", default=0, type=int))
     if i >= len(cards):
+        if key in again_map:
+            again_map.pop(key, None)
+            session["study_again"] = again_map
+            session.modified = True
         return render_template(
             "study/today.html",
             state="done",
@@ -50,13 +65,35 @@ def today():
         state="card",
         day_no=day_no,
         card=cards[i],
-        cards=cards,
+        cards=base_cards,
         starred_ids=starred_ids,
         i=i,
         total=len(cards),
+        is_retry=i >= len(base_cards),
+        retry_count=len(retry_cards),
         show=request.args.get("show") == "1",
         new_day=request.args.get("new") == "1",
     )
+
+
+@bp.post("/again")
+def review_again():
+    """헷갈리는 카드를 오늘 학습 세션 끝에서 한 번 더 복습하도록 대기열에 추가한다."""
+    conn = request_db()
+    uid = current_user_id()
+    word_id = request.form.get("word_id", type=int)
+    i = request.form.get("i", default=0, type=int)
+    day_no = ss.assign_today(conn, today_kst(), user_id=uid)
+    if word_id and day_no:
+        again_map = dict(session.get("study_again") or {})
+        key = _again_key(uid, day_no)
+        lst = list(again_map.get(key, []))
+        if word_id not in lst:
+            lst.append(word_id)
+        again_map[key] = lst
+        session["study_again"] = again_map
+        session.modified = True
+    return redirect(url_for("study.today", i=i + 1))
 
 
 @bp.post("/next")

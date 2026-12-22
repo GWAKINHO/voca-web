@@ -17,6 +17,30 @@ from services.word_service import WordError
 
 MAX_ERRORS_SHOWN = 20  # 가져오기 오류는 최대 이만큼만 화면에 보인다
 
+SAMPLE_WORDS_CSV = "\n".join([
+    "영단어,뜻",
+    'abandon,"버리다, 포기하다"',
+    "accurate,정확한",
+    "adapt,적응하다",
+    "ambitious,야망 있는",
+    'benevolent,"자애로운, 친절한"',
+    "clarify,명확히 하다",
+    "concise,간결한",
+    "consistent,일관된",
+    'diligent,"부지런한, 성실한"',
+    'eloquent,"유창한, 설득력 있는"',
+    'empathy,"공감, 감정이입"',
+    "enhance,향상시키다",
+    "essential,필수적인",
+    "flexible,유연한",
+    "gratitude,감사",
+    "innovative,혁신적인",
+    "persistent,끈기 있는",
+    "resilient,회복력 있는",
+    "subtle,미묘한",
+    "vibrant,활기찬",
+])
+
 # app.py 에서 url_prefix="/words" 로 등록한다. 주소는 모두 url_for 로 만든다 (R-04)
 bp = Blueprint("words", __name__)
 
@@ -146,6 +170,17 @@ def toggle_star(word_id):
     if request.headers.get("X-Requested-With") == "fetch":
         return jsonify({"starred": starred})
     return _back(msg="별표를 변경했습니다.")
+
+
+@bp.post("/seed-sample")
+@login_required
+def seed_sample_words():
+    """신규 사용자 체험용 필수 영단어 20개를 중복 없이 일괄 등록한다."""
+    result = wi.import_csv_text(request_db(), SAMPLE_WORDS_CSV)
+    added = result["added"]
+    if added > 0:
+        return _back(msg=f"필수 영단어 샘플 {added}개를 등록했습니다.")
+    return _back(msg="샘플 영단어 20개가 이미 모두 등록되어 있습니다.")
 
 
 @bp.post("/reset")

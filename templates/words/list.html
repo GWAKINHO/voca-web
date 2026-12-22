@@ -7,41 +7,53 @@
 {% if msg %}<div class="banner msg">{{ msg }}</div>{% endif %}
 {% if err %}<div class="banner err-banner">{{ err }}</div>{% endif %}
 
-<section class="card">
-  <h2>단어 등록</h2>
-  <form class="form-row" method="post" action="{{ url_for('words.create_word') }}">
-    <div class="field">
-      <label for="add-en">영단어</label>
-      <input id="add-en" name="en" required maxlength="100" placeholder="예: apple">
+<div class="words-tools-row">
+  <details class="words-tool-drawer">
+    <summary class="btn btn-tonal btn-sm">➕ 단어 등록</summary>
+    <div class="card words-drawer-body">
+      <form class="form-row" method="post" action="{{ url_for('words.create_word') }}">
+        <div class="field">
+          <label for="add-en">영단어</label>
+          <input id="add-en" name="en" required maxlength="100" placeholder="예: apple">
+        </div>
+        <div class="field">
+          <label for="add-ko">뜻</label>
+          <input id="add-ko" name="ko" required maxlength="200" placeholder="예: 사과">
+        </div>
+        <button type="submit" class="icon-action-btn" title="등록" aria-label="등록">↵</button>
+      </form>
     </div>
-    <div class="field">
-      <label for="add-ko">뜻</label>
-      <input id="add-ko" name="ko" required maxlength="200" placeholder="예: 사과">
-    </div>
-    <button type="submit" class="icon-action-btn" title="등록" aria-label="등록">↵</button>
-  </form>
-</section>
+  </details>
 
-<section class="card">
-  <h2>CSV 일괄 가져오기</h2>
-  <p class="subtitle" style="margin-bottom:12px;"><code>영단어,뜻</code> 형식의 UTF-8 CSV 파일을 선택하세요. 중복 영단어는 처음 한 개만 등록됩니다.</p>
-  <form class="form-row" method="post" action="{{ url_for('words.import_csv') }}" enctype="multipart/form-data">
-    <div class="field">
-      <input type="file" name="file" accept=".csv,text/csv" required>
-    </div>
-    <button type="submit" class="btn-tonal icon-action-btn" title="CSV 가져오기" aria-label="CSV 가져오기">📂</button>
-  </form>
-  {% if import_result %}
-    <div class="banner msg" style="margin-top:14px; margin-bottom:0;">
-      등록 <strong>{{ import_result['added'] }}개</strong> · 중복 건너뜀 <strong>{{ import_result['duplicates'] }}개</strong> · 오류 <strong>{{ import_result['error_total'] }}행</strong>
-      {% if import_result['errors'] %}
-        <ul class="err" style="margin:8px 0 0 18px; padding:0;">
-          {% for e in import_result['errors'] %}<li>{{ e }}</li>{% endfor %}
-        </ul>
+  <details class="words-tool-drawer" {% if import_result %}open{% endif %}>
+    <summary class="btn btn-tonal btn-sm">📂 CSV 가져오기</summary>
+    <div class="card words-drawer-body">
+      <p class="subtitle" style="margin:0 0 12px;"><code>영단어,뜻</code> 형식의 UTF-8 CSV 파일을 선택하세요. 중복 영단어는 처음 한 개만 등록됩니다.</p>
+      <form class="form-row" method="post" action="{{ url_for('words.import_csv') }}" enctype="multipart/form-data">
+        <div class="field">
+          <input type="file" name="file" accept=".csv,text/csv" required>
+        </div>
+        <button type="submit" class="btn-tonal icon-action-btn" title="CSV 가져오기" aria-label="CSV 가져오기">📂</button>
+      </form>
+      {% if import_result %}
+        <div class="banner msg" style="margin-top:14px; margin-bottom:0;">
+          등록 <strong>{{ import_result['added'] }}개</strong> · 중복 건너뜀 <strong>{{ import_result['duplicates'] }}개</strong> · 오류 <strong>{{ import_result['error_total'] }}행</strong>
+          {% if import_result['errors'] %}
+            <ul class="err" style="margin:8px 0 0 18px; padding:0;">
+              {% for e in import_result['errors'] %}<li>{{ e }}</li>{% endfor %}
+            </ul>
+          {% endif %}
+        </div>
       {% endif %}
     </div>
+  </details>
+
+  {% if total == 0 %}
+  <form method="post" action="{{ url_for('words.seed_sample_words') }}" style="margin:0;">
+    <button type="submit" class="btn btn-sm">✨ 필수 20단어 샘플 넣기</button>
+  </form>
   {% endif %}
-</section>
+</div>
 
 <section class="card">
   <h2>검색 및 목록</h2>
@@ -104,7 +116,7 @@
               <td>
                 <div class="inline-actions">
                   <details>
-                    <summary>수정</summary>
+                    <summary class="icon-summary-btn" title="수정" aria-label="수정">✏️</summary>
                     <form class="form-row" method="post" action="{{ url_for('words.edit_word', word_id=row['id']) }}" style="margin-top:8px;">
                       <div class="field"><input name="en" value="{{ row['en'] }}" required maxlength="100"></div>
                       <div class="field"><input name="ko" value="{{ row['ko'] }}" required maxlength="200"></div>
@@ -112,7 +124,7 @@
                     </form>
                   </details>
                   <details>
-                    <summary class="err">삭제</summary>
+                    <summary class="icon-summary-btn err" title="삭제" aria-label="삭제">🗑️</summary>
                     <p class="err" style="margin:8px 0;">이 단어의 배정과 암기 기록이 함께 삭제됩니다.</p>
                     <form method="post" action="{{ url_for('words.delete_word', word_id=row['id']) }}">
                       <button type="submit" class="btn-danger btn-sm">정말 삭제</button>
@@ -163,6 +175,21 @@ document.addEventListener('DOMContentLoaded', function () {
   document.querySelectorAll('.word-tts-btn').forEach(function (btn) {
     btn.addEventListener('click', function () {
       if (window.SmartVocaUI) window.SmartVocaUI.speak(btn.dataset.word || '', 'en-US');
+    });
+  });
+  document.querySelectorAll('.star-form').forEach(function (form) {
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var btn = form.querySelector('.star-btn');
+      fetch(form.action, { method: 'POST', headers: { 'X-Requested-With': 'fetch' } })
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+          if (btn && typeof data.starred === 'boolean') {
+            btn.classList.toggle('is-starred', data.starred);
+            if (window.SmartVocaUI) window.SmartVocaUI.playSound('flip');
+          }
+        })
+        .catch(function () { form.submit(); });
     });
   });
 });

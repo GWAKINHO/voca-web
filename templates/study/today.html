@@ -6,8 +6,13 @@
 
 {% if state == "empty" %}
   <div class="card">
-    <p style="margin:0 0 14px;">오늘 배정할 단어가 없습니다. 먼저 단어를 등록해 주세요.</p>
-    <a class="btn" href="{{ url_for('words.list_words') }}">단어 등록하러 가기</a>
+    <p style="margin:0 0 14px;">오늘 배정할 단어가 없습니다. 먼저 단어를 등록하거나 샘플 단어장을 불러와 보세요.</p>
+    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+      <form method="post" action="{{ url_for('words.seed_sample_words') }}" style="margin:0;">
+        <button type="submit">✨ 필수 20단어 샘플 넣고 시작하기</button>
+      </form>
+      <a class="btn btn-tonal" href="{{ url_for('words.list_words') }}">직접 단어 등록하러 가기</a>
+    </div>
   </div>
 
 {% elif state == "done" %}
@@ -28,6 +33,7 @@
     <div style="display:flex; align-items:center; gap:8px;">
       <span class="chip chip-primary">{{ day_no }}일차</span>
       <span class="chip chip-success" style="{% if not new_day %}visibility:hidden;{% endif %}">새 일차 시작</span>
+      {% if is_retry %}<span class="chip chip-error">🔁 다시 보기</span>{% endif %}
       <span class="chip">{{ i + 1 }} / {{ total }}</span>
     </div>
     <div style="display:flex; gap:6px;">
@@ -44,6 +50,7 @@
       <p class="flashcard-word" style="margin:0;">{{ card['en'] }}</p>
       <button type="button" id="tts-play-btn" class="tts-btn" title="발음 듣기 (R)" aria-label="발음 듣기">🔊</button>
       <button type="button" id="card-star-btn" class="tts-btn star-btn {{ 'is-starred' if card['id'] in starred_ids }}" data-url="{{ url_for('words.toggle_star', word_id=card['id']) }}" title="별표 토글" aria-label="별표 토글">⭐</button>
+      <button type="button" id="card-again-btn" class="btn btn-tonal btn-sm" title="헷갈리는 단어 — 오늘 끝에서 한 번 더 복습">🔁 다시 보기</button>
       <button type="button" id="card-pass-btn" class="btn btn-outlined btn-sm" title="이미 아는 단어 빠르게 넘기기">✓ 아는 단어 (Pass)</button>
     </div>
     <div class="flashcard-slot">
@@ -54,6 +61,10 @@
     </div>
 
     <form method="post" action="{{ url_for('study.next_card') }}" id="next-card-form" style="display:none;">
+      <input type="hidden" name="word_id" value="{{ card['id'] }}">
+      <input type="hidden" name="i" value="{{ i }}">
+    </form>
+    <form method="post" action="{{ url_for('study.review_again') }}" id="again-card-form" style="display:none;">
       <input type="hidden" name="word_id" value="{{ card['id'] }}">
       <input type="hidden" name="i" value="{{ i }}">
     </form>
@@ -126,8 +137,10 @@
     var meaning = document.getElementById('card-meaning');
     var tapHint = document.getElementById('tap-hint-text');
     var nextForm = document.getElementById('next-card-form');
+    var againForm = document.getElementById('again-card-form');
     var ttsBtn = document.getElementById('tts-play-btn');
     var starBtn = document.getElementById('card-star-btn');
+    var againBtn = document.getElementById('card-again-btn');
     var passBtn = document.getElementById('card-pass-btn');
     var modeCardBtn = document.getElementById('mode-card-btn');
     var modeListBtn = document.getElementById('mode-list-btn');
@@ -188,6 +201,16 @@
       nextForm.submit();
     }
 
+    if (againBtn && againForm) {
+      againBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        if (submitting) return;
+        submitting = true;
+        var ui = getUI();
+        if (ui) ui.playSound('err');
+        againForm.submit();
+      });
+    }
     if (passBtn) {
       passBtn.addEventListener('click', function (e) {
         e.stopPropagation();

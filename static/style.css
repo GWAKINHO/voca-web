@@ -1181,3 +1181,34 @@ input[type="range"] {
   font-size: 1.25rem !important;
   line-height: 1 !important;
 }
+
+.words-tools-row {
+  display: flex; flex-wrap: wrap; align-items: flex-start; gap: 10px;
+  margin-bottom: 14px;
+}
+.words-tool-drawer > summary {
+  list-style: none; cursor: pointer; user-select: none;
+}
+.words-tool-drawer > summary::-webkit-details-marker { display: none; }
+.words-tool-drawer[open] { flex-basis: 100%; }
+.words-drawer-body { margin-top: 10px; margin-bottom: 4px; }
+
+.icon-summary-btn {
+  list-style: none; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 36px; height: 36px; border-radius: 10px;
+  font-size: 1.18rem; line-height: 1;
+  background: var(--md-surface); border: 1px solid var(--md-outline-variant);
+}
+.icon-summary-btn::-webkit-details-marker { display: none; }
+.icon-summary-btn:hover { background: var(--md-surface-variant); }
+
+@media (max-width: 640px) {
+  .cello-dock-tab {
+    padding: 26px 7px; min-height: 104px; min-width: 38px; font-size: .76rem;
+  }
+  .cello-dock.is-open .cello-dock-panel { width: 150px; padding: 10px; }
+  .words-tools-row { gap: 8px; }
+  .admin-tabs { overflow-x: auto; flex-wrap: nowrap; padding-bottom: 4px; }
+  .admin-tab { white-space: nowrap; flex-shrink: 0; }
+}

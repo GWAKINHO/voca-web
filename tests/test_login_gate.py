@@ -105,6 +105,31 @@ class LoginGateTest(unittest.TestCase):
             self.assertNotIn('data-cello-color="dark"', html)
             self.assertNotIn("cello-dock-label", html)
 
+    def test_seed_sample_words_and_study_review_again_loop(self):
+        self.client.post(
+            "/auth/register",
+            data={"username": "loop_user", "password": "pw12345!", "password_confirm": "pw12345!"},
+        )
+        # 20개 샘플 등록 (중복 호출 시 추가 0개)
+        res = self.client.post("/words/seed-sample", follow_redirects=True)
+        self.assertEqual(res.status_code, 200)
+        self.assertIn("20개", res.get_data(as_text=True))
+
+        res2 = self.client.post("/words/seed-sample", follow_redirects=True)
+        self.assertIn("이미 모두 등록", res2.get_data(as_text=True))
+
+        # 오늘 암기 첫 카드에서 '다시 보기' 선택 시 세션 끝 복습 대기열에 추가되어 total + 1
+        first_html = self.client.get("/study").get_data(as_text=True)
+        self.assertIn("다시 보기", first_html)
+        conn = db_module.get_db()
+        try:
+            wid = conn.execute("SELECT id FROM words ORDER BY id LIMIT 1").fetchone()["id"]
+        finally:
+            conn.close()
+        again_res = self.client.post("/study/again", data={"word_id": wid, "i": 0}, follow_redirects=True)
+        self.assertEqual(again_res.status_code, 200)
+        self.assertIn("2 / 11", again_res.get_data(as_text=True))
+
 
 if __name__ == "__main__":
     unittest.main()
