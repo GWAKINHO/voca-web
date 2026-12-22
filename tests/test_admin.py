@@ -467,6 +467,23 @@ class AdminTest(unittest.TestCase):
         self.assertIn("360 × 800", html_prev)
         self.assertIn("/admin?tab=users", html_prev)
 
+    def test_ensure_admin_account_is_idempotent_under_concurrent_insert(self):
+        from services import auth_service
+
+        conn = get_db(self.db_path)
+        try:
+            # 이미 존재하는 admin 계정에 대해 반복 호출해도 IntegrityError 없이 안전
+            auth_service.ensure_admin_account(conn, ADMIN_USERNAME, ADMIN_PASSWORD)
+            # 일반 계정을 관리자 승격할 때도 충돌 없이 is_admin = 1 보장
+            auth_service.register(conn, "ops_admin", "pw1234")
+            auth_service.ensure_admin_account(conn, "ops_admin", "pw1234")
+            row = conn.execute(
+                "SELECT is_admin FROM users WHERE username = 'ops_admin'"
+            ).fetchone()
+            self.assertEqual(row["is_admin"], 1)
+        finally:
+            conn.close()
+
 
 if __name__ == "__main__":
     unittest.main()

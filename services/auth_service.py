@@ -120,7 +120,11 @@ def get_user(conn, user_id: int):
 
 
 def ensure_admin_account(conn, username: str, password: str) -> None:
-    """기본 관리자 계정이 없으면 생성하고, 있으면 is_admin 권한을 보장한다."""
+    """기본 관리자 계정이 없으면 생성하고, 있으면 is_admin 권한을 보장한다.
+
+    Gunicorn 멀티 워커(--workers 2)가 빈 DB 에서 동시에 기동해도 충돌하지 않도록
+    INSERT OR IGNORE 를 사용한다.
+    """
     clean_name = (username or "").strip()
     if not clean_name or not password:
         return
@@ -131,9 +135,14 @@ def ensure_admin_account(conn, username: str, password: str) -> None:
     if row is None:
         pw_hash = generate_password_hash(password, method="pbkdf2:sha256")
         conn.execute(
-            "INSERT INTO users (username, username_key, password_hash, is_public, is_admin, created_at) "
+            "INSERT OR IGNORE INTO users "
+            "(username, username_key, password_hash, is_public, is_admin, created_at) "
             "VALUES (?, ?, ?, 0, 1, ?)",
             (clean_name, key, pw_hash, now_iso()),
+        )
+        conn.execute(
+            "UPDATE users SET is_admin = 1 WHERE username_key = ? AND is_admin = 0",
+            (key,),
         )
         conn.commit()
     elif not row["is_admin"]:
