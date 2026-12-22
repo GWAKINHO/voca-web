@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PC · 모바일 동시 모니터링 · SmartVoca Admin</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script>
+    (function(){try{var t=localStorage.getItem('sv_theme'),a=localStorage.getItem('sv_accent'),r=document.documentElement;if(t==='dark'||t==='light')r.dataset.theme=t;if(a&&a!=='blue')r.dataset.accent=a;}catch(e){}})();
+  </script>
+</head>
+<body class="is-admin-page dual-preview-body">
+  <header class="dual-toolbar">
+    <div class="dual-toolbar-left">
+      <span class="admin-hero-pill">LIVE DUAL MONITOR</span>
+      <strong class="dual-title">PC · 모바일 동시 모니터링</strong>
+    </div>
+
+    <div class="dual-target-group" role="group" aria-label="미리보기 대상 화면">
+      <button type="button" class="dual-target-btn {{ 'is-active' if target == 'overview' }}" data-target="overview" data-url="{{ target_urls['overview'] }}">📊 대시보드</button>
+      <button type="button" class="dual-target-btn {{ 'is-active' if target == 'users' }}" data-target="users" data-url="{{ target_urls['users'] }}">👥 회원 관리</button>
+      <button type="button" class="dual-target-btn {{ 'is-active' if target == 'words' }}" data-target="words" data-url="{{ target_urls['words'] }}">📚 단어 DB</button>
+      <button type="button" class="dual-target-btn {{ 'is-active' if target == 'analytics' }}" data-target="analytics" data-url="{{ target_urls['analytics'] }}">📈 학습·시험 분석</button>
+      <button type="button" class="dual-target-btn {{ 'is-active' if target == 'home' }}" data-target="home" data-url="{{ target_urls['home'] }}">🏠 사용자 홈</button>
+    </div>
+
+    <div class="dual-toolbar-right">
+      <div class="dual-device-group" role="group" aria-label="모바일 기기 크기">
+        <button type="button" class="dual-device-btn {{ 'is-active' if device == 'iphone' }}" data-device="iphone" data-w="390" data-h="844">iPhone 390×844</button>
+        <button type="button" class="dual-device-btn {{ 'is-active' if device == 'galaxy' }}" data-device="galaxy" data-w="360" data-h="800">Galaxy 360×800</button>
+      </div>
+      <button type="button" id="dual-reload-btn" class="btn btn-sm admin-hero-btn-ghost" title="PC·모바일 동시 새로고침">🔄 새로고침</button>
+      <button type="button" id="quick-theme-btn" class="theme-toggle-btn" title="테마 전환" aria-label="테마 전환">🌙</button>
+      <a class="btn btn-sm admin-hero-btn-accent" href="{{ url_for('admin.index', tab=(target if target != 'home' else 'overview')) }}">← 콘솔로</a>
+    </div>
+  </header>
+
+  <div class="dual-stage">
+    <section class="dual-pane dual-pane-pc" aria-label="PC 화면 미리보기">
+      <div class="dual-pane-head">
+        <span>🖥️ <strong>PC 화면</strong> (F12 전 · 데스크톱 1280px 기준)</span>
+        <span class="dual-url-pill" id="dual-pc-url">{{ initial_url }}</span>
+      </div>
+      <div class="dual-pc-viewport" id="dual-pc-viewport">
+        <div class="dual-pc-scaler" id="dual-pc-scaler">
+          <iframe id="dual-pc-frame" src="{{ initial_url }}" title="PC 데스크톱 화면"></iframe>
+        </div>
+      </div>
+    </section>
+
+    <section class="dual-pane dual-pane-mobile" aria-label="모바일 화면 미리보기">
+      <div class="dual-pane-head">
+        <span>📱 <strong>모바일 화면</strong> (F12 후 · &lt;=640px)</span>
+        <span class="dual-url-pill" id="dual-mobile-dim">{{ '360 × 800' if device == 'galaxy' else '390 × 844' }}</span>
+      </div>
+      <div class="dual-mobile-viewport" id="dual-mobile-viewport">
+        <div class="dual-phone-shell {{ 'is-galaxy' if device == 'galaxy' else 'is-iphone' }}" id="dual-phone-shell">
+          <div class="dual-phone-galaxy-speaker" aria-hidden="true"></div>
+          <div class="dual-phone-screen">
+            <div class="dual-phone-iphone-notch" aria-hidden="true">
+              <span class="dual-notch-speaker"></span>
+              <span class="dual-notch-cam"></span>
+            </div>
+            <div class="dual-phone-galaxy-camera" aria-hidden="true"></div>
+            <iframe id="dual-mobile-frame" src="{{ initial_url }}" title="모바일 스마트폰 화면"></iframe>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+  <script>
+  document.addEventListener('DOMContentLoaded', function () {
+    var pcFrame = document.getElementById('dual-pc-frame');
+    var mobileFrame = document.getElementById('dual-mobile-frame');
+    var pcViewport = document.getElementById('dual-pc-viewport');
+    var pcScaler = document.getElementById('dual-pc-scaler');
+    var mobileViewport = document.getElementById('dual-mobile-viewport');
+    var phoneShell = document.getElementById('dual-phone-shell');
+    var pcUrlLabel = document.getElementById('dual-pc-url');
+    var mobileDimLabel = document.getElementById('dual-mobile-dim');
+    var targetBtns = document.querySelectorAll('.dual-target-btn');
+    var deviceBtns = document.querySelectorAll('.dual-device-btn');
+    var reloadBtn = document.getElementById('dual-reload-btn');
+    var themeBtn = document.getElementById('quick-theme-btn');
+
+    var PC_BASE_W = 1280;
+    var phoneW = {{ 360 if device == 'galaxy' else 390 }};
+    var phoneH = {{ 800 if device == 'galaxy' else 844 }};
+
+    function layoutFrames() {
+      if (pcViewport && pcScaler && pcFrame) {
+        var availW = Math.max(320, pcViewport.clientWidth - 4);
+        var availH = Math.max(320, pcViewport.clientHeight - 4);
+        var scale = Math.min(1, availW / PC_BASE_W);
+        var frameW = scale < 1 ? PC_BASE_W : availW;
+        var frameH = Math.floor(availH / scale);
+        pcFrame.style.width = frameW + 'px';
+        pcFrame.style.height = frameH + 'px';
+        pcScaler.style.width = Math.round(frameW * scale) + 'px';
+        pcScaler.style.height = Math.round(frameH * scale) + 'px';
+        pcFrame.style.transform = scale < 1 ? ('scale(' + scale + ')') : 'none';
+      }
+      if (mobileViewport && phoneShell && mobileFrame) {
+        mobileFrame.style.width = phoneW + 'px';
+        mobileFrame.style.height = phoneH + 'px';
+        var isGalaxy = phoneShell.classList.contains('is-galaxy');
+        var shellW = phoneW + (isGalaxy ? 24 : 26);
+        var shellH = phoneH + (isGalaxy ? 30 : 26);
+        var mAvailW = Math.max(240, mobileViewport.clientWidth - 16);
+        var mAvailH = Math.max(320, mobileViewport.clientHeight - 16);
+        var mScale = Math.min(1, mAvailW / shellW, mAvailH / shellH);
+        phoneShell.style.width = shellW + 'px';
+        phoneShell.style.height = shellH + 'px';
+        phoneShell.style.transform = mScale < 1 ? ('scale(' + mScale + ')') : 'none';
+      }
+    }
+
+    function syncThemeToFrames() {
+      var mode = document.documentElement.dataset.theme;
+      [pcFrame, mobileFrame].forEach(function (fr) {
+        try {
+          var doc = fr.contentDocument;
+          if (!doc) return;
+          if (mode === 'dark' || mode === 'light') {
+            doc.documentElement.dataset.theme = mode;
+          } else {
+            delete doc.documentElement.dataset.theme;
+          }
+        } catch (e) {}
+      });
+    }
+
+    targetBtns.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var url = btn.dataset.url;
+        if (!url) return;
+        targetBtns.forEach(function (b) { b.classList.toggle('is-active', b === btn); });
+        pcFrame.src = url;
+        mobileFrame.src = url;
+        if (pcUrlLabel) pcUrlLabel.textContent = url;
+        if (window.history && window.history.replaceState) {
+          var dev = document.querySelector('.dual-device-btn.is-active');
+          var devKey = dev ? dev.dataset.device : 'iphone';
+          window.history.replaceState(null, '', '/admin/preview?target=' + encodeURIComponent(btn.dataset.target) + '&device=' + encodeURIComponent(devKey));
+        }
+      });
+    });
+
+    deviceBtns.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        deviceBtns.forEach(function (b) { b.classList.toggle('is-active', b === btn); });
+        phoneW = parseInt(btn.dataset.w, 10) || 390;
+        phoneH = parseInt(btn.dataset.h, 10) || 844;
+        if (phoneShell) {
+          var isGal = btn.dataset.device === 'galaxy';
+          phoneShell.classList.toggle('is-galaxy', isGal);
+          phoneShell.classList.toggle('is-iphone', !isGal);
+        }
+        if (mobileDimLabel) mobileDimLabel.textContent = phoneW + ' × ' + phoneH;
+        if (window.history && window.history.replaceState) {
+          var tgt = document.querySelector('.dual-target-btn.is-active');
+          var tgtKey = tgt ? tgt.dataset.target : 'overview';
+          window.history.replaceState(null, '', '/admin/preview?target=' + encodeURIComponent(tgtKey) + '&device=' + encodeURIComponent(btn.dataset.device));
+        }
+        layoutFrames();
+      });
+    });
+
+    if (reloadBtn) {
+      reloadBtn.addEventListener('click', function () {
+        try { pcFrame.contentWindow.location.reload(); } catch (e) { pcFrame.src = pcFrame.src; }
+        try { mobileFrame.contentWindow.location.reload(); } catch (e) { mobileFrame.src = mobileFrame.src; }
+      });
+    }
+
+    if (themeBtn) {
+      themeBtn.addEventListener('click', function () {
+        setTimeout(syncThemeToFrames, 30);
+      });
+    }
+
+    pcFrame.addEventListener('load', function () {
+      try {
+        var p = pcFrame.contentWindow.location.pathname + pcFrame.contentWindow.location.search;
+        if (pcUrlLabel && p) pcUrlLabel.textContent = p;
+      } catch (e) {}
+      syncThemeToFrames();
+    });
+    mobileFrame.addEventListener('load', syncThemeToFrames);
+
+    layoutFrames();
+    var rafLayout = null;
+    function scheduleLayout() {
+      if (rafLayout !== null) return;
+      rafLayout = window.requestAnimationFrame(function () {
+        rafLayout = null;
+        layoutFrames();
+      });
+    }
+    window.addEventListener('resize', scheduleLayout);
+    if (window.ResizeObserver) {
+      var ro = new ResizeObserver(scheduleLayout);
+      if (pcViewport) ro.observe(pcViewport);
+      if (mobileViewport) ro.observe(mobileViewport);
+    }
+  });
+  </script>
+</body>
+</html>

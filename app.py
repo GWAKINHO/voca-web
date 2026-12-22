@@ -6,7 +6,7 @@
 from flask import Flask, Response, abort, render_template, request, session
 
 from config import ADMIN_PASSWORD, ADMIN_USERNAME, DB_PATH, MAX_CONTENT_LENGTH, SECRET_KEY
-from db import close_request_db, get_db, init_db
+from db import close_request_db, get_db, init_db, request_db
 from routes.admin import bp as admin_bp
 from routes.auth import bp as auth_bp
 from routes.auth import current_user
@@ -61,7 +61,7 @@ def create_app() -> Flask:
         from services import ranking_service, settings_service, word_service
 
         user = current_user()
-        conn = get_db()
+        conn = request_db()
         dashboard = None
         home_study = None
         home_exam = None

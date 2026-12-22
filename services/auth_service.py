@@ -184,18 +184,8 @@ def reset_password_by_question(
     conn.commit()
 
 
-def delete_account(conn, user_id: int, password: str) -> None:
-    """비밀번호를 재확인한 뒤 계정과 해당 계정의 모든 개인 이력을 한 트랜잭션으로 삭제한다."""
-    if not user_id or user_id <= 0:
-        raise AuthError("로그인한 사용자만 탈퇴할 수 있습니다.")
-    row = conn.execute(
-        "SELECT id, password_hash FROM users WHERE id = ?", (user_id,)
-    ).fetchone()
-    if row is None:
-        raise AuthError("존재하지 않는 계정입니다.")
-    if not check_password_hash(row["password_hash"], password or ""):
-        raise AuthError("비밀번호가 일치하지 않습니다.")
-
+def _purge_user_records(conn, user_id: int) -> None:
+    """계정과 해당 계정의 모든 개인 학습·시험·설정·별표 이력을 한 트랜잭션으로 삭제한다."""
     try:
         with conn:
             conn.execute("DELETE FROM user_word_stars WHERE user_id = ?", (user_id,))
@@ -208,3 +198,31 @@ def delete_account(conn, user_id: int, password: str) -> None:
     except Exception:
         conn.rollback()
         raise
+
+
+def delete_account(conn, user_id: int, password: str) -> None:
+    """비밀번호를 재확인한 뒤 계정과 해당 계정의 모든 개인 이력을 한 트랜잭션으로 삭제한다."""
+    if not user_id or user_id <= 0:
+        raise AuthError("로그인한 사용자만 탈퇴할 수 있습니다.")
+    row = conn.execute(
+        "SELECT id, password_hash FROM users WHERE id = ?", (user_id,)
+    ).fetchone()
+    if row is None:
+        raise AuthError("존재하지 않는 계정입니다.")
+    if not check_password_hash(row["password_hash"], password or ""):
+        raise AuthError("비밀번호가 일치하지 않습니다.")
+
+    _purge_user_records(conn, user_id)
+
+
+def delete_user_by_admin(conn, user_id: int) -> str:
+    """관리자 권한으로 대상 회원과 모든 개인 이력을 삭제하고 삭제된 아이디를 돌려준다."""
+    if not user_id or user_id <= 0:
+        raise AuthError("존재하지 않는 사용자입니다.")
+    row = conn.execute(
+        "SELECT id, username FROM users WHERE id = ?", (user_id,)
+    ).fetchone()
+    if row is None:
+        raise AuthError("존재하지 않는 사용자입니다.")
+    _purge_user_records(conn, user_id)
+    return row["username"]

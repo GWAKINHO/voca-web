@@ -9,29 +9,48 @@
     (function(){try{var t=localStorage.getItem('sv_theme'),a=localStorage.getItem('sv_accent'),r=document.documentElement;if(t==='dark'||t==='light')r.dataset.theme=t;if(a&&a!=='blue')r.dataset.accent=a;}catch(e){}})();
   </script>
 </head>
-<body>
-  <header class="top-bar">
+{% set is_admin_page = request.endpoint and request.endpoint.startswith('admin.') %}
+{% set admin_nav_tab = 'preview' if request.endpoint == 'admin.preview' else (tab if tab is defined else ('analytics' if request.args.get('tab') == 'exams' else request.args.get('tab', 'overview'))) %}
+<body class="{{ 'is-admin-page' if is_admin_page }}">
+  <header class="top-bar {{ 'top-bar-admin' if is_admin_page }}">
     <div class="top-bar-inner">
-      <a class="brand" href="{{ url_for('index') }}">SmartVoca</a>
+      <a class="brand" href="{{ url_for('admin.index') if is_admin_page else url_for('index') }}">
+        SmartVoca{% if is_admin_page %} <span class="brand-admin-pill">ADMIN</span>{% endif %}
+      </a>
       {% if current_user %}
-      <nav class="top-nav">
-        <span class="top-nav-indicator" aria-hidden="true"></span>
-        <a href="{{ url_for('index') }}#sec-home" data-nav-target="home" class="{{ 'active' if request.endpoint == 'index' }}">홈</a>
-        <a href="{{ url_for('index') }}#sec-study" data-nav-target="study" class="{{ 'active' if request.endpoint and request.endpoint.startswith('study.') }}">오늘 암기</a>
-        <a href="{{ url_for('index') }}#sec-exam" data-nav-target="exam" class="{{ 'active' if request.endpoint and request.endpoint.startswith('exam.') }}">시험</a>
-        <a href="{{ url_for('index') }}#sec-stats" data-nav-target="stats" class="{{ 'active' if request.endpoint and request.endpoint.startswith('stats.') }}">통계</a>
-        <a href="{{ url_for('index') }}#sec-ranking" data-nav-target="ranking" class="{{ 'active' if request.endpoint and request.endpoint.startswith('ranking.') }}">순위표</a>
-        <a href="{{ url_for('index') }}#sec-words" data-nav-target="words" class="{{ 'active' if request.endpoint and request.endpoint.startswith('words.') }}">단어 목록</a>
-        <a href="{{ url_for('index') }}#sec-settings" data-nav-target="settings" class="{{ 'active' if request.endpoint and request.endpoint.startswith('settings.') }}">설정</a>
-        {% if current_user['is_admin'] %}
-          <a href="{{ url_for('admin.index') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('admin.') }}">관리자</a>
+        {% if is_admin_page %}
+        <nav class="top-nav top-nav-admin" aria-label="관리자 전용 내비게이션">
+          <span class="top-nav-indicator" aria-hidden="true"></span>
+          <a href="{{ url_for('admin.index', tab='overview') }}" class="{{ 'active' if admin_nav_tab == 'overview' }}">📊 대시보드</a>
+          <a href="{{ url_for('admin.index', tab='users') }}" class="{{ 'active' if admin_nav_tab == 'users' }}">👥 회원 관리</a>
+          <a href="{{ url_for('admin.index', tab='words') }}" class="{{ 'active' if admin_nav_tab == 'words' }}">📚 단어 DB</a>
+          <a href="{{ url_for('admin.index', tab='analytics') }}" class="{{ 'active' if admin_nav_tab == 'analytics' }}">📈 학습·시험 분석</a>
+          <a href="{{ url_for('admin.preview', target=(admin_nav_tab if admin_nav_tab in ('overview', 'users', 'words', 'analytics') else 'overview')) }}" class="{{ 'active' if admin_nav_tab == 'preview' }}">📱 PC·모바일 보기</a>
+        </nav>
+        {% else %}
+        <nav class="top-nav">
+          <span class="top-nav-indicator" aria-hidden="true"></span>
+          <a href="{{ url_for('index') }}#sec-home" data-nav-target="home" class="{{ 'active' if request.endpoint == 'index' }}">홈</a>
+          <a href="{{ url_for('index') }}#sec-study" data-nav-target="study" class="{{ 'active' if request.endpoint and request.endpoint.startswith('study.') }}">오늘 암기</a>
+          <a href="{{ url_for('index') }}#sec-exam" data-nav-target="exam" class="{{ 'active' if request.endpoint and request.endpoint.startswith('exam.') }}">시험</a>
+          <a href="{{ url_for('index') }}#sec-stats" data-nav-target="stats" class="{{ 'active' if request.endpoint and request.endpoint.startswith('stats.') }}">통계</a>
+          <a href="{{ url_for('index') }}#sec-ranking" data-nav-target="ranking" class="{{ 'active' if request.endpoint and request.endpoint.startswith('ranking.') }}">순위표</a>
+          <a href="{{ url_for('index') }}#sec-words" data-nav-target="words" class="{{ 'active' if request.endpoint and request.endpoint.startswith('words.') }}">단어 목록</a>
+          <a href="{{ url_for('index') }}#sec-settings" data-nav-target="settings" class="{{ 'active' if request.endpoint and request.endpoint.startswith('settings.') }}">설정</a>
+          {% if current_user['is_admin'] %}
+            <a href="{{ url_for('admin.index') }}" class="{{ 'active' if is_admin_page }}">관리자</a>
+          {% endif %}
+        </nav>
         {% endif %}
-      </nav>
       {% endif %}
       <div style="display:flex; align-items:center; gap:8px;">
         <button type="button" id="quick-theme-btn" class="theme-toggle-btn" title="테마 전환" aria-label="테마 전환">🌙</button>
         {% if current_user %}
-          <span class="chip chip-primary">{{ current_user['username'] }}{% if current_user['is_admin'] %} · ADMIN{% endif %}</span>
+          {% if current_user['is_admin'] %}
+            <a class="chip chip-primary admin-badge-link" href="{{ url_for('admin.index') }}" title="관리자 운영 콘솔로 이동">{{ current_user['username'] }} · ADMIN</a>
+          {% else %}
+            <span class="chip chip-primary">{{ current_user['username'] }}</span>
+          {% endif %}
           <form method="post" action="{{ url_for('auth.logout') }}" style="margin:0;">
             <button type="submit" class="btn-outlined btn-sm">로그아웃</button>
           </form>
@@ -48,15 +67,25 @@
     </main>
   </div>
   {% if current_user %}
-  <nav class="mobile-tab-bar" aria-label="모바일 하단 내비게이션">
-    <a href="{{ url_for('index') }}#sec-home" data-nav-target="home" class="{{ 'active' if request.endpoint == 'index' }}"><span class="tab-ico">🏠</span><span>홈</span></a>
-    <a href="{{ url_for('index') }}#sec-study" data-nav-target="study" class="{{ 'active' if request.endpoint and request.endpoint.startswith('study.') }}"><span class="tab-ico">🃏</span><span>암기</span></a>
-    <a href="{{ url_for('index') }}#sec-exam" data-nav-target="exam" class="{{ 'active' if request.endpoint and request.endpoint.startswith('exam.') }}"><span class="tab-ico">📝</span><span>시험</span></a>
-    <a href="{{ url_for('index') }}#sec-stats" data-nav-target="stats" class="{{ 'active' if request.endpoint and request.endpoint.startswith('stats.') }}"><span class="tab-ico">📊</span><span>통계</span></a>
-    <a href="{{ url_for('index') }}#sec-ranking" data-nav-target="ranking" class="{{ 'active' if request.endpoint and request.endpoint.startswith('ranking.') }}"><span class="tab-ico">🏆</span><span>순위</span></a>
-    <a href="{{ url_for('index') }}#sec-words" data-nav-target="words" class="{{ 'active' if request.endpoint and request.endpoint.startswith('words.') }}"><span class="tab-ico">📚</span><span>단어</span></a>
-    <a href="{{ url_for('index') }}#sec-settings" data-nav-target="settings" class="{{ 'active' if request.endpoint and request.endpoint.startswith('settings.') }}"><span class="tab-ico">⚙</span><span>설정</span></a>
-  </nav>
+    {% if is_admin_page %}
+    <nav class="mobile-tab-bar mobile-tab-bar-admin" aria-label="관리자 모바일 하단 내비게이션">
+      <a href="{{ url_for('admin.index', tab='overview') }}" class="{{ 'active' if admin_nav_tab == 'overview' }}"><span class="tab-ico">📊</span><span>대시보드</span></a>
+      <a href="{{ url_for('admin.index', tab='users') }}" class="{{ 'active' if admin_nav_tab == 'users' }}"><span class="tab-ico">👥</span><span>회원</span></a>
+      <a href="{{ url_for('admin.index', tab='words') }}" class="{{ 'active' if admin_nav_tab == 'words' }}"><span class="tab-ico">📚</span><span>단어</span></a>
+      <a href="{{ url_for('admin.index', tab='analytics') }}" class="{{ 'active' if admin_nav_tab == 'analytics' }}"><span class="tab-ico">📈</span><span>분석</span></a>
+      <a href="{{ url_for('index') }}"><span class="tab-ico">🏠</span><span>사용자 홈</span></a>
+    </nav>
+    {% else %}
+    <nav class="mobile-tab-bar" aria-label="모바일 하단 내비게이션">
+      <a href="{{ url_for('index') }}#sec-home" data-nav-target="home" class="{{ 'active' if request.endpoint == 'index' }}"><span class="tab-ico">🏠</span><span>홈</span></a>
+      <a href="{{ url_for('index') }}#sec-study" data-nav-target="study" class="{{ 'active' if request.endpoint and request.endpoint.startswith('study.') }}"><span class="tab-ico">🃏</span><span>암기</span></a>
+      <a href="{{ url_for('index') }}#sec-exam" data-nav-target="exam" class="{{ 'active' if request.endpoint and request.endpoint.startswith('exam.') }}"><span class="tab-ico">📝</span><span>시험</span></a>
+      <a href="{{ url_for('index') }}#sec-stats" data-nav-target="stats" class="{{ 'active' if request.endpoint and request.endpoint.startswith('stats.') }}"><span class="tab-ico">📊</span><span>통계</span></a>
+      <a href="{{ url_for('index') }}#sec-ranking" data-nav-target="ranking" class="{{ 'active' if request.endpoint and request.endpoint.startswith('ranking.') }}"><span class="tab-ico">🏆</span><span>순위</span></a>
+      <a href="{{ url_for('index') }}#sec-words" data-nav-target="words" class="{{ 'active' if request.endpoint and request.endpoint.startswith('words.') }}"><span class="tab-ico">📚</span><span>단어</span></a>
+      <a href="{{ url_for('index') }}#sec-settings" data-nav-target="settings" class="{{ 'active' if request.endpoint and request.endpoint.startswith('settings.') }}"><span class="tab-ico">⚙</span><span>설정</span></a>
+    </nav>
+    {% endif %}
   {% endif %}
   <script src="{{ url_for('static', filename='app.js') }}" defer></script>
 </body>

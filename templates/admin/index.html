@@ -1,115 +1,280 @@
 {% extends "base.html" %}
 {% block title %}관리자 운영 콘솔 · SmartVoca{% endblock %}
 {% block content %}
-<div class="dash-header">
-  <div>
-    <span class="chip chip-primary">ADMIN CONSOLE · DB v{{ stats['schema_version'] }}</span>
-    <h1 style="margin:8px 0 4px;">관리자 운영 콘솔</h1>
-    <p class="subtitle" style="margin:0;">대시보드 · 회원 관리 · 단어 DB · 시험 모니터링을 탭별로 관리합니다.</p>
+<div class="admin-hero-banner">
+  <div class="admin-hero-copy">
+    <span class="admin-hero-pill">ADMIN CONSOLE · DB v{{ stats['schema_version'] }}</span>
+    <h1>관리자 운영 콘솔</h1>
+    <p>대시보드 · 회원 관리 · 단어 DB · 학습/시험 분석을 전용 환경에서 운영합니다.</p>
   </div>
-  <div style="display:flex; gap:8px; flex-wrap:wrap;">
-    <a class="btn btn-tonal btn-sm" href="{{ url_for('words.export_csv') }}">⬇ 전체 CSV 백업</a>
-    <a class="btn btn-outlined btn-sm" href="{{ url_for('index') }}">🏠 사용자 홈</a>
+  <div class="admin-head-actions">
+    <a class="btn btn-sm admin-hero-btn-ghost" href="{{ url_for('words.export_csv') }}">⬇ 전체 CSV 백업</a>
+    <a class="btn btn-sm admin-hero-btn-accent" href="{{ url_for('index') }}">🏠 사용자 홈</a>
   </div>
 </div>
 
 {% if msg %}<div class="banner msg" style="margin-top:14px;">{{ msg }}</div>{% endif %}
 {% if err %}<div class="banner err-banner" style="margin-top:14px;">{{ err }}</div>{% endif %}
 
-<nav class="admin-tabs" aria-label="관리자 메뉴">
-  <a class="admin-tab {{ 'active' if tab == 'overview' }}" href="{{ url_for('admin.index', tab='overview') }}">📊 대시보드</a>
-  <a class="admin-tab {{ 'active' if tab == 'users' }}" href="{{ url_for('admin.index', tab='users', q=q) }}">👥 회원 관리 ({{ stats['user_count'] }})</a>
-  <a class="admin-tab {{ 'active' if tab == 'words' }}" href="{{ url_for('admin.index', tab='words') }}">📚 단어 DB ({{ stats['word_count'] }})</a>
-  <a class="admin-tab {{ 'active' if tab == 'exams' }}" href="{{ url_for('admin.index', tab='exams') }}">📝 시험 모니터링 ({{ stats['exam_count'] }})</a>
-</nav>
-
 {% if tab == 'overview' %}
-  <div class="stat-row" style="margin-bottom:20px;">
+  <div class="stat-row admin-kpi-grid" style="margin-bottom:20px;">
     <div class="stat-box">
       <div class="stat-label">전체 회원</div>
       <div class="stat-value">{{ stats['user_count'] }}명</div>
-      <div class="stat-label">공개 {{ stats['public_user_count'] }}명</div>
+      <div class="stat-sub">공개 {{ stats['public_user_count'] }} · 관리자 {{ stats['admin_count'] }}</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">오늘 활동량</div>
+      <div class="stat-value">{{ stats['today_activity'] }}건</div>
+      <div class="stat-sub">암기 {{ stats['today_study'] }} · 시험 {{ stats['today_exam'] }}</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">전체 평균 정답률</div>
+      <div class="stat-value">
+        {% if stats['avg_accuracy'] is not none %}{{ stats['avg_accuracy'] }}%{% else %}-{% endif %}
+      </div>
+      <div class="stat-sub">시험 {{ stats['exam_count'] }}회 · {{ stats['total_exam_items'] }}문항</div>
     </div>
     <div class="stat-box">
       <div class="stat-label">단어 DB</div>
       <div class="stat-value">{{ stats['word_count'] }}개</div>
-      <div class="stat-label">별표 {{ stats['star_count'] }}건</div>
+      <div class="stat-sub">별표 {{ stats['star_count'] }}건</div>
     </div>
     <div class="stat-box">
       <div class="stat-label">누적 암기</div>
       <div class="stat-value">{{ stats['study_count'] }}회</div>
+      <div class="stat-sub">최근 7일 {{ week_summary['study_7d'] }}회</div>
     </div>
     <div class="stat-box">
-      <div class="stat-label">누적 시험</div>
-      <div class="stat-value">{{ stats['exam_count'] }}회</div>
+      <div class="stat-label">최근 7일 활성</div>
+      <div class="stat-value">{{ stats['active_users_7d'] }}명</div>
+      <div class="stat-sub">7일 활동 {{ week_summary['total_7d'] }}건</div>
     </div>
   </div>
 
   <section class="card">
-    <h2>📈 최근 7일 전체 서비스 활동량 추이 (암기 + 시험)</h2>
+    <div class="dash-header" style="margin-bottom:12px;">
+      <h2 style="margin:0;">📈 최근 7일 전체 서비스 활동량 추이 (암기 + 시험)</h2>
+      <span class="chip">최근 7일 합계 {{ week_summary['total_7d'] }}건</span>
+    </div>
     <div class="line-chart-wrap">
       <div class="line-chart-values">
         {% for pt in line_chart['nodes'] %}<span>{{ pt['val'] }}회</span>{% endfor %}
       </div>
-      <svg class="line-chart-svg" viewBox="0 0 600 160" preserveAspectRatio="none" aria-label="최근 7일 활동량 꺾은선 그래프">
-        <defs>
-          <linearGradient id="adminAreaGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="var(--md-primary)" stop-opacity="0.28"/>
-            <stop offset="100%" stop-color="var(--md-primary)" stop-opacity="0.02"/>
-          </linearGradient>
-        </defs>
-        {% if line_chart['area'] %}
-          <polygon points="{{ line_chart['area'] }}" fill="url(#adminAreaGrad)"></polygon>
-        {% endif %}
-        {% if line_chart['points'] %}
-          <polyline fill="none" stroke="var(--md-primary)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" points="{{ line_chart['points'] }}"></polyline>
-        {% endif %}
-      </svg>
+      <div class="line-chart-stage">
+        <svg class="line-chart-svg" viewBox="0 0 600 160" preserveAspectRatio="none" aria-label="최근 7일 활동량 꺾은선 그래프">
+          <defs>
+            <linearGradient id="adminAreaGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="var(--md-primary)" stop-opacity="0.28"/>
+              <stop offset="100%" stop-color="var(--md-primary)" stop-opacity="0.02"/>
+            </linearGradient>
+          </defs>
+          {% for gl in line_chart['grid_lines'] %}
+            <line class="line-chart-grid-line" x1="24" y1="{{ gl['y'] }}" x2="576" y2="{{ gl['y'] }}"></line>
+          {% endfor %}
+          {% if line_chart['area'] %}
+            <polygon points="{{ line_chart['area'] }}" fill="url(#adminAreaGrad)"></polygon>
+          {% endif %}
+          {% if line_chart['points'] %}
+            <polyline fill="none" stroke="var(--md-primary)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" points="{{ line_chart['points'] }}"></polyline>
+          {% endif %}
+        </svg>
+        <div class="line-chart-dots" aria-hidden="true">
+          {% for pt in line_chart['nodes'] %}
+            <span class="line-chart-dot" style="left:{{ pt['x_pct'] }}%; top:{{ pt['y_pct'] }}%;" title="{{ pt['label'] }} · {{ pt['val'] }}회"></span>
+          {% endfor %}
+        </div>
+      </div>
       <div class="line-chart-labels">
         {% for pt in line_chart['nodes'] %}<span>{{ pt['label'] }}</span>{% endfor %}
       </div>
     </div>
   </section>
 
+  <div class="admin-two-col">
+    <section class="card admin-equal-card">
+      <div class="dash-header admin-card-head">
+        <h2 style="margin:0;">🎯 전체 회원 오답 TOP 5</h2>
+        <a class="btn btn-outlined btn-sm" href="{{ url_for('admin.index', tab='analytics') }}">분석 전체 보기</a>
+      </div>
+      {% if top_wrong_5 %}
+      <div class="table-wrap admin-card-body">
+        <table class="admin-table">
+          <thead>
+            <tr><th class="hide-sm">순위</th><th>영단어</th><th>뜻</th><th>오답률</th><th class="col-center">발음</th></tr>
+          </thead>
+          <tbody>
+            {% for w in top_wrong_5 %}
+            <tr>
+              <td class="nowrap hide-sm"><strong>#{{ loop.index }}</strong></td>
+              <td><strong>{{ w['en'] }}</strong></td>
+              <td>{{ w['ko'] }}</td>
+              <td class="nowrap">
+                <span class="chip chip-error">{{ w['wrong_rate'] }}%</span>
+                <span class="admin-muted">({{ w['wrong_count'] }}/{{ w['total_count'] }})</span>
+              </td>
+              <td class="col-center nowrap">
+                <button type="button" class="btn-outlined btn-sm word-tts-btn icon-cell-btn" data-word="{{ w['en'] }}" title="발음 듣기" aria-label="{{ w['en'] }} 발음 듣기">🔊</button>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <p class="admin-empty admin-card-body">아직 집계된 오답 데이터가 없습니다.</p>
+      {% endif %}
+      <div class="admin-card-foot">
+        <span>전체 시험 문항 {{ stats['total_exam_items'] }}건 기준</span>
+        <span>평균 정답률 {% if stats['avg_accuracy'] is not none %}{{ stats['avg_accuracy'] }}%{% else %}-{% endif %}</span>
+      </div>
+    </section>
+
+    <section class="card admin-equal-card">
+      <div class="dash-header admin-card-head">
+        <h2 style="margin:0;">🆕 최근 가입 회원 (최근 5명)</h2>
+        <a class="btn btn-outlined btn-sm" href="{{ url_for('admin.index', tab='users') }}">회원 관리</a>
+      </div>
+      {% if recent_users %}
+      <div class="table-wrap admin-card-body">
+        <table class="admin-table">
+          <thead><tr><th>아이디</th><th>상태</th><th>가입일</th></tr></thead>
+          <tbody>
+            {% for u in recent_users %}
+            <tr>
+              <td>
+                {% if u['is_public'] %}
+                  <a class="admin-user-link" href="{{ url_for('ranking.detail', target_user_id=u['id']) }}" title="공개 통계 보기"><strong>{{ u['username'] }}</strong> ↗</a>
+                {% else %}
+                  <strong>{{ u['username'] }}</strong>
+                {% endif %}
+              </td>
+              <td class="nowrap">
+                <span class="chip {{ 'chip-primary' if u['is_admin'] else '' }}">{{ 'ADMIN' if u['is_admin'] else 'USER' }}</span>
+                <span class="chip {{ 'chip-success' if u['is_public'] else '' }}">{{ '공개' if u['is_public'] else '비공개' }}</span>
+              </td>
+              <td class="nowrap">{{ u['created_at'][:10] }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <p class="admin-empty admin-card-body">가입된 회원이 없습니다.</p>
+      {% endif %}
+      <div class="admin-card-foot">
+        <span>7일 암기 {{ week_summary['study_7d'] }}회 · 시험 {{ week_summary['exam_7d'] }}회</span>
+        <span>활성 회원 {{ week_summary['active_users_7d'] }}명</span>
+      </div>
+    </section>
+  </div>
+
 {% elif tab == 'users' %}
   <section class="card">
-    <div class="dash-header" style="margin-bottom:14px;">
-      <h2 style="margin:0;">👥 회원 목록 및 권한·공개·비밀번호 관리</h2>
-      <form method="get" action="{{ url_for('admin.index') }}" style="display:flex; gap:6px; margin:0;">
+    <div class="dash-header admin-toolbar-head" style="margin-bottom:12px;">
+      <h2 style="margin:0;">👥 회원 목록 및 권한·공개·계정 관리</h2>
+      <form method="get" action="{{ url_for('admin.index') }}" class="admin-search-form">
         <input type="hidden" name="tab" value="users">
-        <input type="text" name="q" value="{{ q }}" placeholder="아이디 검색" style="width:160px; padding:6px 10px;">
+        <input type="hidden" name="filter" value="{{ user_filter }}">
+        <input type="hidden" name="sort" value="{{ user_sort }}">
+        <input type="text" name="q" value="{{ q }}" placeholder="아이디 검색" class="admin-search-input">
         <button type="submit" class="btn-tonal btn-sm">검색</button>
+        {% if q or user_filter != 'all' or user_sort != 'recent' %}
+          <a class="btn btn-outlined btn-sm" href="{{ url_for('admin.index', tab='users') }}">초기화</a>
+        {% endif %}
       </form>
     </div>
+
+    <div class="admin-filter-row" role="group" aria-label="회원 필터">
+      <a class="preset-btn {{ 'is-active' if user_filter == 'all' }}" href="{{ url_for('admin.index', tab='users', filter='all', sort=user_sort, q=q) }}">전체 ({{ stats['user_count'] }})</a>
+      <a class="preset-btn {{ 'is-active' if user_filter == 'public' }}" href="{{ url_for('admin.index', tab='users', filter='public', sort=user_sort, q=q) }}">공개 ({{ stats['public_user_count'] }})</a>
+      <a class="preset-btn {{ 'is-active' if user_filter == 'private' }}" href="{{ url_for('admin.index', tab='users', filter='private', sort=user_sort, q=q) }}">비공개 ({{ stats['private_user_count'] }})</a>
+      <a class="preset-btn {{ 'is-active' if user_filter == 'admin' }}" href="{{ url_for('admin.index', tab='users', filter='admin', sort=user_sort, q=q) }}">관리자 ({{ stats['admin_count'] }})</a>
+    </div>
+
+    <div class="admin-sort-row" role="group" aria-label="회원 정렬">
+      <span class="admin-muted">정렬:</span>
+      <a class="admin-sort-pill {{ 'is-active' if user_sort == 'recent' }}" href="{{ url_for('admin.index', tab='users', filter=user_filter, sort='recent', q=q) }}">최근 가입순</a>
+      <a class="admin-sort-pill {{ 'is-active' if user_sort == 'active' }}" href="{{ url_for('admin.index', tab='users', filter=user_filter, sort='active', q=q) }}">활동 많은 순</a>
+      <a class="admin-sort-pill {{ 'is-active' if user_sort == 'exams' }}" href="{{ url_for('admin.index', tab='users', filter=user_filter, sort='exams', q=q) }}">시험 많은 순</a>
+    </div>
+
     <div class="table-wrap">
-      <table>
-        <thead><tr><th>아이디</th><th>권한</th><th>공개</th><th>암기/시험</th><th>가입일</th><th>관리 액션</th></tr></thead>
+      <table class="admin-table admin-users-table">
+        <thead>
+          <tr><th>아이디</th><th class="hide-sm">권한</th><th class="hide-sm">공개</th><th class="hide-sm">암기/시험</th><th class="hide-sm">가입일</th><th class="col-center">관리 액션</th></tr>
+        </thead>
         <tbody>
           {% for u in users %}
           <tr>
-            <td><strong>{{ u['username'] }}</strong></td>
-            <td><span class="chip {{ 'chip-primary' if u['is_admin'] else '' }}">{{ 'ADMIN' if u['is_admin'] else 'USER' }}</span></td>
-            <td><span class="chip {{ 'chip-success' if u['is_public'] else '' }}">{{ '공개' if u['is_public'] else '비공개' }}</span></td>
-            <td class="nowrap">{{ u['study_cnt'] }} / {{ u['exam_cnt'] }}</td>
-            <td class="nowrap">{{ u['created_at'][:10] }}</td>
-            <td class="nowrap">
-              <div style="display:inline-flex; gap:6px; flex-wrap:wrap;">
+            <td class="admin-user-cell">
+              <div class="admin-user-cell-head">
+                {% if u['is_public'] %}
+                  <a class="admin-user-link" href="{{ url_for('ranking.detail', target_user_id=u['id']) }}" title="공개 통계 바로 보기"><strong>{{ u['username'] }}</strong> ↗</a>
+                {% else %}
+                  <strong>{{ u['username'] }}</strong>
+                {% endif %}
+                <span class="admin-user-mobile-meta show-sm">
+                  <span class="chip {{ 'chip-primary' if u['is_admin'] else '' }}">{{ 'ADMIN' if u['is_admin'] else 'USER' }}</span>
+                  <span class="chip {{ 'chip-success' if u['is_public'] else '' }}">{{ '공개' if u['is_public'] else '비공개' }}</span>
+                  <span class="admin-muted">암기 {{ u['study_cnt'] }} · 시험 {{ u['exam_cnt'] }}</span>
+                </span>
+              </div>
+            </td>
+            <td class="nowrap hide-sm"><span class="chip {{ 'chip-primary' if u['is_admin'] else '' }}">{{ 'ADMIN' if u['is_admin'] else 'USER' }}</span></td>
+            <td class="nowrap hide-sm"><span class="chip {{ 'chip-success' if u['is_public'] else '' }}">{{ '공개' if u['is_public'] else '비공개' }}</span></td>
+            <td class="nowrap hide-sm">{{ u['study_cnt'] }} / {{ u['exam_cnt'] }}</td>
+            <td class="nowrap hide-sm">{{ u['created_at'][:10] }}</td>
+            <td class="admin-action-cell">
+              <div class="admin-action-group admin-action-center">
                 <form method="post" action="{{ url_for('admin.toggle_public', target_id=u['id']) }}" style="margin:0;">
+                  <input type="hidden" name="q" value="{{ q }}">
+                  <input type="hidden" name="filter" value="{{ user_filter }}">
+                  <input type="hidden" name="sort" value="{{ user_sort }}">
                   <button type="submit" class="btn-outlined btn-sm">{{ '비공개로' if u['is_public'] else '공개로' }}</button>
                 </form>
-                <form method="post" action="{{ url_for('admin.reset_user_password', target_id=u['id']) }}" style="margin:0;">
-                  <button type="submit" class="btn-tonal btn-sm">비번 초기화</button>
-                </form>
+
+                <details class="admin-confirm">
+                  <summary class="btn btn-tonal btn-sm">비번 초기화</summary>
+                  <div class="admin-confirm-box">
+                    <p><strong>{{ u['username'] }}</strong> 비밀번호를 <code>temp1234</code>로 초기화할까요?</p>
+                    <form method="post" action="{{ url_for('admin.reset_user_password', target_id=u['id']) }}" style="margin:0;">
+                      <input type="hidden" name="q" value="{{ q }}">
+                      <input type="hidden" name="filter" value="{{ user_filter }}">
+                      <input type="hidden" name="sort" value="{{ user_sort }}">
+                      <button type="submit" class="btn-sm">초기화 확인</button>
+                    </form>
+                  </div>
+                </details>
+
                 {% if current_user and u['id'] != current_user['id'] %}
                   <form method="post" action="{{ url_for('admin.toggle_admin', target_id=u['id']) }}" style="margin:0;">
+                    <input type="hidden" name="q" value="{{ q }}">
+                    <input type="hidden" name="filter" value="{{ user_filter }}">
+                    <input type="hidden" name="sort" value="{{ user_sort }}">
                     <button type="submit" class="btn-outlined btn-sm">{{ '권한 해제' if u['is_admin'] else '관리자 지정' }}</button>
                   </form>
+
+                  <details class="admin-confirm admin-confirm-danger">
+                    <summary class="btn btn-outlined btn-sm admin-btn-danger-outline">삭제</summary>
+                    <div class="admin-confirm-box">
+                      <p class="err"><strong>{{ u['username'] }}</strong> 계정과 암기·시험·별표·설정이 모두 삭제됩니다.</p>
+                      <form method="post" action="{{ url_for('admin.delete_user', target_id=u['id']) }}" style="margin:0;">
+                        <input type="hidden" name="q" value="{{ q }}">
+                        <input type="hidden" name="filter" value="{{ user_filter }}">
+                        <input type="hidden" name="sort" value="{{ user_sort }}">
+                        <button type="submit" class="btn-danger btn-sm">정말 삭제</button>
+                      </form>
+                    </div>
+                  </details>
+                {% else %}
+                  <span class="chip">내 계정</span>
                 {% endif %}
               </div>
             </td>
           </tr>
           {% else %}
-          <tr><td colspan="6" style="text-align:center; color:var(--md-on-surface-variant);">조건에 맞는 회원이 없습니다.</td></tr>
+          <tr><td colspan="6" class="admin-empty-cell">조건에 맞는 회원이 없습니다.</td></tr>
           {% endfor %}
         </tbody>
       </table>
@@ -118,51 +283,307 @@
 
 {% elif tab == 'words' %}
   <section class="card">
-    <div class="dash-header" style="margin-bottom:14px;">
-      <h2 style="margin:0;">📚 최근 등록 단어 (최대 20개)</h2>
-      <div style="display:flex; gap:8px;">
-        <a class="btn btn-sm" href="{{ url_for('words.list_words') }}">전체 단어 관리</a>
+    <div class="dash-header admin-toolbar-head" style="margin-bottom:12px;">
+      <h2 style="margin:0;">➕ 빠른 단어 추가</h2>
+      <div class="admin-head-actions">
+        <a class="btn btn-outlined btn-sm" href="{{ url_for('words.list_words') }}">전체 단어장</a>
         <a class="btn btn-tonal btn-sm" href="{{ url_for('words.export_csv') }}">CSV 다운로드</a>
       </div>
     </div>
+    <form method="post" action="{{ url_for('admin.create_word') }}" class="form-row admin-quick-add">
+      <input type="hidden" name="q" value="{{ q }}">
+      <div class="field">
+        <label for="admin-add-en">영단어</label>
+        <input id="admin-add-en" type="text" name="en" required maxlength="100" placeholder="예: resilient">
+      </div>
+      <div class="field">
+        <label for="admin-add-ko">뜻</label>
+        <input id="admin-add-ko" type="text" name="ko" required maxlength="200" placeholder="예: 회복력 있는">
+      </div>
+      <button type="submit" class="btn-sm admin-add-submit">단어 추가</button>
+    </form>
+  </section>
+
+  <section class="card">
+    <div class="dash-header admin-toolbar-head" style="margin-bottom:14px;">
+      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+        <h2 style="margin:0;">📚 단어 DB 목록</h2>
+        <span class="chip">{{ '검색 결과 ' if q else '전체 ' }}{{ word_total }}개</span>
+      </div>
+      <form method="get" action="{{ url_for('admin.index') }}" class="admin-search-form">
+        <input type="hidden" name="tab" value="words">
+        <input type="text" name="q" value="{{ q }}" placeholder="영단어 또는 뜻 검색" class="admin-search-input">
+        <button type="submit" class="btn-tonal btn-sm">검색</button>
+        {% if q %}
+          <a class="btn btn-outlined btn-sm" href="{{ url_for('admin.index', tab='words') }}">초기화</a>
+        {% endif %}
+      </form>
+    </div>
+
     <div class="table-wrap">
-      <table>
-        <thead><tr><th>ID</th><th>영단어</th><th>뜻</th><th>등록 시각</th></tr></thead>
+      <table class="admin-table admin-words-table">
+        <thead>
+          <tr><th class="hide-sm">ID</th><th>영단어</th><th>뜻</th><th class="col-center">발음</th><th class="hide-sm">등록 시각</th><th class="col-center">관리</th></tr>
+        </thead>
         <tbody>
-          {% for w in recent_words %}
+          {% for w in word_rows %}
           <tr>
-            <td>#{{ w['id'] }}</td>
+            <td class="nowrap hide-sm">#{{ w['id'] }}</td>
             <td><strong>{{ w['en'] }}</strong></td>
             <td>{{ w['ko'] }}</td>
-            <td class="nowrap">{{ w['created_at'][:16].replace('T', ' ') }}</td>
+            <td class="col-center nowrap">
+              <button type="button" class="btn-outlined btn-sm word-tts-btn icon-cell-btn" data-word="{{ w['en'] }}" title="발음 듣기" aria-label="{{ w['en'] }} 발음 듣기">🔊</button>
+            </td>
+            <td class="nowrap hide-sm">{{ w['created_at'][:16].replace('T', ' ') }}</td>
+            <td class="admin-action-cell">
+              <div class="admin-action-group admin-action-center">
+                <details class="admin-confirm admin-confirm-edit">
+                  <summary class="btn btn-outlined btn-sm">✏️ 수정</summary>
+                  <div class="admin-confirm-box">
+                    <form method="post" action="{{ url_for('admin.edit_word', word_id=w['id']) }}" class="admin-inline-edit-form">
+                      <input type="hidden" name="q" value="{{ q }}">
+                      <input type="hidden" name="page" value="{{ word_page }}">
+                      <input type="text" name="en" value="{{ w['en'] }}" required maxlength="100" aria-label="영단어 수정" placeholder="영단어">
+                      <input type="text" name="ko" value="{{ w['ko'] }}" required maxlength="200" aria-label="뜻 수정" placeholder="뜻">
+                      <button type="submit" class="btn-sm">저장</button>
+                    </form>
+                  </div>
+                </details>
+                <details class="admin-confirm admin-confirm-danger">
+                  <summary class="btn btn-outlined btn-sm admin-btn-danger-outline">삭제</summary>
+                  <div class="admin-confirm-box">
+                    <p class="err"><strong>{{ w['en'] }}</strong> 단어와 배정·암기 기록이 함께 삭제됩니다.</p>
+                    <form method="post" action="{{ url_for('admin.delete_word', word_id=w['id']) }}" style="margin:0;">
+                      <input type="hidden" name="q" value="{{ q }}">
+                      <input type="hidden" name="page" value="{{ word_page }}">
+                      <button type="submit" class="btn-danger btn-sm">정말 삭제</button>
+                    </form>
+                  </div>
+                </details>
+              </div>
+            </td>
           </tr>
           {% else %}
-          <tr><td colspan="4" style="text-align:center; color:var(--md-on-surface-variant);">등록된 단어가 없습니다.</td></tr>
+          <tr><td colspan="6" class="admin-empty-cell">조건에 맞는 단어가 없습니다.</td></tr>
           {% endfor %}
         </tbody>
       </table>
     </div>
+
+    {% if word_pages > 1 %}
+    <nav class="pager" aria-label="단어 목록 페이지 이동">
+      {% if word_page > 1 %}
+        <a class="btn btn-outlined btn-sm" href="{{ url_for('admin.index', tab='words', q=q, page=word_page - 1) }}">이전</a>
+      {% endif %}
+      <span class="chip">{{ word_page }} / {{ word_pages }}</span>
+      {% if word_page < word_pages %}
+        <a class="btn btn-outlined btn-sm" href="{{ url_for('admin.index', tab='words', q=q, page=word_page + 1) }}">다음</a>
+      {% endif %}
+    </nav>
+    {% endif %}
   </section>
 
 {% else %}
+  <div class="stat-row admin-kpi-grid admin-kpi-4" style="margin-bottom:20px;">
+    <div class="stat-box">
+      <div class="stat-label">전체 평균 정답률</div>
+      <div class="stat-value">
+        {% if stats['avg_accuracy'] is not none %}{{ stats['avg_accuracy'] }}%{% else %}-{% endif %}
+      </div>
+      <div class="stat-sub">정답 {{ stats['correct_exam_items'] }} / {{ stats['total_exam_items'] }}문항</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">누적 시험 응시</div>
+      <div class="stat-value">{{ stats['exam_count'] }}회</div>
+      <div class="stat-sub">오늘 {{ stats['today_exam'] }}회 응시</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">누적 암기 횟수</div>
+      <div class="stat-value">{{ stats['study_count'] }}회</div>
+      <div class="stat-sub">오늘 {{ stats['today_study'] }}회 암기</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">최근 7일 활성 회원</div>
+      <div class="stat-value">{{ stats['active_users_7d'] }}명</div>
+      <div class="stat-sub">전체 회원 {{ stats['user_count'] }}명 중</div>
+    </div>
+  </div>
+
+  <div class="admin-two-col">
+    <section class="card admin-equal-card">
+      <div class="dash-header admin-card-head">
+        <h2 style="margin:0;">🧩 문항 유형별 정답률 분석</h2>
+        <span class="chip">{{ stats['total_exam_items'] }}문항</span>
+      </div>
+      <div class="analytics-bar-list admin-card-body">
+        {% for item in qtype_stats %}
+        <div class="analytics-bar-row">
+          <div class="analytics-bar-head">
+            <strong>{{ item['label'] }}</strong>
+            <span class="analytics-bar-meta">
+              <span class="admin-muted">{{ item['correct'] }}/{{ item['total'] }}문항</span>
+              <span class="chip {{ item['badge_class'] }}">
+                {% if item['accuracy'] is not none %}{{ item['accuracy'] }}%{% else %}-{% endif %}
+              </span>
+            </span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" style="width:{{ item['accuracy'] or 0 }}%;"></div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      <div class="admin-card-foot">
+        <span>4개 문항 유형 누적 집계</span>
+        <span>정답 {{ stats['correct_exam_items'] }} / {{ stats['total_exam_items'] }}</span>
+      </div>
+    </section>
+
+    <section class="card admin-equal-card">
+      <div class="dash-header admin-card-head">
+        <h2 style="margin:0;">🧭 출제 방향별 정답률 분석</h2>
+        <span class="chip">{{ stats['exam_count'] }}회 응시</span>
+      </div>
+      <div class="analytics-bar-list admin-card-body">
+        {% for item in direction_stats %}
+        <div class="analytics-bar-row">
+          <div class="analytics-bar-head">
+            <strong>{{ item['label'] }}</strong>
+            <span class="analytics-bar-meta">
+              <span class="admin-muted">{{ item['attempts'] }}회 · {{ item['correct'] }}/{{ item['total'] }}</span>
+              <span class="chip {{ item['badge_class'] }}">
+                {% if item['accuracy'] is not none %}{{ item['accuracy'] }}%{% else %}-{% endif %}
+              </span>
+            </span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" style="width:{{ item['accuracy'] or 0 }}%;"></div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      <div class="admin-card-foot">
+        <span>3개 출제 방향 누적 집계</span>
+        <span>오늘 {{ stats['today_exam'] }}회 응시</span>
+      </div>
+    </section>
+  </div>
+
   <section class="card">
-    <h2>📝 최근 시험 제출 모니터링 (최대 25건)</h2>
+    <div class="dash-header" style="margin-bottom:12px;">
+      <h2 style="margin:0;">📊 제출 시험 정답률 구간 분포</h2>
+      <span class="chip">총 {{ score_bands['total'] }}회</span>
+    </div>
+    <div class="analytics-band-grid">
+      <div class="analytics-band-card">
+        <span class="chip chip-success">80%↑ 우수</span>
+        <strong>{{ score_bands['high'] }}회</strong>
+        <span class="admin-muted">{{ score_bands['high_pct'] }}%</span>
+      </div>
+      <div class="analytics-band-card">
+        <span class="chip">50~79% 보통</span>
+        <strong>{{ score_bands['mid'] }}회</strong>
+        <span class="admin-muted">{{ score_bands['mid_pct'] }}%</span>
+      </div>
+      <div class="analytics-band-card">
+        <span class="chip chip-error">50%↓ 주의</span>
+        <strong>{{ score_bands['low'] }}회</strong>
+        <span class="admin-muted">{{ score_bands['low_pct'] }}%</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="dash-header" style="margin-bottom:12px;">
+      <h2 style="margin:0;">🎯 전체 회원 취약 단어 TOP 10</h2>
+      <span class="chip">전체 시험 문항 기준</span>
+    </div>
+    {% if top_wrong_10 %}
     <div class="table-wrap">
-      <table>
-        <thead><tr><th>회차</th><th>응시자</th><th>방향</th><th>점수</th><th>정답률</th><th>제출 시각</th></tr></thead>
+      <table class="admin-table admin-wrong-table">
+        <thead>
+          <tr><th class="hide-sm">순위</th><th>영단어</th><th>뜻</th><th class="col-center">발음</th><th class="hide-sm">오답 / 출제</th><th>오답률</th></tr>
+        </thead>
         <tbody>
-          {% for ex in recent_exams %}
-          {% set pct = (ex['correct'] * 100 // ex['total']) if ex['total'] else 0 %}
+          {% for w in top_wrong_10 %}
           <tr>
-            <td>#{{ ex['id'] }}</td>
-            <td><strong>{{ ex['username'] }}</strong></td>
-            <td>{{ '영→한' if ex['direction'] == 'en_ko' else ('한→영' if ex['direction'] == 'ko_en' else '섞기') }}</td>
-            <td>{{ ex['correct'] }} / {{ ex['total'] }}</td>
-            <td><span class="chip {{ 'chip-success' if pct >= 80 else '' }}">{{ pct }}%</span></td>
-            <td class="nowrap">{{ ex['submitted_at'][:16].replace('T', ' ') }}</td>
+            <td class="nowrap hide-sm"><strong>#{{ loop.index }}</strong></td>
+            <td><strong>{{ w['en'] }}</strong></td>
+            <td>{{ w['ko'] }}</td>
+            <td class="col-center nowrap">
+              <button type="button" class="btn-outlined btn-sm word-tts-btn icon-cell-btn" data-word="{{ w['en'] }}" title="발음 듣기" aria-label="{{ w['en'] }} 발음 듣기">🔊</button>
+            </td>
+            <td class="nowrap hide-sm">{{ w['wrong_count'] }} / {{ w['total_count'] }}</td>
+            <td class="nowrap">
+              <span class="chip chip-error">{{ w['wrong_rate'] }}%</span>
+              <span class="admin-muted show-sm">({{ w['wrong_count'] }}/{{ w['total_count'] }})</span>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p class="admin-empty">아직 집계된 오답 단어가 없습니다.</p>
+    {% endif %}
+  </section>
+
+  <section class="card">
+    <div class="dash-header admin-toolbar-head" style="margin-bottom:12px;">
+      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+        <h2 style="margin:0;">👤 회원별 학습·정답률 성과 요약</h2>
+        <span class="chip">
+          평균 정답률
+          {% if filtered_perf_summary['avg_accuracy'] is not none %}{{ filtered_perf_summary['avg_accuracy'] }}%{% else %}-{% endif %}
+        </span>
+      </div>
+      <form method="get" action="{{ url_for('admin.index') }}" class="admin-search-form">
+        <input type="hidden" name="tab" value="analytics">
+        <input type="text" name="q" value="{{ q }}" placeholder="아이디 검색" class="admin-search-input">
+        <button type="submit" class="btn-tonal btn-sm">검색</button>
+        {% if q %}
+          <a class="btn btn-outlined btn-sm" href="{{ url_for('admin.index', tab='analytics') }}">초기화</a>
+        {% endif %}
+      </form>
+    </div>
+
+    <div class="admin-summary-chips">
+      <span class="chip">대상 {{ filtered_perf_summary['member_count'] }}명</span>
+      <span class="chip">누적 응시 {{ filtered_perf_summary['exam_count'] }}회</span>
+      <span class="chip">총 문항 {{ filtered_perf_summary['total_items'] }}문항</span>
+    </div>
+
+    <div class="table-wrap">
+      <table class="admin-table">
+        <thead>
+          <tr><th>회원</th><th>암기</th><th>응시</th><th class="hide-sm">풀이 문항</th><th>평균 정답률</th><th class="hide-sm">최근 응시</th></tr>
+        </thead>
+        <tbody>
+          {% for m in member_perf %}
+          <tr>
+            <td>
+              {% if m['is_public'] and m['user_id'] > 0 %}
+                <a class="admin-user-link" href="{{ url_for('ranking.detail', target_user_id=m['user_id']) }}" title="공개 통계 보기"><strong>{{ m['username'] }}</strong> ↗</a>
+              {% else %}
+                <strong>{{ m['username'] }}</strong>
+              {% endif %}
+            </td>
+            <td class="nowrap">{{ m['study_cnt'] }}회</td>
+            <td class="nowrap">{{ m['exam_cnt'] }}회</td>
+            <td class="nowrap hide-sm">{{ m['correct_items'] }} / {{ m['total_items'] }}</td>
+            <td class="nowrap">
+              {% if m['accuracy'] is not none %}
+                <span class="chip {{ m['badge_class'] }}">{{ m['accuracy'] }}%</span>
+              {% else %}
+                <span class="admin-muted">미응시</span>
+              {% endif %}
+            </td>
+            <td class="nowrap hide-sm">
+              {% if m['last_exam_at'] %}{{ m['last_exam_at'][:16].replace('T', ' ') }}{% else %}-{% endif %}
+            </td>
           </tr>
           {% else %}
-          <tr><td colspan="6" style="text-align:center; color:var(--md-on-surface-variant);">제출된 시험이 없습니다.</td></tr>
+          <tr><td colspan="6" class="admin-empty-cell">조건에 맞는 회원 성과가 없습니다.</td></tr>
           {% endfor %}
         </tbody>
       </table>

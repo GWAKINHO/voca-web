@@ -788,6 +788,11 @@
         applyTheme(isDarkActive() ? "light" : "dark");
       });
     }
+    document.addEventListener("click", function (e) {
+      var ttsBtn = e.target.closest(".word-tts-btn");
+      if (!ttsBtn || ttsBtn.dataset.ttsBound) return;
+      speak(ttsBtn.dataset.word || "", ttsBtn.dataset.lang || "en-US");
+    });
     if (window.matchMedia) {
       var mq = window.matchMedia("(prefers-color-scheme: dark)");
       if (mq.addEventListener) {
