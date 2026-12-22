@@ -159,6 +159,7 @@
       opacity: getStored(KEYS.celloOpacity, "deep"),
       dockOpen: getStored(KEYS.celloOn, "off") === "on",
       sheetTop: 44,
+      viewOffset: 56,
       sheetSize: "s"
     };
     if (["red", "green", "blue"].indexOf(state.color) === -1) state.color = "red";
@@ -169,20 +170,32 @@
       return scope.querySelectorAll(state.target === "en" ? ".cello-en" : ".cello-ko");
     }
 
+    function getTableBodyTop() {
+      var cells = getTargetCells();
+      if (!cells.length) return 44;
+      var stageRect = stage.getBoundingClientRect();
+      var firstRect = cells[0].getBoundingClientRect();
+      return Math.max(0, Math.round(firstRect.top - stageRect.top));
+    }
+
     function getSheetMetrics() {
       var cells = getTargetCells();
+      var minTop = getTableBodyTop();
+      var h;
       if (state.sheetSize === "l" && cells.length) {
-        var stageRect = stage.getBoundingClientRect();
         var firstRect = cells[0].getBoundingClientRect();
         var endCell = cells[Math.min(16, cells.length) - 1];
         var endRect = endCell.getBoundingClientRect();
-        var top16 = Math.max(0, firstRect.top - stageRect.top);
-        var height16 = Math.max(320, endRect.bottom - firstRect.top);
-        return { top: top16, height: height16 };
+        h = Math.max(320, Math.round(endRect.bottom - firstRect.top));
+      } else {
+        h = state.sheetSize === "m" ? 540 : 320;
       }
-      var h = state.sheetSize === "m" ? 540 : 320;
-      var maxTop = Math.max(0, stage.clientHeight - h);
-      return { top: Math.min(state.sheetTop, maxTop), height: h };
+      var maxTop = Math.max(minTop, stage.clientHeight - h);
+      var stageRect = stage.getBoundingClientRect();
+      var viewTop = scrollEl ? scrollEl.getBoundingClientRect().top : 64;
+      var desiredTop = Math.round((viewTop + state.viewOffset) - stageRect.top);
+      var clampedTop = Math.max(minTop, Math.min(maxTop, desiredTop));
+      return { top: clampedTop, height: h };
     }
 
     function alignSheetToColumn() {
@@ -371,10 +384,14 @@
       });
       sheet.addEventListener("pointermove", function (e) {
         if (!dragging) return;
-        var curHeight = sheet.offsetHeight || 200;
-        var maxTop = Math.max(0, stage.clientHeight - curHeight);
-        var nextTop = Math.max(0, Math.min(maxTop, startTop + (e.clientY - startY)));
+        var curHeight = sheet.offsetHeight || 320;
+        var minTop = getTableBodyTop();
+        var maxTop = Math.max(minTop, stage.clientHeight - curHeight);
+        var nextTop = Math.max(minTop, Math.min(maxTop, startTop + (e.clientY - startY)));
         state.sheetTop = nextTop;
+        var stageRect = stage.getBoundingClientRect();
+        var viewTop = scrollEl ? scrollEl.getBoundingClientRect().top : 64;
+        state.viewOffset = Math.round((stageRect.top + nextTop) - viewTop);
         sheet.style.top = nextTop + "px";
         syncSheetMask();
       });
@@ -384,25 +401,20 @@
       }
       sheet.addEventListener("pointerup", stopDrag);
       sheet.addEventListener("pointercancel", stopDrag);
+    }
 
-      sheet.addEventListener("wheel", function (e) {
-        if (!state.on) return;
-        var curHeight = sheet.offsetHeight || 320;
-        var maxTop = Math.max(0, stage.clientHeight - curHeight);
-        if (maxTop <= 0) return;
-        var nextTop = Math.max(0, Math.min(maxTop, state.sheetTop + (e.deltaY * 0.65)));
-        if (Math.abs(nextTop - state.sheetTop) >= 0.5) {
-          e.preventDefault();
-          state.sheetTop = nextTop;
-          sheet.style.top = nextTop + "px";
-          syncSheetMask();
-        }
-      }, { passive: false });
+    function syncSheetToScroll() {
+      if (!state.on || !sheet || !sheet.classList.contains("is-visible")) return;
+      var metrics = getSheetMetrics();
+      state.sheetTop = metrics.top;
+      sheet.style.top = metrics.top + "px";
+      sheet.style.height = metrics.height + "px";
+      syncSheetMask();
     }
 
     function onLayoutChange() {
       alignSheetToColumn();
-      syncSheetMask();
+      syncSheetToScroll();
       syncDockToScroll();
     }
     var scrollRaf = 0;
@@ -410,6 +422,7 @@
       if (scrollRaf) return;
       scrollRaf = window.requestAnimationFrame(function () {
         scrollRaf = 0;
+        syncSheetToScroll();
         syncDockToScroll();
       });
     }
