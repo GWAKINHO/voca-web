@@ -302,7 +302,7 @@
         if (tabState) tabState.textContent = state.on ? "OFF" : "ON";
       }
       if (opacityBtn) {
-        opacityBtn.textContent = state.opacity === "light" ? "연하게" : "진하게";
+        opacityBtn.textContent = state.opacity === "light" ? "SOFT" : "DEEP";
         opacityBtn.classList.toggle("is-active", state.opacity === "deep");
         opacityBtn.setAttribute("aria-pressed", state.opacity === "deep" ? "true" : "false");
       }
@@ -312,8 +312,8 @@
         btn.setAttribute("aria-pressed", active ? "true" : "false");
       });
       if (targetToggleBtn) {
-        targetToggleBtn.textContent = state.target === "en" ? "단어" : "뜻";
-        targetToggleBtn.setAttribute("aria-label", state.target === "en" ? "단어 가리기" : "뜻 가리기");
+        targetToggleBtn.textContent = state.target === "en" ? "WORD" : "MEAN";
+        targetToggleBtn.setAttribute("aria-label", state.target === "en" ? "WORD 가리기" : "MEAN 가리기");
       }
       sizeBtns.forEach(function (btn) {
         btn.classList.toggle("is-active", btn.dataset.celloSize === state.sheetSize);
