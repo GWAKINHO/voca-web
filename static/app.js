@@ -10,7 +10,7 @@
     celloOn: "sv_cello_on",
     celloColor: "sv_cello_color",
     celloTarget: "sv_cello_target",
-    celloMode: "sv_cello_mode"
+    celloOpacity: "sv_cello_opacity"
   };
 
   function getStored(key, fallback) {
@@ -146,7 +146,7 @@
     var sheet = scope.querySelector(".cello-sheet");
     var dock = scope.querySelector(".cello-dock");
     var dockTab = scope.querySelector("[data-cello-dock-tab]");
-    var toggleBtn = scope.querySelector("[data-cello-toggle]");
+    var opacityBtn = scope.querySelector("[data-cello-opacity-toggle]");
     var colorBtns = scope.querySelectorAll("[data-cello-color]");
     var targetToggleBtn = scope.querySelector("[data-cello-target-toggle]");
     var sizeBtns = scope.querySelectorAll("[data-cello-size]");
@@ -156,12 +156,14 @@
       on: getStored(KEYS.celloOn, "off") === "on",
       color: getStored(KEYS.celloColor, "red"),
       target: getStored(KEYS.celloTarget, "ko"),
-      dockOpen: false,
+      opacity: getStored(KEYS.celloOpacity, "deep"),
+      dockOpen: getStored(KEYS.celloOn, "off") === "on",
       sheetTop: 44,
       sheetSize: "s"
     };
     if (["red", "green", "blue"].indexOf(state.color) === -1) state.color = "red";
     if (["ko", "en"].indexOf(state.target) === -1) state.target = "ko";
+    if (["deep", "light"].indexOf(state.opacity) === -1) state.opacity = "deep";
 
     function getTargetCells() {
       return scope.querySelectorAll(state.target === "en" ? ".cello-en" : ".cello-ko");
@@ -184,7 +186,7 @@
     }
 
     function alignSheetToColumn() {
-      if (!sheet || sheet.hidden) return;
+      if (!sheet || !state.on) return;
       var cells = getTargetCells();
       var ref = cells.length ? cells[0] : scope.querySelector(state.target === "en" ? ".cello-th-en" : ".cello-th-ko");
       if (!ref) return;
@@ -202,29 +204,31 @@
     function syncDockToScroll() {
       if (!dock) return;
       var dockH = dock.offsetHeight || 150;
-      var topBound, bottomBound, scrollTop, maxScroll, sbWidth = 0;
+      var nextTop, sbWidth = 0;
       if (scrollEl && scrollEl.scrollHeight > scrollEl.clientHeight) {
         var rect = scrollEl.getBoundingClientRect();
-        topBound = rect.top + 8;
-        bottomBound = rect.bottom - 12;
-        scrollTop = scrollEl.scrollTop;
-        maxScroll = scrollEl.scrollHeight - scrollEl.clientHeight;
+        var maxScroll = scrollEl.scrollHeight - scrollEl.clientHeight;
+        var ratio = maxScroll > 0 ? Math.max(0, Math.min(1, scrollEl.scrollTop / maxScroll)) : 0;
+        var thumbH = Math.max(36, (scrollEl.clientHeight / scrollEl.scrollHeight) * rect.height);
+        var thumbCenter = rect.top + ratio * (rect.height - thumbH) + (thumbH / 2);
+        var minTop = rect.top + 4;
+        var maxTop = Math.max(minTop, rect.bottom - dockH - 4);
+        nextTop = Math.round(Math.max(minTop, Math.min(maxTop, thumbCenter - (dockH / 2))));
         sbWidth = Math.max(0, scrollEl.offsetWidth - scrollEl.clientWidth);
       } else {
         var winH = window.innerHeight || 800;
-        topBound = 84;
-        bottomBound = winH - 24;
-        scrollTop = window.scrollY || 0;
-        maxScroll = (document.documentElement.scrollHeight || winH) - winH;
-      }
-      var minTop = Math.round(topBound);
-      var maxTop = Math.max(minTop, Math.round(bottomBound - dockH));
-      var nextTop;
-      if (maxScroll <= 0) {
-        nextTop = Math.round((minTop + maxTop) / 2);
-      } else {
-        var ratio = Math.max(0, Math.min(1, scrollTop / maxScroll));
-        nextTop = Math.round(minTop + ratio * (maxTop - minTop));
+        var docH = document.documentElement.scrollHeight || winH;
+        var winMaxScroll = docH - winH;
+        var minT = 84;
+        var maxT = Math.max(minT, winH - dockH - 12);
+        if (winMaxScroll <= 0) {
+          nextTop = Math.round((minT + maxT) / 2);
+        } else {
+          var wRatio = Math.max(0, Math.min(1, (window.scrollY || 0) / winMaxScroll));
+          var wThumbH = Math.max(36, (winH / docH) * winH);
+          var wThumbCenter = wRatio * (winH - wThumbH) + (wThumbH / 2);
+          nextTop = Math.round(Math.max(minT, Math.min(maxT, wThumbCenter - (dockH / 2))));
+        }
       }
       dock.style.top = nextTop + "px";
       dock.style.right = sbWidth + "px";
@@ -234,7 +238,7 @@
       scope.querySelectorAll(".is-under-sheet").forEach(function (el) {
         el.classList.remove("is-under-sheet");
       });
-      if (!state.on || !sheet || sheet.hidden) return;
+      if (!state.on || !sheet || !sheet.classList.contains("is-visible")) return;
       var sRect = sheet.getBoundingClientRect();
       getTargetCells().forEach(function (cell) {
         var r = cell.getBoundingClientRect();
@@ -251,21 +255,21 @@
       scope.classList.add("cello-color-" + state.color);
       scope.classList.remove("cello-target-ko", "cello-target-en");
       scope.classList.add("cello-target-" + state.target);
+      scope.classList.toggle("cello-opacity-light", state.opacity === "light");
 
       if (dock) {
-        dock.classList.toggle("is-open", state.dockOpen);
+        dock.classList.toggle("is-open", state.on && state.dockOpen);
         dock.classList.toggle("is-on", state.on);
       }
       if (dockTab) {
-        dockTab.setAttribute("aria-expanded", state.dockOpen ? "true" : "false");
+        dockTab.setAttribute("aria-expanded", (state.on && state.dockOpen) ? "true" : "false");
         var tabState = dockTab.querySelector(".cello-tab-state");
         if (tabState) tabState.textContent = state.on ? "OFF" : "ON";
       }
-      if (toggleBtn) {
-        var colorEmoji = { red: "🟥", green: "🟩", blue: "🟦" }[state.color] || "🟥";
-        toggleBtn.textContent = state.on ? (colorEmoji + " OFF") : (colorEmoji + " ON");
-        toggleBtn.classList.toggle("is-active", state.on);
-        toggleBtn.setAttribute("aria-pressed", state.on ? "true" : "false");
+      if (opacityBtn) {
+        opacityBtn.textContent = state.opacity === "light" ? "연하게" : "진하게";
+        opacityBtn.classList.toggle("is-active", state.opacity === "deep");
+        opacityBtn.setAttribute("aria-pressed", state.opacity === "deep" ? "true" : "false");
       }
       colorBtns.forEach(function (btn) {
         var active = btn.dataset.celloColor === state.color;
@@ -283,7 +287,8 @@
       if (sheet) {
         var hasCells = getTargetCells().length > 0;
         var showSheet = state.on && hasCells;
-        sheet.hidden = !showSheet;
+        sheet.classList.toggle("is-visible", showSheet);
+        sheet.setAttribute("aria-hidden", showSheet ? "false" : "true");
         if (showSheet) {
           var metrics = getSheetMetrics();
           state.sheetTop = metrics.top;
@@ -310,10 +315,10 @@
         render();
       });
     }
-    if (toggleBtn) {
-      toggleBtn.addEventListener("click", function () {
-        state.on = !state.on;
-        setStored(KEYS.celloOn, state.on ? "on" : "off");
+    if (opacityBtn) {
+      opacityBtn.addEventListener("click", function () {
+        state.opacity = state.opacity === "deep" ? "light" : "deep";
+        setStored(KEYS.celloOpacity, state.opacity);
         render();
       });
     }

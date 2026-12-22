@@ -99,6 +99,7 @@ class LoginGateTest(unittest.TestCase):
                 'data-cello-color="blue"',
                 'data-cello-size="l"',
                 "data-cello-target-toggle",
+                "data-cello-opacity-toggle",
             ):
                 self.assertIn(token, html)
             self.assertNotIn('data-cello-color="dark"', html)
