@@ -1093,9 +1093,9 @@ input[type="range"] {
 }
 .cello-sheet.is-dragging { cursor: grabbing; box-shadow: 0 14px 32px rgba(0, 0, 0, .28); }
 .cello-sheet-arrow {
-  color: rgba(255, 255, 255, .95);
-  font-size: 1.65rem; font-weight: 900; line-height: 1;
-  text-shadow: 0 2px 5px rgba(0, 0, 0, .38);
+  width: 34px; height: 17px;
+  fill: rgba(255, 255, 255, .94);
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .35));
   pointer-events: none;
 }
 
